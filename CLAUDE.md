@@ -40,7 +40,7 @@ A few edge concerns are explicitly **in** scope at this level *because they shap
 
 How to test code built on Chapter 2's split, independent of any Play. Tests are named by **what they test**, not by how many components run: **function** tests (the pure core, values in and out), **component** tests (one component, a deployable or a library, as a black box through its own API, with its own real dependencies and simulators for third parties), **product** tests (the whole product as its users see it) and **solution** tests (several products together). Avoid "unit", "integration" and "end-to-end" as names except to map to these.
 
-In scope: what to test at which level, what not to test on its own (a controller, a mapper, database access), test design and the compiler's place below every level. Out of scope: CI pipelines, test environments as infrastructure, deployment. Tool picks (Testcontainers, WireMock, …) are contextual choices for ADRs. Chapter 5 Plays say how they are tested by linking here.
+In scope: what to test at which level, what not to test on its own (a controller, a mapper, database access; the one exception is a named query, tested against a real database in a persistence test), test design and the compiler's place below every level. Out of scope: CI pipelines, test environments as infrastructure, deployment. Tool picks (Testcontainers, WireMock, …) are contextual choices for ADRs. Chapter 5 Plays say how they are tested by linking here.
 
 ### Chapter 4 — Concurrency: code in time
 
