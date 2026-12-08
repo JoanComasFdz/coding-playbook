@@ -30,18 +30,18 @@ The split between pure and impure code ([Axiom 5](../chapter2/axiom-05-impure-fu
 | | Pure core | Impure shell |
 |---|---|---|
 | **Share** | Yes: validation, transformations, decisions. These are business rules. | No: orchestration repeats its shape, not its knowledge ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)). |
-| **Abstract** | Name concepts with types and functions. | Don't wrap it: no facade over the database or the framework. The controller uses `DbContext` (or jOOQ's `DSLContext`) directly. |
-| **Test** | **Function tests**, thoroughly. | **Component tests**, not function tests. |
+| **Abstract** | Name concepts with types and functions. | Don't wrap it: no facade over the database or the framework. The controller uses `DbContext` (or jOOQ's `DSLContext`) directly. A query that needs a name gets a function, not an interface (see *Persistence tests*). |
+| **Test** | **Function tests**, thoroughly. | **Component tests**, not function tests. A named query also gets **persistence tests**. |
 
-The three rows hold each other up. Without a mock to feed, the interface has no job. And once the shell is never tested alone, there is no reason to make it reusable either.
+The three rows hold each other up. Without a mock to feed, the interface has no job. And once the shell is never tested with mocks, there is no reason to make it reusable either.
 
 None of this is a testing strategy I picked. It is what is left once the code is split. The rules are pure, so function tests cover them, value objects included. Everything else is plumbing, and the only useful test of plumbing is to run it.
 
 In practice:
 
 - **The pure core gets function tests.** Decisions over immutable values need no setup and no mocks. Every edge case of a rule is one more test.
-- **The shell gets component tests, and only component tests.** Controllers, event subscriptions, background services, mappers and database access are the boundary. They hold no decisions of their own, so they are never tested in isolation, with their dependencies mocked. A component test runs them for real.
-- **Nothing in between.** The jump from a function test to a component test is big on purpose: a test either checks business logic, or it checks the component as a whole. A test of one class with mocks around it checks neither (see *Why*, point 2).
+- **The shell gets component tests.** Controllers, event subscriptions, background services, mappers and database access are the boundary. They hold no decisions of their own, so they are never tested with their dependencies mocked. A component test runs them for real. The one part of the shell that is also tested on its own is a named query, and only against a real database (see *Persistence tests*).
+- **Nothing mocked in between.** The jump from a function test to a component test is big on purpose: a test either checks business logic, or it runs real plumbing against real dependencies. A test of one class with mocks around it does neither (see *Why*, point 2).
 - **Component tests run the component in-process, with real dependencies.** For a service, the test hosts it and calls its endpoints. For a library, it calls its public API. Its own dependencies (the database, the message broker) run for real, in containers. Only systems owned by others are replaced, by simulators that behave like them at the protocol level (see *Simulators*).
 - **The component test is a black box, all the way.** It talks to the component only through the component's API. It never bypasses the component: no reading the database to check a result (ask the component), no SQL scripts or side tools to prepare data (create it through the component). And it never bypasses the component's dependencies: the database and the message broker (a real RabbitMQ, for example) run for real; only systems owned by others become simulators. This makes the component API-first: whatever a test needs to set up, the component offers through its own API.
 - **Fewer, broader component tests.** One component test covers the entry point, the mapping and the database access of a path together. A few per path are enough, because the decisions are already covered.
@@ -88,6 +88,92 @@ The component test stays a black box on both sides. It drives the component thro
 
 A simulator is only as good as its likeness. **Contract tests** keep it honest: a small suite that sends the same requests to the simulator and to the real system (or its sandbox) and checks that both answer the same way. When the real system changes, the contract tests fail, instead of the component tests passing against a fiction.
 
+## Persistence tests
+
+A query that needs a second read to understand gets a name, a function of its own ([Chapter 6, row 9](../chapter6/README.md#objective-by-objective)). A named query gets a **persistence test**: the query, run against a real database, with nothing mocked. That test is also its documentation. Whoever reads it sees which rows go in and what comes out, without decoding the query's DSL.
+
+This is not a fifth level next to function, component, product and solution. It tests one part of the shell, and the component tests still cover the same path end to end. It is also not the test *Why*, point 2 rejects: that one replaces the database with a mock, this one runs against the real database.
+
+### Where a query lives
+
+A query is declared at the deepest scope its users share, like anything else ([Axiom 9](../chapter2/axiom-09-connascence.md#definitions): high locality makes strong connascence tolerable). In a [vertical slice](../chapter5/02-vertical-slices.md), that is inside the function that uses it, or a class next to it in the same slice. Never a central package of one repository per table. Fragments that several queries really share, such as a condition, go in one place of their own, and only when they share knowledge, not just shape ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)).
+
+Which of the two a query lands in depends on how well its DSL reads:
+
+| | Simple query | Complex query, or a transaction over several writes |
+|---|---|---|
+| **C# with EF Core** | Inline, in the function that uses it. LINQ is the same language the code uses for every collection, so most queries read at first glance. | A static class next to it, with a function that takes the `DbContext`. |
+| **Java with jOOQ** | A class next to it. jOOQ's DSL is shaped for SQL only, and its verbosity and quirks mean few queries read at first glance. | A class next to it. |
+
+Only the named queries get persistence tests. An inline query is covered by the component tests of its path. The placement for each stack is a dated choice for an ADR (see *Open questions*).
+
+### What a persistence test checks
+
+Its subject is the mapping between the schema and the records, and the query's logic over rows. **The schema is the contract**, so the test writes the rows it needs directly and calls the query under test. The black-box rule of component tests doesn't apply here: the black box is the query, not the component. Seeding through the repository's own write function would hide a symmetric bug: a wrong column used in both directions makes a round trip pass.
+
+It runs against a real database built by the real migrations, on a fresh container. In C# the EF model is the schema, and the migrations are generated from it. In Java the migrations define the schema and jOOQ's types are generated from a database those migrations built. If the code generator ran against a database that doesn't match the migrations, the compiler stays green and the query fails at runtime. Running the migrations in the test closes that gap.
+
+A **migration test** is a persistence test whose subject is the upgrade: rows written in the old schema, the migrations run, the new query reads them. It can't create its data through the component's API anyway: the current API can't produce old-version state.
+
+### Keeping the test a specification
+
+Seeding rows takes plumbing: connections, inserts, running the migrations. Written in the test class, that plumbing pulls two good rules against each other:
+
+- **Locality.** A helper belongs next to its caller, so reading a test never needs a jump.
+- **Scannability.** A test class reads like a specification. Its tests are the table of contents, and each one shows start state, action and expected outcome. Anything between them interrupts it.
+
+Grouping the helpers after the tests keeps the specification but loses locality, and they stay in the file, which tells the reader they need them to understand it. Putting them next to their callers restores locality but breaks the specification. The cause is not the number of methods. The file holds two levels of abstraction: *what* (which rows, which start state, what must survive the upgrade) and *how* (connections, statements, migrations). Locality is the right rule within one level. Between levels, the right tool is a boundary with a name: the reader trusts what it is called and doesn't read the rest.
+
+So I move the how into a class of its own, next to the test class. The test class becomes the specification: scenario data, the call to the query, the assertions. The file boundary matches the abstraction boundary. In that class, a method with one caller is not a smell. It is part of the class's API.
+
+```java
+class OverdueOrdersQueryTests {
+
+    @Test
+    void returnsOpenOrderPastItsDueDate_andSkipsCancelledOne() {
+        var dueDate = LocalDate.of(2026, 11, 1);
+        var customerId = OrderRows.insertCustomer(db);
+        var overdueId = OrderRows.insertOpenOrder(db, customerId, dueDate);
+        OrderRows.insertCancelledOrder(db, customerId, dueDate);
+
+        var orders = OverdueOrdersQuery.find(db, LocalDate.of(2026, 12, 1));
+
+        assertThat(orders).extracting(Order::id).containsExactly(overdueId);
+    }
+}
+
+final class OrderRows {
+
+    static long insertOpenOrder(DSLContext db, long customerId, LocalDate dueDate) {
+        return db.insertInto(ORDERS)
+                 .set(ORDERS.CUSTOMER_ID, customerId)
+                 .set(ORDERS.STATUS, "OPEN")
+                 .set(ORDERS.DUE_DATE, dueDate)
+                 .set(ORDERS.TOTAL, new BigDecimal("10.00")) // no test's outcome depends on it
+                 .returning(ORDERS.ID)
+                 .fetchOne()
+                 .getId();
+    }
+
+    // insertCustomer, insertCancelledOrder, …
+}
+```
+
+Four conditions keep the boundary honest:
+
+- **Every value the outcome depends on is a parameter, passed from the test.** A helper may default only what no assertion depends on. This is the deepest-scope rule applied to a helper's signature: the dates above live in the test, the total lives in the helper.
+- **Helpers are named for the row they write.** `insertCancelledOrder`, not `insertOrder(…, "CANCELLED")` hidden behind a generic name. The test's premise stays readable without opening the class.
+- **Helpers don't assert and don't branch.** The expected outcome is part of the what. A custom assertion is fine only when its name states the expectation. A helper with an `if` hides part of the scenario.
+- **One helper class per test class, by default.** A shared `TestUtils` couples tests to each other. Share a helper only when the knowledge is shared ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)).
+
+What I don't use instead: a base test class hides the setup by inheritance ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md)); a `#region` or IDE folding hides the how without naming the boundary; a C# `partial class` gives the file boundary but stays one class, so the boundary has no name. And when a helper is two lines and its name adds nothing to the call, I keep it in the test.
+
+### When NOT to
+
+- **The query reads at first glance.** In C#, most do. A persistence test for an inline `Where` over a `DbSet` documents nothing the code doesn't already say. The component test covers it.
+- **The query hides a decision.** A `WHERE` that encodes a business rule is checked by its persistence test, but needing that test is also the signal to ask whether the rule belongs in the core, as a pure function over the rows.
+- **A mocked database.** A persistence test against a mocked `DbContext` or `DSLContext` is the test *Why*, point 2 rejects. Without a real database it has nothing to check.
+
 ## C#/Java example
 
 > **To do.** A controller using `DbContext` / `DSLContext` directly and calling a pure decision; the function tests for the decision; and a component test that hosts the service in-process, runs the database in a container, calls one endpoint and checks the result through the service's own API.
@@ -113,7 +199,9 @@ More to come: how a test is designed at each level.
 ## Open questions
 
 - **Performance tests.** How to write them, and when they pay for what they cost. They measure how fast, not whether correct, so they are probably not a fifth level next to function, component, product and solution.
-- **Sources to verify before citing:** Gary Bernhardt, *Boundaries* (SCNA 2012), unit-test the core and integration-test the shell (his *Functional Core, Imperative Shell* screencast is verified and cited in [Axiom 13](../chapter2/axiom-13-impureim.md)); Spotify's "testing honeycomb" (2018); Martin Fowler, *On the Diverse And Fantastical Shapes of Testing* (2021), on what "unit" means.
+- **Where ADRs live.** Two dated choices wait for it, from *Persistence tests*: in C# with EF Core, simple queries stay inline as LINQ; in Java with jOOQ, every query lives in a class next to its caller, in the same slice.
+- **Test design at each level.** The deepest-scope rule for a test's data and one nested test class per operation (a repository's reads and writes, say) come before *Keeping the test a specification*, which may then move into a file of its own with them.
+- **Sources to verify before citing:** Dave Farley's four-layer acceptance tests (test cases written in a DSL, protocol drivers holding the how), Meszaros, *xUnit Test Patterns* (2007; Test Utility Method, Creation Method), and Freeman and Pryce, *Growing Object-Oriented Software, Guided by Tests* (2009; test data builders), as lineage for *Keeping the test a specification*. Gary Bernhardt, *Boundaries* (SCNA 2012), unit-test the core and integration-test the shell (his *Functional Core, Imperative Shell* screencast is verified and cited in [Axiom 13](../chapter2/axiom-13-impureim.md)); Spotify's "testing honeycomb" (2018); Martin Fowler, *On the Diverse And Fantastical Shapes of Testing* (2021), on what "unit" means.
 
 ## References
 
