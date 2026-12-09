@@ -4,6 +4,196 @@
 
 > **Draft.** The position and its why are here. The example and some sources are still to do.
 
+## The test that copies the method
+
+This is the test I have read most often in my career:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+[Fact]
+public void IssueRefund_SavesRefundAndWritesFile()
+{
+    var orders = new Mock<IOrderRepository>();
+    var files  = new Mock<IFileStore>();
+    orders.Setup(o => o.Get(42))
+          .Returns(new Order(42, OrderStatus.Paid, 100m,
+                             new DateOnly(2026, 11, 20)));
+    files.Setup(f => f.Exists("receipts/42.pdf"))
+         .Returns(true);
+
+    new RefundService(orders.Object, files.Object)
+        .IssueRefund(42);
+
+    orders.Verify(o => o.Save(
+        It.Is<Refund>(r => r.Amount == 100m)));
+    files.Verify(f => f.Write(
+        "refunds/42.json", It.IsAny<string>()));
+}
+```
+
+</td>
+<td>
+
+```java
+@Test
+void issueRefund_savesRefundAndWritesFile() {
+    var orders = mock(OrderRepository.class);
+    var files  = mock(FileStore.class);
+    when(orders.get(42))
+        .thenReturn(new Order(42, OrderStatus.PAID,
+                              new BigDecimal("100"),
+                              LocalDate.of(2026, 11, 20)));
+    when(files.exists("receipts/42.pdf"))
+        .thenReturn(true);
+
+    new RefundService(orders, files).issueRefund(42);
+
+    verify(orders).save(argThat(r ->
+        r.amount().equals(new BigDecimal("100"))));
+    verify(files).write(eq("refunds/42.json"), anyString());
+}
+```
+
+</td>
+</tr>
+</table>
+
+Put it next to `IssueRefund` and they match line for line: read the order, check the receipt, save the refund, write the file. The test doesn't say what a refund is. It says how `IssueRefund` is written, a second time. To write it, you read the method and copy its steps into setups and verifications.
+
+That copy costs three things:
+
+- **It breaks on every refactoring.** [Refactoring](https://en.wikipedia.org/wiki/Code_refactoring) changes how code works without changing what it does. This test checks only the how (see *Why*, point 3).
+- **It can't find a bug in the method.** It was written from the method, so a wrong rule is copied into the test and passes (see *Why*, point 2).
+- **It documents nothing.** Everything it says, the method already says.
+
+[Test-driven development](https://en.wikipedia.org/wiki/Test-driven_development) doesn't prevent it. TDD says to write the test first. It doesn't say where the rule ends and the plumbing begins. Without that split, the red-green loop writes the procedure twice: the test asks for a database read, so the class gets one; the test asks for a file write, so the class gets one. The mockist style of TDD drives a design through these calls on purpose [1]. That is a real trade-off, and this chapter takes the other side of it.
+
+A better mocking style won't change this. The split from [Chapter 2](../chapter2/README.md) does. Once the rules are pure functions ([Axiom 6](../chapter2/axiom-06-pure-functions.md)), a test states a rule and nothing else:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+[Fact]
+public void PaidOrder_InsideRefundWindow_IsRefunded()
+{
+    var order   = new Order(42, OrderStatus.Paid, 100m,
+                            new DateOnly(2026, 11, 20));
+    var request = new RefundRequest(42, 100m);
+    var today   = new DateOnly(2026, 12, 1);
+
+    var decision = Refunds.DecideRefund(order, request, today);
+
+    Assert.Equal(new RefundIssued(100m), decision);
+}
+```
+
+</td>
+<td>
+
+```java
+@Test
+void paidOrder_insideRefundWindow_isRefunded() {
+    var order   = new Order(42, OrderStatus.PAID,
+                            new BigDecimal("100"),
+                            LocalDate.of(2026, 11, 20));
+    var request = new RefundRequest(42, new BigDecimal("100"));
+    var today   = LocalDate.of(2026, 12, 1);
+
+    var decision = Refunds.decideRefund(order, request, today);
+
+    assertEquals(new RefundIssued(new BigDecimal("100")),
+                 decision);
+}
+```
+
+</td>
+</tr>
+</table>
+
+It shows no steps. Whatever `DecideRefund` calls inside, the test sees only what goes in and what comes out (see *Testing a composed core*). The effectful steps stay in the shell ([Axiom 13](../chapter2/axiom-13-impureim.md)), and the shell is tested by running it: through the component's own API, against a real database. That test sees only what goes in and what comes out.
+
+A test should say what the code does. A test that says how is a second copy of the code.
+
+## Testing a composed core
+
+The core is rarely one function. A decision is built from smaller pure functions, the way [Axiom 13](../chapter2/axiom-13-impureim.md#why) composes two decisions into a larger one and [Axiom 20](../chapter2/axiom-20-railway.md) chains value objects. A composition of pure functions is still pure, so its test is still values in, value out. Which functions get tests of their own is the only question:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+public static class Refunds
+{
+    public static RefundDecision DecideRefund(
+        Order order, RefundRequest request, DateOnly today)
+    {
+        if (!IsRefundable(order.Status))
+            return new RefundRejected("order is not refundable");
+        if (!IsWithinRefundWindow(order.PaidOn, today))
+            return new RefundRejected("refund window closed");
+        return new RefundIssued(request.Amount);
+    }
+
+    public static bool IsRefundable(OrderStatus status) =>
+        status is OrderStatus.Paid or OrderStatus.Shipped;
+
+    public static bool IsWithinRefundWindow(
+        DateOnly paidOn, DateOnly today) =>
+        today <= paidOn.AddDays(30);
+}
+```
+
+</td>
+<td>
+
+```java
+public final class Refunds {
+    public static RefundDecision decideRefund(
+            Order order, RefundRequest request, LocalDate today) {
+        if (!isRefundable(order.status()))
+            return new RefundRejected("order is not refundable");
+        if (!isWithinRefundWindow(order.paidOn(), today))
+            return new RefundRejected("refund window closed");
+        return new RefundIssued(request.amount());
+    }
+
+    public static boolean isRefundable(OrderStatus status) {
+        return status == OrderStatus.PAID
+            || status == OrderStatus.SHIPPED;
+    }
+
+    public static boolean isWithinRefundWindow(
+            LocalDate paidOn, LocalDate today) {
+        return !today.isAfter(paidOn.plusDays(30));
+    }
+}
+```
+
+</td>
+</tr>
+</table>
+
+| Function | Its tests |
+|---|---|
+| `IsRefundable` | One per status. |
+| `IsWithinRefundWindow` | The edges: paid today, day 30, day 31. |
+| `DecideRefund` | Only what the composition adds: rejected by status, rejected by window, issued, and which reason wins when both rules fail. |
+
+- **Never mock an inner pure function.** The composite calls the real ones. A mocked one would bring back the test that copies the method, one level down.
+- **A function gets its own tests when it is a rule of its own:** it has a name in the domain ([Axiom 0](../chapter2/axiom-00-ubiquitous-language.md)), edge cases of its own, or more than one caller. A value object's smart constructor ([Axiom 19](../chapter2/axiom-19-value-objects.md)) always is one. Each rule's edge cases are tested once, there.
+- **The composite's tests don't repeat them.** `DecideRefund` has no test for day 31. One test where the window has closed is enough to show the composite uses the rule.
+- **A step that exists only to make one function readable is tested through that function.** Keep it private. If splitting or merging such steps breaks a test, the test was copying the decomposition.
+- **A library's composition is the body of your function.** A LINQ or stream pipeline composes `Where`/`filter` and `Select`/`map`, which the library has already tested. The function that holds the pipeline is tested by its outcome, like any other. A pipeline that runs in the database is a query, and belongs to *Persistence tests*.
+
 ## Name tests by what they test
 
 "Unit", "integration" and "end-to-end" name a test by how many components it runs, and teams rarely agree on what a unit is. I name a test by what it tests:
@@ -20,7 +210,7 @@ Each level up is slower and more expensive to run, and finds a bug further from 
 ## Problem / forces
 
 - **A layer that hides nothing.** The common C# setup: a controller calls an `IOrderRepository`, whose only implementation calls a `DbContext`. The interface exists so a unit test can mock it ([Chapter 1](../chapter1/README.md#why-it-became-that)).
-- **Tests of the wiring.** Testing a controller alone means mocking every dependency. The test checks which calls happen in which order, not what the component does, and breaks on every refactor of the wiring.
+- **Tests of the wiring.** Testing a controller alone means mocking every dependency, and the test becomes a copy of the controller (see *The test that copies the method*).
 - **Component tests have a reputation.** Slow to run, hard to write, painful to maintain. That reputation is part of why the shell gets mocked instead.
 
 ## What I do today
@@ -58,7 +248,7 @@ The business logic is pure, so its function tests already prove it: same input, 
 A component test starts the whole component with its real dependencies, and the plumbing is exactly what it checks. Sometimes it also shows that a rule was wrong about the real system. Then the rule changes, and its function tests with it. That is a component test doing its job, not a gap in the function tests.
 
 **3. Tests at stable boundaries survive refactoring.**
-A test that mocks what a controller calls encodes the wiring: which method is called, in which order, with which arguments. Change the wiring without changing the behavior, and the test breaks anyway. Fowler names this cost of mock-based tests: "Mockist tests are thus more coupled to the implementation of a method" [1]. Tests that call a pure function through its signature, or a component through its own API, only break when the behavior changes. A component test is a black box: it knows the API, not the classes, tables or queues behind it, so all of them are free to change.
+A test that copies the method encodes its wiring: which method is called, in which order, with which arguments (see *The test that copies the method*). Change the wiring without changing the behavior, and the test breaks anyway. Fowler names this cost of mock-based tests: "Mockist tests are thus more coupled to the implementation of a method" [1]. Tests that call a pure function through its signature, or a component through its own API, only break when the behavior changes. A component test is a black box: it knows the API, not the classes, tables or queues behind it, so all of them are free to change.
 
 **4. The cheap level gets many tests, the expensive one few.**
 A pure function needs no setup, so thorough testing costs little there. It is also deterministic: same input, same result, every run, so a function test can't flake. The shell holds no decisions, so a few component tests cover its paths.
