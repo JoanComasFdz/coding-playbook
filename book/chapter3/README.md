@@ -2,7 +2,7 @@
 
 [Chapter 2](../chapter2/README.md) split every module into a pure core and an impure shell. That split also decides how the code is tested. This chapter says how. None of it depends on whether the shell talks to a database, a feed or a queue.
 
-> **Draft.** The position and its why are here. The example and some sources are still to do.
+> **Draft.** The position and its why are here, with examples of function tests and persistence tests. Still to do: one full example, from the controller to its component test (see *C#/Java example*), and some sources (see *Open questions*).
 
 ## The test that copies the method
 
@@ -140,6 +140,8 @@ public static class Refunds
             return new RefundRejected("order is not refundable");
         if (!IsWithinRefundWindow(order.PaidOn, today))
             return new RefundRejected("refund window closed");
+        if (!IsRefundableAmount(request.Amount, order.Total))
+            return new RefundRejected("amount is not refundable");
         return new RefundIssued(request.Amount);
     }
 
@@ -149,6 +151,10 @@ public static class Refunds
     public static bool IsWithinRefundWindow(
         DateOnly paidOn, DateOnly today) =>
         today <= paidOn.AddDays(30);
+
+    public static bool IsRefundableAmount(
+        decimal requested, decimal orderTotal) =>
+        requested > 0m && requested <= orderTotal;
 }
 ```
 
@@ -163,6 +169,8 @@ public final class Refunds {
             return new RefundRejected("order is not refundable");
         if (!isWithinRefundWindow(order.paidOn(), today))
             return new RefundRejected("refund window closed");
+        if (!isRefundableAmount(request.amount(), order.total()))
+            return new RefundRejected("amount is not refundable");
         return new RefundIssued(request.amount());
     }
 
@@ -175,6 +183,12 @@ public final class Refunds {
             LocalDate paidOn, LocalDate today) {
         return !today.isAfter(paidOn.plusDays(30));
     }
+
+    public static boolean isRefundableAmount(
+            BigDecimal requested, BigDecimal orderTotal) {
+        return requested.signum() > 0
+            && requested.compareTo(orderTotal) <= 0;
+    }
 }
 ```
 
@@ -186,7 +200,8 @@ public final class Refunds {
 |---|---|
 | `IsRefundable` | One per status. |
 | `IsWithinRefundWindow` | The edges: paid today, day 30, day 31. |
-| `DecideRefund` | Only what the composition adds: rejected by status, rejected by window, issued, and which reason wins when both rules fail. |
+| `IsRefundableAmount` | The edges: zero, the exact total, one cent over. |
+| `DecideRefund` | Only what the composition adds: rejected by status, by window and by amount, issued, and which reason wins when several rules fail. |
 
 - **Never mock an inner pure function.** The composite calls the real ones. A mocked one would bring back the test that copies the method, one level down.
 - **A function gets its own tests when it is a rule of its own:** it has a name in the domain ([Axiom 0](../chapter2/axiom-00-ubiquitous-language.md)), edge cases of its own, or more than one caller. A value object's smart constructor ([Axiom 19](../chapter2/axiom-19-value-objects.md)) always is one. Each rule's edge cases are tested once, there.
