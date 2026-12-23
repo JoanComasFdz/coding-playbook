@@ -29,7 +29,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 
 - **A `switch` over a sealed type has no `default`.** The compiler checks every case; a `default` would hide a new one. A `default` stays only over a type that was never closed (`Object`), or where it is a real branch. ([Axiom 12][A12m])
 - **`match` when every branch returns a value, `handle` when every branch only acts.** ([Axiom 12][A12h])
-- **Gather, decide and act are separate steps, never nested calls.** Name the decision, `var decision = decide(…);`, then match on it or act on it. Never `switch (decide(…))`, `save(decide(…))` or `decide(load(…))`. ([Axiom 12][A12c])
+- **Gather, decide and act never share a line.** A pure call goes into a named value, `var decision = decide(…);`, and the match or the impure call follows on the next line. Never `switch (decide(…))`, `save(decide(…))` or `decide(load(…))`. ([Axiom 12][A12c])
 
 ## Failures
 

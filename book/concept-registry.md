@@ -766,7 +766,7 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 **Verdict:** a chapter of its own, in draft. A choice matters when the layout shows the structure, or when one change touches one line; the rest is left to a tool.
 
 - [Chapter 7 — Formatting](chapter7/README.md) — the two tests, the rules that pass them, and what doesn't matter.
-- [Axiom 12 — Pattern matching](chapter2/axiom-12-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call) — the part of "no calls as arguments" that is about effects, not layout.
+- [Axiom 12 — Pattern matching](chapter2/axiom-12-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call) — a pure call on its own line, so the layout shows where pure code ends and effects begin.
 
 **Source:** Google, *Google Java Style Guide*; Microsoft, *.NET coding conventions*; Robert C. Martin, *Clean Code* (2008), the chapter on formatting.
 

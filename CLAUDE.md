@@ -77,7 +77,7 @@ Compares this book with "hex DDD" (hexagonal / Onion / Clean Architecture, DDD's
 Which layout choices matter, which don't, and why: blank lines, function calls as arguments, parameters, indentation, chains, similar lines. When editing:
 
 - **Every rule passes one of the chapter's two tests:** the layout shows the structure, or one change touches one line. A choice that passes neither goes under *What doesn't matter*.
-- **Formatting stays here.** Other chapters don't argue from looks. A rule elsewhere about how code is written needs a reason about effects, types or decisions, such as [Axiom 12's convention](book/chapter2/axiom-12-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call); this chapter links to it.
+- **General layout rules live here.** Another chapter may say where a line breaks when the layout shows its own idea, as [Axiom 12's convention](book/chapter2/axiom-12-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call) does for pure and impure code; this chapter links to it.
 - **Tool picks go to ADRs.** The chapter says what the layout should be, not which formatter applies it.
 
 ## The central model

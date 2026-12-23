@@ -29,7 +29,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 
 - **A union is matched with `Match` or `Handle`.** Each union declares them once; every consumer calls them. A `switch` stays only over a C# 15 `union` (with a `null` arm where it can be `default`), a type that was never closed (`object`, `T?`, `enum`), or where a catch-all case is a real decision ("any other event: no change"). ([Axiom 12][A12m])
 - **`Match` when every branch returns a value, `Handle` when every branch only acts.** ([Axiom 12][A12h])
-- **Gather, decide and act are separate steps, never nested calls.** Name the decision, `var decision = Decide(…);`, then match on it or act on it. Never `Decide(…).Handle(…)`, `Save(Decide(…))` or `Decide(Load(…))`. ([Axiom 12][A12c])
+- **Gather, decide and act never share a line.** A pure call goes into a named value, `var decision = Decide(…);`, and the match or the impure call follows on the next line. Never `Decide(…).Handle(…)`, `Save(Decide(…))` or `Decide(Load(…))`. ([Axiom 12][A12c])
 
 ## Failures
 
