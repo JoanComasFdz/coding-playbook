@@ -9,7 +9,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 ## Data
 
 - **Data is immutable records.** No setters, immutable collections all the way down; a change is a new value (`order with { Status = … }`). ([Axiom 3][A3])
-- **Business logic never mixes data and behavior.** Records hold data, functions hold behavior. Only code a framework shapes at the boundary mixes them: controllers, event subscriptions, background workers, UI handlers, ORM entities, DTOs. ([Axiom 2][A2])
+- **Business logic never mixes data and behavior.** Records hold data, functions hold behavior. Only two kinds of code mix them: code a framework shapes (controllers, event subscriptions, background workers, UI handlers, ORM entities, DTOs), and shell classes that hold a resource (a connection, a cache). ([Axiom 2][A2])
 - **Name data with nouns, functions with verbs.** `Cart`, `CalculateTotal`, never `Total`. `Is`/`Has`/`Can` predicates and `ToX`/`FromX` conversions count as verbs. Exceptions: names a language or framework gives you (`ToString()`), and DSLs (`From`, `Where`, `Given`). ([Axiom 2][A2])
 - **A primitive with rules is a value object, parsed where it enters.** A private constructor and a `Parse` that returns a `Result`. Code past the boundary takes the value object and never validates again. ([Axiom 19][A19])
 - **A value object is a `sealed record` with a private constructor.** Declare it without a positional parameter list, whose constructor would be public. ([Axiom 19][A19])
@@ -41,7 +41,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 
 - **A unit of work is one sandwich: gather, decide, act.** Impure reads, then pure calls, then impure writes, with no effect between the pure calls. ([Axiom 13][A13])
 - **The framework shapes the shell's entry points; these rules shape what runs inside them.** The shell is ordinary object-oriented code: classes, constructor injection, and state where state is needed. ([Axiom 13][A13])
-- **The shell lives in the entry point.** A controller or a subscription gathers, calls the core and acts, with no class around it. Share the pure decision, not the shell. Extract a use case only when entry points repeat the same unit of work: by default a static method that takes the dependencies and the request's values as parameters, never the framework's own types. A use case never calls another. ([Axiom 13][A13])
+- **The shell is all the code with effects; an entry point is only where the framework calls it.** Keep effects in the entry point until a part earns its own home: it holds state between calls, hides a system owned by others, names a query that is hard to read, is a library's API, or is a unit of work that several entry points repeat (a use case). That home is a static method that takes values and dependencies, never the framework's own types, or a concrete class when it holds state or many dependencies; it has no interface for a single implementation, each call to it is one gather or act step, and a use case never calls another. ([Axiom 13][A13])
 - **A decision about what should happen returns an action union;** the shell carries it out. ([Axiom 24][A24])
 - **A lifecycle with more than two states is a finite state machine:** a pure `Transition(state, command)` returning the event. A repeated command returns `NoChange`, not an error. ([Axiom 25][A25])
 - **A long-running process is a loop around `Transition`:** read the state, carry out its effect, wait for the event, transition, repeat. ([Axiom 27][A27])

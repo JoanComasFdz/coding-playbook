@@ -23,7 +23,7 @@ A **session** is one unit of work the shell drives from start to end: importing 
 A **Session Context** is:
 
 - **Mutable on purpose.** In C#, a `sealed class` with settable properties; in Java, a `final class` with non-final fields. Its job is to hold values and be updated.
-- **Scoped to one session**: created at the shell's entry point, discarded when the session ends.
+- **Scoped to one session**: created by the shell when the session starts, discarded when the session ends.
 - **Owned by the shell.** Only impure orchestration code reads or writes it. Pure functions never receive it. Vernon's application services play this role in DDD [2].
 - **Passed explicitly** to every shell function that needs it. Thread-locals, async-locals and statics are not this shape.
 

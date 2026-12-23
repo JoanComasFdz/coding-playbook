@@ -11,7 +11,7 @@ Like every Play, it adds no new principle. It is [Axiom 1](../chapter2/axiom-01-
 - **The public surface is scattered.** In a typical project, public and internal types sit side by side in the same folders. To learn what a component offers, a caller (or a reviewer) has to open every file and read its access modifier.
 - **A name is not a boundary.** A folder or namespace called `Internal` tells the reader something, but the compiler doesn't check it. ASP.NET Core used `*.Internal` namespaces for types that stayed `public`, called "pubternal" APIs, and made most of them truly `internal` in .NET Core 3.0, because leaving them public "was confusing to customers" [3].
 - **The language decides what can be enforced.** C# has an assembly boundary (`internal`). Java's package-private stops at the package, and a subpackage is an unrelated package (see *Java*).
-- **Frameworks have their own conventions for the entry point.** In .NET, a library registers itself through an `Add{Service}` extension method on `IServiceCollection` [4]. The layout has to leave room for it.
+- **Frameworks have their own conventions for registration.** In .NET, a library registers itself through an `Add{Service}` extension method on `IServiceCollection` [4]. The layout has to leave room for it.
 
 ## What I do today
 
@@ -20,7 +20,7 @@ Like every Play, it adds no new principle. It is [Axiom 1](../chapter2/axiom-01-
 - **A type used by both goes to the root.** A value object that appears in the API's signatures is public, even when the internals use it too. Inside, it is already-validated data ([Axiom 19](../chapter2/axiom-19-value-objects.md)).
 - **No `Public/` folder.** The root already means public, so a `Public` segment adds a `using` to every caller and no information.
 - **`Api.cs` declares the contract.** The delegates the component offers ([Axiom 10](../chapter2/axiom-10-first-class-functions.md)), and the records and enums they take and return, in one file. A reader learns the whole surface from one file.
-- **`ServiceCollectionExtensions.cs` is the entry point the framework shapes** ([Axiom 13](../chapter2/axiom-13-impureim.md#definitions)): one `Add{Feature}` method that wires the internals to the delegates in `Api.cs`.
+- **`ServiceCollectionExtensions.cs` is the registration the composition root calls:** one `Add{Feature}` method that wires the internals to the delegates in `Api.cs`.
 - **Visibility and purity are two different splits.** `Internal/` holds both the pure core (static modules) and the impure shell (a `BackgroundService`, an adapter). The layout says who may call a type, not whether it has effects. [Axiom 13](../chapter2/axiom-13-impureim.md) still decides that.
 - **Slices go inside `Internal/`.** When a component grows, its internals are grouped by feature ([*Vertical slices*](02-vertical-slices.md)): `Internal/Sampling/`, `Internal/Collection/`. The root stays flat, because it is the interface, and an interface should be small.
 
@@ -28,10 +28,10 @@ Like every Play, it adds no new principle. It is [Axiom 1](../chapter2/axiom-01-
 
 Inside a component:
 
-- **An entry point is the shell.** It gathers, calls the core, and acts, through its own data access and adapters ([Axiom 13](../chapter2/axiom-13-impureim.md#definitions)). Where several entry points repeat the same unit of work, they call one use case instead, which does the same. Neither ever calls another.
+- **An entry point runs the sandwich.** It gathers, calls the core, and acts, through its own data access and adapters ([Axiom 13](../chapter2/axiom-13-impureim.md#definitions)). Where several entry points repeat the same unit of work, they call one use case instead, which does the same. A use case never calls another. Either may call other shell code as one gather or act step.
 - **The core calls only the core.**
 - **Effects go down, never sideways.** Slices can nest: `Sampling/` may hold `Cpu/` and `Memory/`. A slice may cause effects in itself and in the slices nested inside it. It reads a sister slice only through that slice's read-only API, and never writes to it. This is a rule Jeremy Meyer uses, and I adopt it. A write that needs two sister slices is a sign that the boundary is in the wrong place, or that the data belongs together, which is the question an aggregate answers ([*DDD tactical patterns*](01-DDD-tactical-patterns.md#aggregate)).
-- **A feature that spans slices lives in the closest slice that contains them all,** as one sandwich. It gathers through each nested slice's reads, composes their pure decisions, and acts through their writes, in one transaction where they share a database. The logic stays in the nested slices; only the calls move up. It doesn't call their shells: shells don't compose ([Axiom 13](../chapter2/axiom-13-impureim.md#why)).
+- **A feature that spans slices lives in the closest slice that contains them all,** as one sandwich. It gathers through each nested slice's reads, composes their pure decisions, and acts through their writes, in one transaction where they share a database. The logic stays in the nested slices; only the calls move up. It doesn't run their sandwiches: chaining them interleaves effects ([Axiom 13](../chapter2/axiom-13-impureim.md#why)).
 
 To other components:
 
