@@ -290,6 +290,8 @@ The rule: **`Match` when every branch produces a value, `Handle` when every bran
 
 It is a separate name on purpose, not a `Match` overload: a lambda like `c => list.Add(c)` fits both a function and an action, so C# would pick the function version and Java would refuse to choose.
 
+A generator may already write the acting form under the name `Match`, as Dunet does in C# [8]. Use it: a forwarding `Handle` on every union would add code and no safety. When every lambda returns a value, C# picks the function overload and drops the result, but the same branch still runs. Only async branches need care: use the overload that returns a `Task`, and await it.
+
 The pair is not new. C# libraries such as OneOf [5] and ErrorOr [6] offer `Match` for values and `Switch` for actions, and Java's `Optional` has `ifPresentOrElse` for the same job [7]. This book names the void form `Handle`, because `switch` is a reserved word in Java and one name should work in both languages.
 
 ### `switch` or `Match`?
@@ -420,6 +422,9 @@ A property access (`x.Status`) is fine to inline; the rule is about real *calls*
 
 [7] **`java.util.Optional`**, Java SE 21 documentation. `ifPresentOrElse` (since Java 9) "performs the given action with the value, otherwise performs the given empty-based action": the void form beside `map` and `orElse`.
 <https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html>
+
+[8] **Dunet** (C#), a source generator for discriminated unions. "A `Match` method is also provided as a switch expression alternative." It also generates a `void Match` overload that takes one action per case.
+<https://github.com/domn1995/dunet>
 
 ---
 

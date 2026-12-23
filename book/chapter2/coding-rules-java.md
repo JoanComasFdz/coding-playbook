@@ -10,7 +10,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 
 - **Data is immutable records.** No setters, immutable collections all the way down; a change is a new value (a `withStatus(…)` method that returns a new record). ([Axiom 3][A3])
 - **Business logic never mixes data and behavior.** Records hold data, functions hold behavior. Only two kinds of code mix them: code a framework shapes (controllers, event subscriptions, background workers, UI handlers, ORM entities, DTOs), and shell classes that hold a resource (a connection, a cache). ([Axiom 2][A2])
-- **Name data with nouns, functions with verbs.** `Cart`, `calculateTotal`, never `total`. `is`/`has`/`can` predicates and `toX`/`fromX` conversions count as verbs. Exceptions: names a language or framework gives you (`hashCode()`), and DSLs (`from`, `where`, `given`). ([Axiom 2][A2])
+- **Name data with nouns, functions with verbs.** `Cart`, `calculateTotal`, never `total`. `is`/`has`/`can` predicates and `toX`/`fromX` conversions count as verbs. So does an `of` factory on the type it builds, `Cart.of(lines)`; one that can fail is `parse`. Exceptions: names a language or framework gives you (`hashCode()`), and DSLs (`from`, `where`, `given`). ([Axiom 2][A2])
 - **A primitive with rules is a value object, parsed where it enters.** A private constructor and a `parse` that returns a `Result`. Code past the boundary takes the value object and never validates again. ([Axiom 19][A19])
 - **A value object is a `final class`, never a record.** A record's constructor can't be private; write `equals` and `hashCode` by hand. ([Axiom 19][A19])
 - **Cases with different data are a discriminated union.** A `sealed interface` parent, one `record` per case, each with only its own fields. Never a status enum plus nullable fields. Constants without data stay an `enum`. ([Axiom 22][A22], [Axiom 23][A23])
@@ -34,7 +34,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 ## Failures
 
 - **Expected failures are returned, unexpected ones are thrown.** A failure that is a normal outcome is a `Result`; a bug or a broken invariant throws. Where you wrap an API that throws, catch its expected exceptions there, once, and return them as a `Result`. ([Axiom 17][A17l])
-- **`Result`s are composed, not checked.** `map`, `flatMap` and `mapError`, never nested `if (result instanceof Success)`. Steps that can fail form a railway: the first failure skips the rest. ([Axiom 18][A18], [Axiom 20][A20])
+- **`Result`s are composed, not checked.** `map`, `flatMap` and `mapError`, never nested `if (result instanceof Success)`. Steps that can fail form a railway: the first failure skips the rest. A process that only moves forward is a railway too, even when its steps are effects. ([Axiom 18][A18], [Axiom 20][A20])
 - **Independent validation errors are accumulated** with `combine`, not stopped at the first. ([Axiom 21][A21])
 
 ## Core and shell
@@ -53,7 +53,7 @@ These can't be checked from the code alone. Whoever writes the code, a person or
 
 - **One name per domain concept,** taken from the domain and used unchanged in code, tests and conversation. ([Axiom 0][A0])
 - **One reason to change per function.** ([Axiom 8][A8])
-- **Share code that must change together, not code that looks alike.** If changing or fixing one copy and forgetting the other would be a mistake, share it at the second copy; wait for a third only while you can't tell. What passes this test is normally a pure rule: shell code stays where it is by default, and a technical helper or a whole unit of work is the exception. ([Axiom 8][A8])
+- **Share code that must change together, not code that looks alike.** If changing or fixing one copy and forgetting the other would be a mistake, share it at the second copy; wait for a third only while you can't tell. What passes this test is normally a pure rule: shell code stays where it is by default, and a technical helper or a whole unit of work is the exception. Copies that can't share code get a test that fails when one is forgotten, or at least a note at each. ([Axiom 8][A8])
 - **Prefer what the compiler checks** over meanings, positions and call order that only a convention carries. ([Axiom 9][A9])
 - **One round of gather, decide, act per unit of work.** A second round, for a read that depends on a decision, is a smell: try reading everything up front, or splitting the unit of work, before keeping it. ([Axiom 13][A13])
 - **Eliminate an error before you return it.** If a narrower type can make it impossible, it isn't an outcome. ([Axiom 17][A17l])

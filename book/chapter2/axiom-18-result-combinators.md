@@ -181,6 +181,8 @@ Every link in the chain is a `Result<…, E>`, and so is the answer. No failure 
 - **When a failure needs handling between steps.** If step 2 should *recover* from a particular failure of step 1 (fall back to a default, try other inputs, log and carry on), the recovery is the point of the code. Match on the `Result` and decide.
 - **For impure steps.** The combinators chain *pure* steps. Once a step reads the clock, queries the database or sends a request, the order of effects hides inside `Bind`, and an expression that reads like a value behaves like a script. Keep effects in the branches of the final match, after the chain has produced its value ([Axiom 13](axiom-13-impureim.md)). The chain can be built inside the impure shell and still be pure: what matters is that every step is pure, not where the code sits.
 
+  The exception is a process that only moves forward, such as a test run: set up, warm up, measure, report. Each step is an effect with a name, and between steps there is nothing to decide except to continue or stop. The chain then lists the steps in the order they run. It is not a way to write one sandwich: gather, decide and act stay separate.
+
 ---
 
 ## References

@@ -31,6 +31,8 @@ Not every convention draws the line here. Swift's guidelines name a function by 
 
 Two idioms also count as verbs: predicates that start with `Is`, `Has` or `Can` (`IsValid`, `HasRole`), and conversions named `ToX` or `FromX` (`ToTonnes`, `FromString`). They read as actions where they are used: `if (order.IsPaid)`, `lots.ToTonnes()`.
 
+A factory named `Of` counts too, when it sits on the type it builds: `Cart.Of(lines)` reads as "make a cart of these lines". On any other type, `Of` hides what the function does: `MeanMargin.Of(samples)` returns a number, so it is `CalculateMeanMargin(samples)`.
+
 Everywhere else, the rule holds.
 
 This axiom departs from the common OO default of **fusing** the two: an object that owns mutable state *and* the methods that quietly change it.
