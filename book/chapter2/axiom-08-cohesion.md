@@ -155,6 +155,10 @@ Impure orchestration ([Axiom 5](axiom-05-impure-functions.md)) is different. Thr
 
 Impure code stays unshared by default; the exceptions pass the same test. A technical helper that runs a command with a time limit has one reason to change, and a bug fixed in one copy must be fixed in all. A whole unit of work that two callers run for the same goal passes it too. A framework or a library is the same idea, written once for many applications.
 
+**Some copies can't share code:** two services in different languages that declare the same queue, or two modules that must not reference each other. Keep one copy on each side, and make a forgotten one visible: a test that fails, or at least a note at each copy that names the others.
+
+**One library call is not a copy.** Eight types that call `string.IsNullOrWhiteSpace` share a function that already exists. Changing the check in one says nothing about the others, so don't wrap it.
+
 ### Wait before you share
 
 When the reason to change is clearly the same, share at the second copy. When it is clearly different, never share. When you can't tell, wait: that is the [**rule of three**](https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming)) [4]. The third copy is when you ask again, with more evidence; it is not a reason to share by itself.
