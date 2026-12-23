@@ -1,6 +1,6 @@
 # Chapter 6 — Next to Hexagonal Architecture and DDD
 
-[Chapter 1](../chapter1/README.md) opened this book with a question: if SOLID can't be acted on, what do I reason with instead? This chapter closes it with the question a reader has at the end. The industry already has an answer for structuring business software. How does this book stand next to it, and when should I use which?
+[Chapter 1](../chapter1/README.md) opened this book with a question: if SOLID can't be acted on, what do I reason with instead? This chapter closes the argument with the question a reader has at the end. The industry already has an answer for structuring business software. How does this book stand next to it, and when should I use which?
 
 That answer, as I meet it in C# and Java codebases, is a combination I'll call **hex DDD**: [hexagonal architecture](https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)) and its relatives, filled with the tactical patterns of [Domain-Driven Design](https://en.wikipedia.org/wiki/Domain-driven_design).
 
@@ -200,4 +200,4 @@ Each "not met" above becomes a criterion:
 
 ---
 
-← Previous: [Chapter 5 — Plays](../chapter5/README.md)
+← Previous: [Chapter 5 — Plays](../chapter5/README.md) · Next: [Chapter 7 — Formatting](../chapter7/README.md) →

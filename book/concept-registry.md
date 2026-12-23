@@ -759,6 +759,19 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 
 ---
 
+## Formatting — [🔍 OPEN]
+
+**What:** how code sits on the page: blank lines, indentation, line breaks, alignment.
+
+**Verdict:** a chapter of its own, in draft. A choice matters when the layout shows the structure, or when one change touches one line; the rest is left to a tool.
+
+- [Chapter 7 — Formatting](chapter7/README.md) — the two tests, the rules that pass them, and what doesn't matter.
+- [Axiom 12 — Pattern matching](chapter2/axiom-12-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call) — the part of "no calls as arguments" that is about effects, not layout.
+
+**Source:** Google, *Google Java Style Guide*; Microsoft, *.NET coding conventions*; Robert C. Martin, *Clean Code* (2008), the chapter on formatting.
+
+---
+
 ## CRDTs and operational transformation — [❌ DISCARDED]
 
 **What:** ways to keep several copies of the same data, each changed on its own, converging to one state: conflict-free replicated data types merge copies with an order-independent function; operational transformation adjusts each operation against the concurrent ones.
