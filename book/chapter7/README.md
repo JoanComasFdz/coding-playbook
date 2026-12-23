@@ -135,15 +135,17 @@ var names = orders
 
 A chain is a list of steps ([Axiom 11](../chapter2/axiom-11-higher-order-functions.md)), so it is laid out as one. Adding, removing or reordering a step changes only its line. A single call, `name.Trim()`, stays where it is.
 
-### No horizontal alignment
+### Similar lines start the same way
 
-Don't line up names, types or `=` signs in columns.
+When several lines do the same kind of thing, start them the same way, at the same indentation. They form a column, and the eye runs down it without reading every word.
+
+`var` does this for a group of values:
 
 ```csharp
 // Don't
-var cart         = LoadCart(id);
-var rules        = LoadRules(cart.CustomerId);
-var deliveryDate = ChooseDeliveryDate(cart);
+ShoppingCart cart = LoadCart(id);
+IReadOnlyList<PricingRule> rules = LoadRules(cart.CustomerId);
+DateOnly deliveryDate = ChooseDeliveryDate(cart);
 
 // Do
 var cart = LoadCart(id);
@@ -151,7 +153,9 @@ var rules = LoadRules(cart.CustomerId);
 var deliveryDate = ChooseDeliveryDate(cart);
 ```
 
-Columns pull the eye down the names and away from what each name is given. They also fail the second test: add one longer name, and every line changes. Google's Java style permits alignment but says it is "never required" [2].
+With `var`, every name starts in the same place, so the three lines read as a list of names. With explicit types, each name starts somewhere else, and the longest type draws the most attention. Java's `var` works the same way for local variables.
+
+One parameter per line and one link per line, above, make the same pattern: a straight left edge, with one thing on each line. There is less noise because the only thing that changes from line to line is what matters.
 
 ---
 
@@ -174,13 +178,13 @@ The tool's choice is better than mine here, because it ends the discussion. That
 - **More names.** Naming every argument means finding a name for each value. When no good name comes to mind, that is often a sign that the call does something unclear.
 - **An existing codebase has a style.** Keep it. Two styles in one repository are worse than either one. If you do change it, reformat everything in one commit that does nothing else.
 - **The formatter disagrees.** `google-java-format` keeps line breaks and continuation indents "deliberately not configurable" [4]. If your team already uses it, use its layout and drop the rules here that it contradicts. A rule a tool applies beats a better one that people have to remember.
-- **Real tables.** Test data that is a table reads better in columns.
+- **`var` hides the type.** The names have to carry the meaning: `LoadCart` says what comes back, `Load` doesn't. When neither name can say it, write the type.
 
 ---
 
 ## Open questions
 
-- **This book's own examples.** Many break these rules: they align `=` signs and comments, and nest calls, partly because C# and Java sit side by side in narrow columns. Should they follow this chapter, or is a printed example a different case?
+- **This book's own examples.** Some break these rules, for example by nesting calls, partly because C# and Java sit side by side in narrow columns. Should they follow this chapter, or is a printed example a different case?
 - **Constructions as arguments.** `new Running(new Connecting(1))` is read from the inside out too, but it only wraps values. Does the rule cover it?
 - **Braces around a single statement.** Always writing them passes the second test: adding a statement changes no other line. The examples in this book often leave them out.
 - **Tools.** Which formatter or analyzer can check each rule in C# and in Java? The choice belongs in an ADR.
@@ -193,7 +197,7 @@ The tool's choice is better than mine here, because it ends the discussion. That
 [1] **Rob Pike**, *Go Proverbs*, Gopherfest SV, 2015.
 <https://go-proverbs.github.io/>
 
-[2] **Google**, *Google Java Style Guide*, sections 4.2 (block indentation), 4.5.2 (continuation lines) and 4.6.3 (horizontal alignment).
+[2] **Google**, *Google Java Style Guide*, sections 4.2 (block indentation) and 4.5.2 (continuation lines).
 <https://google.github.io/styleguide/javaguide.html>
 
 [3] **Android Open Source Project**, *AOSP Java code style for contributors*: "We use four (4) space indents for blocks and never tabs" and "We use eight (8) space indents for line wraps, including function calls and assignments."
@@ -207,7 +211,7 @@ The tool's choice is better than mine here, because it ends the discussion. That
 
 ### Sources to verify
 
-- **Robert C. Martin**, *Clean Code*, Prentice Hall, 2008, the chapter on formatting. Several rules here follow its advice: blank lines between concepts, related code kept close, callers above the functions they call, no horizontal alignment. Paraphrased, not yet checked against the book.
+- **Robert C. Martin**, *Clean Code*, Prentice Hall, 2008, the chapter on formatting. Several rules here follow its advice: blank lines between concepts, related code kept close, callers above the functions they call. Paraphrased, not yet checked against the book.
 
 ---
 

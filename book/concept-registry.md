@@ -761,7 +761,7 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 
 ## Formatting — [🔍 OPEN]
 
-**What:** how code sits on the page: blank lines, indentation, line breaks, alignment.
+**What:** how code sits on the page: blank lines, indentation, line breaks, similar lines that start the same way.
 
 **Verdict:** a chapter of its own, in draft. A choice matters when the layout shows the structure, or when one change touches one line; the rest is left to a tool.
 
