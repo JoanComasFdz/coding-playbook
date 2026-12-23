@@ -29,7 +29,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 
 - **A union is matched with `Match` or `Handle`.** Each union declares them once; every consumer calls them. A `switch` stays only over a C# 15 `union` (with a `null` arm where it can be `default`), a type that was never closed (`object`, `T?`, `enum`), or where a catch-all case is a real decision ("any other event: no change"). ([Axiom 12][A12m])
 - **`Match` when every branch returns a value, `Handle` when every branch only acts.** ([Axiom 12][A12h])
-- **A pure call gets its own line, into a named value.** `var decision = Decide(…);` on one line, the match or the impure call on the next. Never `Decide(…).Handle(…)`, never `Save(Decide(…))`. ([Axiom 12][A12c])
+- **Gather, decide and act are separate steps, never nested calls.** Name the decision, `var decision = Decide(…);`, then match on it or act on it. Never `Decide(…).Handle(…)`, `Save(Decide(…))` or `Decide(Load(…))`. ([Axiom 12][A12c])
 
 ## Failures
 
@@ -44,7 +44,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 - **The shell is all the code with effects; an entry point is only where the framework calls it.** Keep effects in the entry point until a part earns its own home: it holds state between calls, hides a system owned by others, names a query that is hard to read, is a library's API, or is a unit of work that several entry points repeat (a use case). That home is a static method that takes values and dependencies, never the framework's own types, or a concrete class when it holds state or many dependencies; it has no interface for a single implementation, each call to it is one gather or act step, and a use case never calls another. ([Axiom 13][A13])
 - **A decision about what should happen returns an action union;** the shell carries it out. ([Axiom 24][A24])
 - **A lifecycle with more than two states is a finite state machine:** a pure `Transition(state, command)` returning the event. A repeated command returns `NoChange`, not an error. ([Axiom 25][A25])
-- **A long-running process is a loop around `Transition`:** read the state, carry out its effect, wait for the event, transition, repeat. ([Axiom 27][A27])
+- **A long-running process is a loop around `Transition`:** read the state, carry out its effect, wait for the event, transition, repeat. Cancelling it ends the loop normally, with what it has done so far; a one-shot unit of work lets the cancellation exception propagate. ([Axiom 27][A27])
 - **A session's working memory is a context object, passed explicitly.** Owned by the shell, never seen by the core, never static, ambient or `AsyncLocal`. ([Axiom 26][A26])
 
 ## Judgment calls

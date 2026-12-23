@@ -29,7 +29,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 
 - **A `switch` over a sealed type has no `default`.** The compiler checks every case; a `default` would hide a new one. A `default` stays only over a type that was never closed (`Object`), or where it is a real branch. ([Axiom 12][A12m])
 - **`match` when every branch returns a value, `handle` when every branch only acts.** ([Axiom 12][A12h])
-- **A pure call gets its own line, into a named value.** `var decision = decide(…);` on one line, the match or the impure call on the next. Never `switch (decide(…))`, never `save(decide(…))`. ([Axiom 12][A12c])
+- **Gather, decide and act are separate steps, never nested calls.** Name the decision, `var decision = decide(…);`, then match on it or act on it. Never `switch (decide(…))`, `save(decide(…))` or `decide(load(…))`. ([Axiom 12][A12c])
 
 ## Failures
 
@@ -44,7 +44,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 - **The shell is all the code with effects; an entry point is only where the framework calls it.** Keep effects in the entry point until a part earns its own home: it holds state between calls, hides a system owned by others, names a query that is hard to read, is a library's API, or is a unit of work that several entry points repeat (a use case). That home is a static method that takes values and dependencies, never the framework's own types, or a concrete class when it holds state or many dependencies; it has no interface for a single implementation, each call to it is one gather or act step, and a use case never calls another. ([Axiom 13][A13])
 - **A decision about what should happen returns an action union;** the shell carries it out. ([Axiom 24][A24])
 - **A lifecycle with more than two states is a finite state machine:** a pure `transition(state, command)` returning the event. A repeated command returns `NoChange`, not an error. ([Axiom 25][A25])
-- **A long-running process is a loop around `transition`:** read the state, carry out its effect, wait for the event, transition, repeat. ([Axiom 27][A27])
+- **A long-running process is a loop around `transition`:** read the state, carry out its effect, wait for the event, transition, repeat. Cancelling it ends the loop normally, with what it has done so far; a one-shot unit of work lets the cancellation exception propagate. ([Axiom 27][A27])
 - **A session's working memory is a context object, passed explicitly.** Owned by the shell, never seen by the core, never static, ambient or `ThreadLocal`. ([Axiom 26][A26])
 
 ## Judgment calls
