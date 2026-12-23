@@ -636,7 +636,7 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 - [Axiom 1](chapter2/axiom-01-explicit-over-implicit.md#encapsulation-read-precisely) — the root shows what a caller needs; `Internal/` holds the secret.
 - [Axiom 10](chapter2/axiom-10-first-class-functions.md) — the API offers delegates, declared in one `Api.cs`.
-- [Axiom 13](chapter2/axiom-13-impureim.md#definitions) — `ServiceCollectionExtensions` is the entry point the framework shapes; visibility and purity are separate splits.
+- [Axiom 13](chapter2/axiom-13-impureim.md#definitions) — `ServiceCollectionExtensions` is the registration the composition root calls; visibility and purity are separate splits.
 - [Axiom 19](chapter2/axiom-19-value-objects.md) — value objects in the API's signatures are public.
 - [*Information hiding*](chapter5/03-information-hiding.md) and [*Vertical slices*](chapter5/02-vertical-slices.md) — the secret's home, and slices inside `Internal/`.
 
@@ -648,9 +648,9 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 **What:** the class that runs one unit of work: loads, calls the domain, saves. Hexagonal and DDD call it a use case or application service.
 
-**Verdict:** folded as a tool, not a layer. The shell lives in the entry point by default; a use case is extracted only when entry points repeat the same unit of work. No interface, no port, never calling another use case.
+**Verdict:** folded as a tool, not a layer. The shell starts in the entry point, and a part moves out only when it earns its own home; a use case is extracted only when entry points repeat the same unit of work. No interface, no port, never calling another use case.
 
-- [Axiom 13](chapter2/axiom-13-impureim.md#definitions) — the shell lives in the entry point; a use case is a tool for repeated units of work; one round is the goal, more is a smell.
+- [Axiom 13](chapter2/axiom-13-impureim.md#definitions) — the shell starts in the entry point, and a part moves out only when it earns its own home; a use case is a tool for repeated units of work; one round is the goal, more is a smell.
 - [*Anatomy of a component*](chapter5/04-anatomy-of-a-component.md) — who calls whom, inside a component and across.
 - [Chapter 6](chapter6/README.md) — row 4: a use case when it is needed, without the port.
 

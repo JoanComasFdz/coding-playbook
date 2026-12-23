@@ -26,13 +26,23 @@ A unit of work that fits the shape runs three steps, in this order:
 - **Decide (pure).** Turn those values into a result: validate, apply the rules, work out what should change. No I/O, no clock, no logging, and no `throw` on bad input: every outcome is named in the return type ([Axiom 7](axiom-07-honest-total-signatures.md)).
 - **Act (impure).** Carry out the decision: save the row, publish the message, write the response, log. Nothing is left to decide.
 
-**The shell lives in the entry point.** The **entry point** is what the framework calls: a controller action, an event subscription, a background service, a command-line command. By default, it is the whole shell. A controller that receives a `DbContext` and a message publisher, reads, calls the core, then saves and publishes, is a complete sandwich. It needs no class of its own around it, and no test of its own: it is tested as part of the component ([Chapter 3](../chapter3/README.md)).
+**The shell is all the code with effects.** The **boundary** is the line where a component meets what it doesn't control: its callers, its framework, the database, the clock. The shell is the code on that line. An **entry point** is a shell method the framework calls: a controller action, an event subscription, a background service, a command-line command.
 
-**Use case.** One ordinary class that gathers, calls the core and acts, for one goal of one actor: a user, another system, or time. Entry points call it, and each turns its result into what its framework expects: an HTTP status code, an ACK or a NACK.
+Start with the whole shell in the entry point. A controller that receives a `DbContext` and a message publisher, reads, calls the core, then saves and publishes, is a complete sandwich. It needs no other class, and no test of its own: it is tested as part of the component ([Chapter 3](../chapter3/README.md)). A part moves out only when it earns its own home:
+
+- **It holds state between calls:** a connection, a cache, a counter.
+- **It hides a system owned by others:** a payment provider, an external feed.
+- **It names a query** that is hard to read inline.
+- **It is a library's API.** A library usually has no entry point; its callers call its public methods.
+- **Several entry points repeat it.** That is a use case (below).
+
+"To test it alone" and "controllers should be thin" are not on the list. The new home is a static method, or a concrete class when it holds state or many dependencies, with no interface for a single implementation.
+
+**Use case.** A shell method that runs one whole unit of work, for one goal of one actor: a user, another system, or time. Entry points call it, and each turns its result into what its framework expects: an HTTP status code, an ACK or a NACK.
 
 - **When it earns its place.** Two entry points run the same unit of work: a user cancels a subscription from the UI, and a nightly job cancels it the same way. Two triggers for the same goal can already justify one. Before you extract it, keep [Axiom 8](axiom-08-cohesion.md#what-dry-is-for) in mind: share the pure decision first, and make sure the two entry points do the same thing for the same reason, not just something that looks alike ([Axiom 8](axiom-08-cohesion.md#wait-before-you-share)).
 - **No interface, no port.** By default, a static method that takes everything it needs as parameters: the dependencies the entry point already received (a `DbContext`, a publisher) and the request turned into values. Never the framework's own types, such as the `HttpContext`, or only that one entry point could call it. `static` doesn't make it pure: every effect still comes in through a parameter, never from a static field or a global ([Axiom 1](axiom-01-explicit-over-implicit.md)), and it lives in the shell, apart from the core's modules. When the dependencies grow too many to pass, a plain class with constructor injection does the same job.
-- **A use case never calls another.** Shells don't compose (see *Why*, point 4). Two units of work share a pure decision or a query, not a whole use case.
+- **A use case never calls another.** Chaining two whole units of work interleaves their effects (see *Why*, point 4). Two units of work share a pure decision or a query, not a whole use case.
 
 The name is old. Jacobson's *entity–control–boundary* (1992) gives a use case its own class: a boundary "encapsulates interaction with external actors (users or external systems)", and a control "coordinates, sequences controls other objects involved in the use case" [8]. The name says what the code is for, a goal someone has, where a name like *orchestrator* would only say how it works.
 
@@ -155,7 +165,7 @@ The core gets the plain tests of [Axiom 6](axiom-06-pure-functions.md#why) (poin
 "Where does this time come from?" The gather. "What happens if this save fails?" The act. "Does this decision handle an empty cart?" The core. In an interleaved body, every question means scanning the whole body.
 
 **4. The cores compose.**
-Two pure decisions combine into one larger pure decision, and the shell around them is still one gather and one act. Shells don't compose that way: chaining them interleaves effects again. So grow the core and keep the shell thin. A shell never calls another shell; a read that depends on a decision is a second round inside one shell (see *Definitions*).
+Two pure decisions combine into one larger pure decision, and the shell around them is still one gather and one act. Sandwiches don't compose that way: chaining them interleaves effects again. So grow the core and keep the shell thin. A shell may call another shell as one gather or act step, if it owns the order and the step returns every outcome it needs; a read that depends on a decision is a second round inside one shell (see *Definitions*).
 
 ---
 
