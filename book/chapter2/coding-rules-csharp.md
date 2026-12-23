@@ -53,7 +53,7 @@ These can't be checked from the code alone. Whoever writes the code, a person or
 
 - **One name per domain concept,** taken from the domain and used unchanged in code, tests and conversation. ([Axiom 0][A0])
 - **One reason to change per function.** ([Axiom 8][A8])
-- **Share only pure business rules, from the third repetition.** Orchestration may repeat. ([Axiom 8][A8])
+- **Share code that must change together, not code that looks alike.** If changing or fixing one copy and forgetting the other would be a mistake, share it at the second copy; wait for a third only while you can't tell. What passes this test is normally a pure rule: shell code stays where it is by default, and a technical helper or a whole unit of work is the exception. ([Axiom 8][A8])
 - **Prefer what the compiler checks** over meanings, positions and call order that only a convention carries. ([Axiom 9][A9])
 - **One round of gather, decide, act per unit of work.** A second round, for a read that depends on a decision, is a smell: try reading everything up front, or splitting the unit of work, before keeping it. ([Axiom 13][A13])
 - **Eliminate an error before you return it.** If a narrower type can make it impossible, it isn't an outcome. ([Axiom 17][A17l])

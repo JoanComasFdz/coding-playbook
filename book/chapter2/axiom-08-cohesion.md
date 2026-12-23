@@ -141,7 +141,7 @@ The merge that was meant to reduce duplication has instead tied together two thi
 
 ### What DRY is for
 
-In practice, the knowledge DRY protects is the business rules. In this book, those live in pure functions ([Axiom 6](axiom-06-pure-functions.md)):
+Two copies are duplication when changing or fixing one and forgetting the other would be a mistake. In practice, most of the knowledge DRY protects is the business rules. In this book, those live in pure functions ([Axiom 6](axiom-06-pure-functions.md)):
 
 - input validation;
 - transformations from one shape to another;
@@ -153,11 +153,11 @@ Impure orchestration ([Axiom 5](axiom-05-impure-functions.md)) is different. Thr
 
 **Don't merge them into one generic function that takes the transformation as a parameter.** It is the `bool isReceipt` flag from the example in disguise: a parameter that picks the behavior, with three reasons to change behind one body. Every change for one caller now risks the other two, which is exactly what one reason to change per function prevents.
 
-The exception is infrastructure written once for many applications, like a framework or a library. It is its own product, with its own single reason to change.
+Impure code stays unshared by default; the exceptions pass the same test. A technical helper that runs a command with a time limit has one reason to change, and a bug fixed in one copy must be fixed in all. A whole unit of work that two callers run for the same goal passes it too. A framework or a library is the same idea, written once for many applications.
 
 ### Wait before you share
 
-The discipline is to wait until the reason to change shows itself before you pick a shape. That is the [**rule of three**](https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming)) [4]: put up with the duplication until you have seen the same thing change, for the same reason, often enough to be sure it is one concept and not two that happen to rhyme.
+When the reason to change is clearly the same, share at the second copy. When it is clearly different, never share. When you can't tell, wait: that is the [**rule of three**](https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming)) [4]. The third copy is when you ask again, with more evidence; it is not a reason to share by itself.
 
 ---
 
@@ -187,6 +187,7 @@ The same metric, pointed at a folder instead of a function, says that code that 
 ## When NOT to
 
 - **When the repetition is one real concept.** Cohesion is not a license to never share code: a rule that repeats and changes *for one reason* should be extracted (see *What DRY is for*). This axiom sharpens *when* to share; it doesn't forbid sharing.
+- **When the copies sit side by side and the merge needs a flag or several parameters.** A few similar lines on one screen are cheap to keep in step. The farther apart the copies are, the more sharing pays.
 - **When splitting would scatter one thought.** Breaking a function into a swarm of one-line helpers, each with technically "one reason to change", can leave the reader jumping around a file to piece one thought back together. Cohesion is about reasons to change, not line count. A function that does one job is allowed to be several statements long, and keeping those statements together, readable in one place, is the same instinct, not its opposite.
 
   The smell that *does* call for extraction is different: a high-level step sitting next to a fiddly mechanical detail, forcing the reader to work through the detail to follow the main thread. That detail wants a name. But extract it because it is a concept with its own reason to change, not to make every statement sit at the same level of detail. (This is where the idea of *locality of behavior* lives, "the behaviour of a unit of code should be as obvious as possible by looking only at that unit of code" [8]. It is cohesion at reading distance, not a separate rule.)
@@ -201,7 +202,7 @@ The same metric, pointed at a folder instead of a function, says that code that 
 
 [3] **Dan North**, *CUPID — for joyful coding*, dannorth.net, 2022. Proposes properties over principles. Its *Unix philosophy* property, "do one thing well", is the same instinct as function-level cohesion. <https://dannorth.net/cupid-for-joyful-coding/>
 
-[4] **Martin Fowler**, *Refactoring: Improving the Design of Existing Code*, 2nd ed., Addison-Wesley, 2018. Home of the **rule of three** (attributed to Don Roberts): refactor toward an abstraction when you see the duplication a third time, not the first. It is what keeps reason to change from being a guess.
+[4] **Martin Fowler**, *Refactoring: Improving the Design of Existing Code*, 2nd ed., Addison-Wesley, 2018. Home of the **rule of three** (attributed to Don Roberts): refactor toward an abstraction when you see the duplication a third time, not the first. This book uses it only while the reason to change is unclear.
 
 [5] **Andrew Hunt & David Thomas**, *The Pragmatic Programmer*, Addison-Wesley, 1999 (20th-anniversary ed. 2019). Source of the DRY principle in its original, often-forgotten form: *"every piece of knowledge must have a single, authoritative, unambiguous representation within a system"*. It is about knowledge, not duplicated code text. The misreading this axiom corrects is DRY applied to text instead of knowledge.
 

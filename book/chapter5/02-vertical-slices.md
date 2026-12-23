@@ -18,12 +18,12 @@ Like every Play, this adds no new principle. It is [Cohesion](../chapter2/axiom-
 
 - Group code by feature, not by technical layer: one folder per slice.
 - Make each slice one [Impureim sandwich](../chapter2/axiom-13-impureim.md): the shell, by default just the entry point, gathers the data, calls a pure decision, and acts on the result.
-- Share only the stable domain concepts across slices: [value objects](../chapter2/axiom-19-value-objects.md) and [aggregates](01-DDD-tactical-patterns.md#aggregate). Tolerate duplication in the volatile workflow.
+- Across slices, share only the stable domain concepts ([value objects](../chapter2/axiom-19-value-objects.md) and [aggregates](01-DDD-tactical-patterns.md#aggregate)) and the technical helpers that must change together ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)). Tolerate duplication in the volatile workflow.
 - Add a feature by adding a slice. When a change touches several slices, ask why.
 
 ## Why
 
-- **Cohesion.** Group by reason to change. A feature changes together, so it lives together. [Axiom 8](../chapter2/axiom-08-cohesion.md) already notes that the same metric, pointed at a folder, is what vertical slices reach for.
+- **Cohesion.** Group by reason to change. A feature changes together, so it lives together. [Axiom 8](../chapter2/axiom-08-cohesion.md) already notes that the same metric, pointed at a folder, is what vertical slices reach for. [Axiom 13](../chapter2/axiom-13-impureim.md#why), point 5, shows what happens when a boundary follows a technical role instead.
 - **Connascence: locality.** A layered layout spreads one feature's connascence (shared names, types and meanings between controller, service, repository and DTO) across folders that sit far apart. A slice pulls it close. [Axiom 9](../chapter2/axiom-09-connascence.md): "High locality makes strong connascence tolerable."
 - **Connascence: degree.** Slices share little, so the binding between them stays low.
 - **The central model.** Each slice has one impure shell, by default just its entry point. The decision is a pure function returning an [action DU](../chapter2/axiom-24-pure-functions-returning-actions.md).
