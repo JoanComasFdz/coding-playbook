@@ -388,7 +388,7 @@ decision.Handle(                          // impure dispatch
 </tr>
 </table>
 
-The same goes for `Match` and for `switch`: `var result = x.Compute(...); result.Match(...)`, not `x.Compute(...).Match(...)`.
+The same goes for `Match` and for `switch`: `var result = x.Compute(...); result.Match(...)`, not `x.Compute(...).Match(...)`. An impure read follows the same rule: `Decide(Load(id))` hides it inside the pure call, so read first, on its own line.
 
 The reason is **visual separation between pure and impure code**. The pure call is on one line; the impure dispatch is on the next. A reviewer scanning down sees the two halves at once, *compute* then *act*, without parsing an expression. Inlining the call merges them into one expression and hides the boundary this book works hard to mark.
 

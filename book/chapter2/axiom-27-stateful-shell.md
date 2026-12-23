@@ -30,7 +30,7 @@ Each iteration is one sandwich of [Axiom 13](axiom-13-impureim.md) [3], and the 
 The terms it relies on:
 
 - **Final state**: a state where nothing more can happen. The machine reached its goal or gave up (`Failed`). It is a case of the state DU, and the loop stops when `Transition` returns it.
-- **Cancellation**: an outside signal (a `CancellationToken` in C#, an `AtomicBoolean` in Java) that stops the loop. Long-running effects receive it too, so a wait ends early and a read stops cleanly.
+- **Cancellation**: an outside signal (a `CancellationToken` in C#, an `AtomicBoolean` in Java) that stops the loop. Long-running effects receive it too, so a wait ends early and a read stops cleanly. In Java, an `AtomicBoolean` is only seen when the code checks it; to wake a blocked wait, interrupt the thread as well.
 - **Event**: something that happens in the world, which the loop observes but doesn't control (a packet arrived, the socket dropped, the timer fired). It fills the slot [Axiom 25](axiom-25-state-machines.md#definitions) calls a command; there, a request to the machine, here a fact from the world.
 
 **Moore, not Mealy.** [Axiom 25](axiom-25-state-machines.md)'s `Transition` returns an event that carries the next state: a [Mealy machine](https://en.wikipedia.org/wiki/Mealy_machine). Here `Transition` returns the next state directly, and the effect depends only on the state: a [Moore machine](https://en.wikipedia.org/wiki/Moore_machine), whose output depends only on its current state [2]. That fits a loop, which only needs the next state to decide its next effect. The Mealy shape still works, and is the better choice when something else (an audit log, metrics) also needs the events. Pick one per machine and stay with it.
@@ -46,7 +46,7 @@ A message-queue subscriber. It connects to a broker, reads messages until the co
 - **`Transition`**: `RunningState × ConnEvent → ConnState`. It takes a running state (nothing transitions out of `Failed`) and returns either `Running`, to continue, or `Failed`, to stop.
 - **Session Context**: `SubscriberContext`, with a message counter and the cancellation signal.
 
-`BrokerConnection` stands for whatever the broker library returns. The effect helpers (`TryConnect`, `WaitFor`, `ConsumeUntilDropped`) are left out; the axiom is about the loop, not their bodies.
+`BrokerConnection` stands for whatever the broker library returns. The effect helpers (`TryConnect`, `WaitForBackoff`, `ConsumeUntilDropped`) are left out; the axiom is about the loop, not their bodies.
 
 <table>
 <tr><th>C#</th><th>Java</th></tr>
@@ -108,8 +108,8 @@ public Failed Run(SubscriberContext context)
         ConnEvent ev = state.Match(                     // act
             connecting: _ => TryConnect(),
             connected:  c => ConsumeUntilDropped(c.Connection, context),
-            backingOff: b => WaitFor(
-                CalculateBackoffDelay(b.NextAttempt), context.Cancellation));
+            backingOff: b => WaitForBackoff(
+                b.NextAttempt, context.Cancellation));
 
         current = Transition(state, ev);                // decide
     }
@@ -179,8 +179,8 @@ public Failed run(SubscriberContext context) {
         ConnEvent ev = switch (state) {                 // act
             case Connecting c -> tryConnect();
             case Connected c  -> consumeUntilDropped(c.connection(), context);
-            case BackingOff b -> waitFor(
-                calculateBackoffDelay(b.nextAttempt()), context.cancelled);
+            case BackingOff b -> waitForBackoff(
+                b.nextAttempt(), context.cancelled);
         };
 
         current = transition(state, ev);                // decide
@@ -210,7 +210,8 @@ public Failed run(SubscriberContext context) {
 while (!connection.IsDropped
        && !context.Cancellation.IsCancellationRequested)
 {
-    ProcessMessage(connection.Read());
+    var message = connection.Read();
+    ProcessMessage(message);
     context.ProcessedCount++;   // the only write to the context
 }
 return new Disconnected();
@@ -222,7 +223,8 @@ return new Disconnected();
 ```java
 // inside consumeUntilDropped
 while (!connection.isDropped() && !context.cancelled.get()) {
-    processMessage(connection.read());
+    var message = connection.read();
+    processMessage(message);
     context.processedCount++;   // the only write to the context
 }
 return new Disconnected();
@@ -271,7 +273,7 @@ The same loop runs on a dedicated thread, an async task, a virtual thread or a c
 
 - **The loop's match grows with the states.** Fifteen states mean fifteen branches. As with `Transition` ([Axiom 25](axiom-25-state-machines.md#trade-offs)), split the work into one helper per state, which the loop calls.
 - **The final state needs its own place in the types.** Splitting `RunningState` from `ConnState` keeps the loop's match free of a `Failed` branch. A single flat DU is simpler for a tiny machine, but then every match in the loop needs a branch for a state it can never see. Either way, *have* a final state: a Stateful Shell without one runs forever.
-- **Cancellation is part of the contract.** A long-running loop that can't be stopped is a leak. The signal goes into the loop condition *and* into every long-running effect, so a wait ends early and a read stops. The one-shot shell of [Axiom 25](axiom-25-state-machines.md) never paid this cost.
+- **Cancellation is part of the contract.** A long-running loop that can't be stopped is a leak. The signal goes into the loop condition *and* into every long-running effect, so a wait ends early and a read stops. The one-shot shell of [Axiom 25](axiom-25-state-machines.md) never paid this cost. A cancelled wait returns to the loop instead of throwing through it, so the code after the loop still runs. Convert only the cancellation, where the wait is called; any other exception is a bug and propagates. One-shot work is different: nobody is left to use half a result, so let the exception propagate.
 - **Inner loops are a design choice.** The example processes messages inside `ConsumeUntilDropped`. The alternative is to make each message an event (`MessageReceived`) that `Transition` mostly ignores. Keep the inner loop while messages don't change the machine's state; promote a message to an event when it does (a message that means "this session is ending").
 - **Batching, back-pressure and bad messages belong to the effect.** How `ConsumeUntilDropped` acknowledges messages in batches, slows down, or treats a malformed message is about *how* the `Connected` effect works; the machine only cares about the event it returns. Split those concerns into named helpers rather than into the machine.
 
