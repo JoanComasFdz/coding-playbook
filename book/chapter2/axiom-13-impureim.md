@@ -167,6 +167,14 @@ The core gets the plain tests of [Axiom 6](axiom-06-pure-functions.md#why) (poin
 **4. The cores compose.**
 Two pure decisions combine into one larger pure decision, and the shell around them is still one gather and one act. Sandwiches don't compose that way: chaining them interleaves effects again. So grow the core and keep the shell thin. A shell may call another shell as one gather or act step, if it owns the order and the step returns every outcome it needs; a read that depends on a decision is a second round inside one shell (see *Definitions*).
 
+**5. A boundary follows a reason to change, not a technical role.**
+A new class, layer or interface costs a name, a signature and a jump for the reader. It pays for that when it has a reason to change that its caller doesn't have ([Axiom 8](axiom-08-cohesion.md)). Drawing it by role instead, because every entry point "needs a service", fails in two opposite ways:
+
+- **It splits what changes together.** A service that only forwards to a repository changes whenever its caller does. It repeats the same names and types one step further away ([Axiom 9](axiom-09-connascence.md)) and hides no decision.
+- **It joins what changes apart.** Ten event handlers that all forward to one service put ten reasons to change in one class, with the dependencies of all ten in its constructor.
+
+The usual remaining reason for the service is a place to put a mock, and a pure core doesn't need one. A class that hides a system owned by others, or serves callers you don't control, does pay. The history shows which case you have: a class that nearly always changes with its caller separates nothing, and a class that changes for every feature joins too much.
+
 ---
 
 ## Trade-offs

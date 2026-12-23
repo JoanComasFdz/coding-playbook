@@ -178,7 +178,7 @@ The unit that stays closed moved from the *class* to the *slice*, and there it b
 
 ### Refactoring to extract a shared concept is OCP working, not failing
 
-- Extract once the axis of change is clear: by the third occurrence, following the rule of three. That one change makes the code closed for every future consumer.
+- Extract once the axis of change is clear, even at the second occurrence. While it isn't, wait, following the rule of three. That one change makes the code closed for every future consumer.
 - The health metric is not "zero edits ever". It is **extractions becoming rarer over time** as the domain model matures.
 - If you still need big extractions years in, your domain model or design is probably wrong. That is not an OCP failure.
 - Extract the *stable* domain concept (the aggregate). Tolerate duplication in the *volatile* workflow.

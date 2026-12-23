@@ -194,7 +194,7 @@ A coupling taxonomy; the chapter's second evaluative lens, set beside [Cohesion]
 
 ## Code reusability — [🔁 FOLDED]
 
-- [Axiom 8 — Cohesion](chapter2/axiom-08-cohesion.md) — code is shared only when it is genuinely one concept with one reason to change (e.g. money formatting), never on surface similarity; the rule of three holds the line.
+- [Axiom 8 — Cohesion](chapter2/axiom-08-cohesion.md) — code is shared only when it is genuinely one concept with one reason to change (e.g. money formatting), never on surface similarity; the rule of three applies only while the reason is unclear.
 
 ---
 
@@ -353,7 +353,7 @@ Saying more with fewer lines (terseness, succinctness). A side effect of removin
 Don't Repeat Yourself governs *knowledge*, not code text: one authoritative home per piece of knowledge.
 
 - [Axiom 8 — Cohesion](chapter2/axiom-08-cohesion.md) — reason-to-change *is* DRY made operational; it names Hunt & Thomas's original knowledge definition (ref [5] there) and corrects the dedupe-on-sight misreading.
-- [Axiom 8 — What DRY is for](chapter2/axiom-08-cohesion.md#what-dry-is-for) — share pure business rules (validation, transformations, decisions); let impure orchestration repeat.
+- [Axiom 8 — What DRY is for](chapter2/axiom-08-cohesion.md#what-dry-is-for) — share what must change together, mostly pure business rules, sometimes a technical helper; let orchestration that only repeats its shape repeat.
 - [Chapter 3 — Testing](chapter3/README.md#what-i-do-today) — the same split applied to sharing, abstraction and testing.
 
 **Source:** Andrew Hunt & David Thomas, *The Pragmatic Programmer* (1999).
@@ -365,7 +365,7 @@ Don't Repeat Yourself governs *knowledge*, not code text: one authoritative home
 Building for a future that hasn't arrived — a feature (**YAGNI**), a faster path (**premature optimization**), or an abstraction (**premature generalization**). One restraint seen from three angles; all three are facets of **simplicity-first**, the north star, not code-shape axioms of their own.
 
 - **Simplicity-first north star** — YAGNI and premature optimization stay at *principle* grain (the non-negotiable "as simple as possible" tier), carried as restraint rather than folded into a single axiom. Knuth's "premature optimization is the root of all evil" and XP's "You Aren't Gonna Need It" name the same discipline.
-- [Axiom 8 — Cohesion](chapter2/axiom-08-cohesion.md) — premature generalization is the concrete fold: the *rule of three* holds the line, and Sandi Metz's *The Wrong Abstraction* (ref [1] there) is why a too-early abstraction costs more than the duplication it removes.
+- [Axiom 8 — Cohesion](chapter2/axiom-08-cohesion.md) — premature generalization is the concrete fold: the *rule of three* says to wait while the reason to change is unclear, and Sandi Metz's *The Wrong Abstraction* (ref [1] there) is why a too-early abstraction costs more than the duplication it removes.
 - [Chapter 1](chapter1/README.md) — already names "speculative generality" as the bad, speculative reading of OCP applied ahead of a seen axis of change.
 
 **Source:** Donald Knuth, *Structured Programming with go to Statements* (1974); Kent Beck / Ron Jeffries, Extreme Programming (YAGNI); Fowler & Beck, *Refactoring* (1999) — the "Speculative Generality" smell.

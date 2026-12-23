@@ -224,7 +224,7 @@ Each level up is slower and more expensive to run, and finds a bug further from 
 
 ## Problem / forces
 
-- **A layer that hides nothing.** The common C# setup: a controller calls an `IOrderRepository`, whose only implementation calls a `DbContext`. The interface exists so a unit test can mock it ([Chapter 1](../chapter1/README.md#why-it-became-that)).
+- **A layer that hides nothing.** The common C# setup: a controller calls an `IOrderRepository`, whose only implementation calls a `DbContext`. The interface exists so a unit test can mock it ([Chapter 1](../chapter1/README.md#why-it-became-that)). Why such a layer doesn't pay for itself is in [Axiom 13](../chapter2/axiom-13-impureim.md#why), point 5.
 - **Tests of the wiring.** Testing a controller alone means mocking every dependency, and the test becomes a copy of the controller (see *The test that copies the method*).
 - **Component tests have a reputation.** Slow to run, hard to write, painful to maintain. That reputation is part of why the shell gets mocked instead.
 
@@ -234,11 +234,11 @@ The split between pure and impure code ([Axiom 5](../chapter2/axiom-05-impure-fu
 
 | | Pure core | Impure shell |
 |---|---|---|
-| **Share** | Yes: validation, transformations, decisions. These are business rules. | No: orchestration repeats its shape, not its knowledge ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)). |
+| **Share** | Yes: validation, transformations, decisions. These are business rules. | Rarely: orchestration usually repeats its shape, not its knowledge ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)). The exceptions are a technical helper and a [use case](../chapter2/axiom-13-impureim.md#definitions). |
 | **Abstract** | Name concepts with types and functions. | Don't wrap it: no facade over the database or the framework. The controller uses `DbContext` (or jOOQ's `DSLContext`) directly. A query that needs a name gets a function, not an interface (see *Persistence tests*). |
 | **Test** | **Function tests**, thoroughly. | **Component tests**, not function tests. A named query also gets **persistence tests**. |
 
-The three rows hold each other up. Without a mock to feed, the interface has no job. And once the shell is never tested with mocks, there is no reason to make it reusable either.
+The three rows hold each other up. Without a mock to feed, the interface has no job. And once the shell is never tested with mocks, testing is no reason to make it reusable either.
 
 None of this is a testing strategy I picked. It is what is left once the code is split. The rules are pure, so function tests cover them, value objects included. Everything else is plumbing, and the only useful test of plumbing is to run it.
 
