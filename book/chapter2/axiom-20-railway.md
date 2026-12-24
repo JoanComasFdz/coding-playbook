@@ -246,7 +246,7 @@ The chain stops at the first step that refuses, so the error it returns names th
 
 - **When the caller needs every failure, not just the first.** A form with both a bad username and a bad email should report both at once, instead of refusing one, sending the user back, and refusing the other on the next submit. A railway can't do that (see *Trade-offs*).
 - **When the failure is not an expected outcome.** `Result` is for the normal "no" answers of the domain. Bugs, broken invariants and most I/O failures belong to the exceptions and the fail-fast rung of [Axiom 17's ladder](axiom-17-result.md#the-ladder-eliminate-then-return-then-fail-fast). Wlaschin makes the same point: "It's only for expected control-flow, not for unexpected situations." [2]
-- **The combinators' own limits.** A single step, a step that needs to recover from a specific failure, and most impure steps don't belong in a chain either (see [Axiom 18](axiom-18-result-combinators.md#when-not-to)).
+- **The combinators' own limits.** A single step, a step that needs to recover from a specific failure, and most impure steps don't belong in a chain either (see [Axiom 18](axiom-18-result-combinators.md#when-not-to)). The exception, a process of effects with nothing to decide, is described there too.
 
 ---
 

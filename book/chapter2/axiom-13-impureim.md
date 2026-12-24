@@ -189,7 +189,7 @@ The usual remaining reason for the service is a place to put a mock, and a pure 
 
 Two cases where the shape would be ceremony (see the [decisions-vs-ceremony test](../chapter1/README.md#enforce-decisions-not-ceremony) in [Chapter 1](../chapter1/README.md)):
 
-- **Code that decides nothing.** Some shells only move things around: forward a request, copy a value, fan a message out to N subscribers. The whole body is shell. Don't invent an empty core to satisfy the shape.
+- **Code that decides nothing.** Some shells only move things around: forward a request, copy a value, fan a message out to N subscribers, or run a fixed list of effects where any failure ends the run. The whole body is shell. Don't invent an empty core to satisfy the shape.
 - **A tiny script.** A throwaway tool that reads one file, prints one summary and exits gains nothing from three steps. The shape pays off where reuse, testing and reasoning matter; below that, write the three lines.
 
 ---
@@ -217,11 +217,11 @@ Two cases where the shape would be ceremony (see the [decisions-vs-ceremony test
 <https://blog.ploeh.dk/2022/02/14/a-conditional-sandwich-example/>
 
 [8] **Ivar Jacobson et al.**, *Object-Oriented Software Engineering: A Use Case Driven Approach*, Addison-Wesley, 1992. The origin of *use case*, and of a class of its own for one; quoted here through Wikipedia's summary.
+<https://en.wikipedia.org/wiki/Entity%E2%80%93control%E2%80%93boundary>
 
 [9] **Alistair Cockburn**, *Hexagonal Architecture* (2005), later named *Ports and Adapters*; and with Juan Manuel Garrido de Paz, *Hexagonal Architecture Explained*, 2024. Its intent: an application driven equally by users, programs, automated tests or batch scripts, and developed and tested apart from its eventual devices and databases. Paraphrased; to check against the original.
 
 [10] **Martin Fowler**, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002, *Service Layer* (by Randy Stafford). Data loaders, user interfaces and integration gateways need the same interactions with an application; writing them in each interface duplicates them, so one layer defines the application's boundary and operations. Paraphrased; to check against the original.
-<https://en.wikipedia.org/wiki/Entity%E2%80%93control%E2%80%93boundary>
 
 ---
 

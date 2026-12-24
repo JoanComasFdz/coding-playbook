@@ -181,7 +181,14 @@ Every link in the chain is a `Result<…, E>`, and so is the answer. No failure 
 - **When a failure needs handling between steps.** If step 2 should *recover* from a particular failure of step 1 (fall back to a default, try other inputs, log and carry on), the recovery is the point of the code. Match on the `Result` and decide.
 - **For impure steps.** The combinators chain *pure* steps. Once a step reads the clock, queries the database or sends a request, the order of effects hides inside `Bind`, and an expression that reads like a value behaves like a script. Keep effects in the branches of the final match, after the chain has produced its value ([Axiom 13](axiom-13-impureim.md)). The chain can be built inside the impure shell and still be pure: what matters is that every step is pure, not where the code sits.
 
-  The exception is a process that only moves forward, such as a test run: set up, warm up, measure, report. Each step is an effect with a name, and between steps there is nothing to decide except to continue or stop. The chain then lists the steps in the order they run. It is not a way to write one sandwich: gather, decide and act stay separate.
+  The exception is a process with nothing to decide, such as a test run: set up, warm up, measure, report. Its effects can be chained when all four of these hold:
+
+  - **Nothing is decided between steps,** except to continue or stop. A step may decide something inside itself, as its own sandwich or loop.
+  - **Every step is a call to a named function,** so the chain lists the effects in the order they run. A clock read inside a lambda or a `let` is hidden again.
+  - **Every failure ends the process.** A retry or an undo is a decision. Cleanup that must always run sits outside the chain, in a `finally`.
+  - **Stopping halfway does no harm.** When a pure chain stops, nothing has happened yet. Here, the earlier effects already have. A test run can start again; an order that was charged but not shipped can't.
+
+  The first three can be checked by reading the code. The last is a judgment about the domain. Load, validate, save fails the first one: it is a sandwich.
 
 ---
 
