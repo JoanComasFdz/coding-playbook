@@ -93,7 +93,7 @@ This axis is mine. I haven't found it named in the sources below.
 
 Testing here sits on [Chapter 4](../chapter4/README.md). The levels don't change; what changes is how much of the code depends on time.
 
-- **The lower the rung, the more of the code is tested without time.** At rungs 0 and 1, every decision is a pure function with function tests ([Chapter 4](../chapter4/README.md#what-i-do-today)). Their results can't depend on scheduling, so they can't flake.
+- **The lower the rung, the more of the code is tested without time.** At rungs 0 and 1, every decision is a pure function with function tests ([Chapter 4](../chapter4/01-what-to-test.md#what-i-do-today)). Their results can't depend on scheduling, so they can't flake.
 - **What time adds is tested at component level.** The behavior of a scope (a failure cancels the siblings), the conflict between two writers, an owner's response to a burst of messages: these run through the component's API, with its real dependencies.
 - **A passing test can show a race, never its absence.** The interleaving that breaks the code may not happen in a thousand runs. Goetz: "A program that omits needed synchronization might appear to work, passing its tests and performing well for years, but it is still broken and may fail at any moment" [9]. That is the strongest reason to design down the ladder instead of testing up: at rungs 0 and 1 there is nothing to catch.
 
@@ -163,4 +163,4 @@ Replication is system topology, so this book stops here. Both techniques are usu
 
 ---
 
-← Previous: [Chapter 4 — Testing](../chapter4/README.md) · Next: [Model 0 — Sequential](01-sequential.md) →
+← Previous: [Readable tests](../chapter4/02-readable-tests.md) · Next: [Model 0 — Sequential](01-sequential.md) →

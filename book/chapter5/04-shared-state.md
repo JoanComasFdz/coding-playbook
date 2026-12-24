@@ -117,7 +117,7 @@ Between the version check and the explicit lock, the choice is contextual: retri
 
 ## Testing
 
-Built on [Chapter 4](../chapter4/README.md#what-i-do-today):
+Built on [Chapter 4](../chapter4/01-what-to-test.md#what-i-do-today):
 
 - **The update function and `Decide` get function tests**, including `NoChange` for an event already applied.
 - **The conflict gets a component test.** Two writes to the same tracker through the component's API must end in the same state as running them one after the other, with no tracker created twice.
