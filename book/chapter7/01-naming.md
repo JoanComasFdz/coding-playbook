@@ -52,7 +52,7 @@ In their experiment, two judges compared names chosen with these three steps to 
 The right name rarely comes first. Arlo Belshee treats naming as a series of small renames [4]. In short:
 
 1. **Say one true thing** the function does.
-2. **Say everything it does,** however ugly the name gets.
+2. **Say everything it does** that a caller relies on, however ugly the name gets.
 3. **Read that name.** If two parts have nothing to do with each other, the function may need splitting (see *Long names are fine*).
 4. **Say why the caller wants it.** `StoreFlightToDatabaseAndShowOnScreen` becomes `BeginTrackingFlight`.
 
