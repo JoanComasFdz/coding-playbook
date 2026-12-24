@@ -148,10 +148,10 @@ Each child is a whole sandwich: it gathers, decides and acts on data no other ch
 
 Marlow names what this model buys for testing: "Deterministic parallel programming is the best of both worlds: Testing, debugging, and reasoning can be performed on the sequential program, but the program runs faster with the addition of more processors" [4].
 
-Built on [Chapter 3](../chapter3/README.md#what-i-do-today):
+Built on [Chapter 4](../chapter4/README.md#what-i-do-today):
 
 - **Parallel map.** The function gets function tests, as always. A combining function gets one more: combining `a` with `b` and then `c` gives the same as `a` with the combination of `b` and `c`. That is the property the runtime relies on.
-- **Concurrent gather.** The decision gets function tests. The scope gets a component test where a [simulator](../chapter3/README.md#simulators) is told to fail or to stall one read: the call fails or times out as designed, and nothing is left running.
+- **Concurrent gather.** The decision gets function tests. The scope gets a component test where a [simulator](../chapter4/README.md#simulators) is told to fail or to stall one read: the call fails or times out as designed, and nothing is left running.
 - **Independent units.** Each unit's `Decide` gets function tests, including the `NoChange` case for a repeated event. A component test delivers the same event twice and checks that the second time changed nothing.
 
 ---

@@ -141,7 +141,7 @@ Gary Bernhardt's name for the same split. This book says *impure* shell: the spl
 
 The complement of the value object's equality-by-value: a type identified by a key field, and the typed ID that carries it.
 
-- [Axiom 19 — Value objects](chapter2/axiom-19-value-objects.md#identity-and-typed-ids) — the home: the typed ID as the smallest value object, equality-by-key as the mirror of equality-by-value, and why identity must live in a field once immutable values dissolve [Connascence of Identity](chapter2/axiom-09-connascence.md#connascence-of-identity-coi). The full DDD *Entity* pattern — identity lifecycle, reconstitution — composes this in the Chapter 5 Plays.
+- [Axiom 19 — Value objects](chapter2/axiom-19-value-objects.md#identity-and-typed-ids) — the home: the typed ID as the smallest value object, equality-by-key as the mirror of equality-by-value, and why identity must live in a field once immutable values dissolve [Connascence of Identity](chapter2/axiom-09-connascence.md#connascence-of-identity-coi). The full DDD *Entity* pattern — identity lifecycle, reconstitution — composes this in the Chapter 6 Plays.
 
 ---
 
@@ -218,7 +218,7 @@ Redesign so the error case cannot arise, instead of reporting it (`substring` cl
 - [Axiom 17 — Result](chapter2/axiom-17-result.md) — the ordering: the explicit ladder *eliminate, then return, then fail fast* positions Result as rung 2, not rung 1, completing the north star (*simple → honest → robust*) for error handling.
 - Structural eliminators — the same move at larger grain, each making the bad case unconstructable rather than handled: a value ([Axiom 19](chapter2/axiom-19-value-objects.md)), a record's shape ([Axiom 23](chapter2/axiom-23-illegal-states.md)), a call sequence ([Axiom 28](chapter2/axiom-28-typestate.md)).
 - Honest-return rung — [Axiom 14](chapter2/axiom-14-maybe.md) / [Axiom 15](chapter2/axiom-15-either.md): when the case is a real outcome that cannot be erased, it becomes a value.
-- **Surfaces in Chapter 5** as the Play *"Designing errors out of existence"* — the same move at design grain (aggregate boundaries, value-object invariants-at-construction); see the [Chapter 5 README](chapter5/README.md). Its home stays the folded axioms above; the Play composes them, adding no new principle.
+- **Surfaces in Chapter 6** as the Play *"Designing errors out of existence"* — the same move at design grain (aggregate boundaries, value-object invariants-at-construction); see the [Chapter 6 README](chapter6/README.md). Its home stays the folded axioms above; the Play composes them, adding no new principle.
 
 **Not carried:** Ousterhout's other ch. 10 techniques — *exception masking* and *exception aggregation* are handler-placement / topology concerns (out of scope); *just crash* is already the fail-fast rung folded into [Axiom 17](chapter2/axiom-17-result.md).
 
@@ -332,7 +332,7 @@ Often taught as "make everything private". Read precisely, it bundles three jobs
 - [Axiom 19 — Value objects](chapter2/axiom-19-value-objects.md) — invariants, kept: protected where the value is built, not by hiding fields.
 - [Axiom 27 — Stateful Shell](chapter2/axiom-27-stateful-shell.md) — secrets, kept: the shell holds the socket; decisions stay visible.
 - [Axiom 2 — Data is not Behavior](chapter2/axiom-02-data-is-not-behavior.md) — state hidden behind behavior, dropped: an immutable value has nothing to hide.
-- [*Information hiding*](chapter5/03-information-hiding.md), the Chapter 5 Play — secrets at module grain.
+- [*Information hiding*](chapter6/03-information-hiding.md), the Chapter 6 Play — secrets at module grain.
 
 **Source:** Mark Seemann, *Poka-yoke Design* (2011) and *Code That Fits in Your Head* (2021); D.L. Parnas (1972).
 
@@ -354,7 +354,7 @@ Don't Repeat Yourself governs *knowledge*, not code text: one authoritative home
 
 - [Axiom 8 — Cohesion](chapter2/axiom-08-cohesion.md) — reason-to-change *is* DRY made operational; it names Hunt & Thomas's original knowledge definition (ref [5] there) and corrects the dedupe-on-sight misreading.
 - [Axiom 8 — What DRY is for](chapter2/axiom-08-cohesion.md#what-dry-is-for) — share what must change together, mostly pure business rules, sometimes a technical helper; let orchestration that only repeats its shape repeat.
-- [Chapter 3 — Testing](chapter3/README.md#what-i-do-today) — the same split applied to sharing, abstraction and testing.
+- [Chapter 4 — Testing](chapter4/README.md#what-i-do-today) — the same split applied to sharing, abstraction and testing.
 
 **Source:** Andrew Hunt & David Thomas, *The Pragmatic Programmer* (1999).
 
@@ -574,7 +574,7 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ## DDD Tactical Patterns
 
-🔍 **Open** — the chapter's headline area: a **Chapter 5 Play**, *DDD Tactical Patterns* ([draft](chapter5/01-DDD-tactical-patterns.md), its Repository section under review).
+🔍 **Open** — the chapter's headline area: a **Chapter 6 Play**, *DDD Tactical Patterns* ([draft](chapter6/01-DDD-tactical-patterns.md), its Repository section under review).
 
 - Anemic models real definition, not "put methods in domain objects" — the rebuttal the FP-style domain owes, since pure-functions-over-immutable-data looks anemic only by the naive reading.
 - Aggregate as a [Decider](chapter2/axiom-25-state-machines.md#definitions); domain event as a [discriminated union](chapter2/axiom-22-discriminated-unions.md); entity lifecycle as a [state machine](chapter2/axiom-25-state-machines.md); value object as [Axiom 19](chapter2/axiom-19-value-objects.md).
@@ -583,7 +583,7 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ## Vertical Slice Architecture
 
-🔍 **Open** — a planned **Chapter 5 Play**, *Vertical slices* ([skeleton](chapter5/02-vertical-slices.md), not yet drafted).
+🔍 **Open** — a planned **Chapter 6 Play**, *Vertical slices* ([skeleton](chapter6/02-vertical-slices.md), not yet drafted).
 
 **What:** group code by feature instead of by technical layer, inside one deployable.
 
@@ -600,11 +600,11 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ## Deep vs. shallow modules (Ousterhout)
 
-🔍 **Open** — splits across both altitudes; the positive half is a planned **Chapter 5 Play**, *"Deep modules, small interfaces"* (scoped in the [Chapter 5 README](chapter5/README.md), not yet drafted).
+🔍 **Open** — splits across both altitudes; the positive half is a planned **Chapter 6 Play**, *"Deep modules, small interfaces"* (scoped in the [Chapter 6 README](chapter6/README.md), not yet drafted).
 
 **What:** module value = functionality ÷ interface cost; **deep** = small interface over lots of implementation. The counterweight: over-splitting into many tiny functions multiplies *shallow* interfaces and can *increase* complexity.
 
-**Verdict:** splits by altitude. The **counterweight** half — don't over-split functions into shallow one-line helpers — stays folded at function grain in [Axiom 8](chapter2/axiom-08-cohesion.md)'s *When NOT to* (shred-locality) and [Axiom 11](chapter2/axiom-11-higher-order-functions.md)'s *Trade-offs* (deep chains of wrappers). The **positive** half — functionality ÷ interface cost — is the Chapter 5 Play, paired there with [Information Hiding](#information-hiding-parnas) as its other face and read through [Cohesion](chapter2/axiom-08-cohesion.md) / [Connascence](chapter2/axiom-09-connascence.md) at module grain.
+**Verdict:** splits by altitude. The **counterweight** half — don't over-split functions into shallow one-line helpers — stays folded at function grain in [Axiom 8](chapter2/axiom-08-cohesion.md)'s *When NOT to* (shred-locality) and [Axiom 11](chapter2/axiom-11-higher-order-functions.md)'s *Trade-offs* (deep chains of wrappers). The **positive** half — functionality ÷ interface cost — is the Chapter 6 Play, paired there with [Information Hiding](#information-hiding-parnas) as its other face and read through [Cohesion](chapter2/axiom-08-cohesion.md) / [Connascence](chapter2/axiom-09-connascence.md) at module grain.
 
 **Source:** Ousterhout, *A Philosophy of Software Design* (2018).
 
@@ -612,7 +612,7 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ## Information Hiding (Parnas)
 
-🔍 **Open** — its code-shaping end is a **Chapter 5 Play**, [*Information hiding*](chapter5/03-information-hiding.md) (drafted; the database is not treated as a secret), paired with [Deep vs. shallow modules](#deep-vs-shallow-modules-ousterhout).
+🔍 **Open** — its code-shaping end is a **Chapter 6 Play**, [*Information hiding*](chapter6/03-information-hiding.md) (drafted; the database is not treated as a secret), paired with [Deep vs. shallow modules](#deep-vs-shallow-modules-ousterhout).
 
 A module hides a *secret* — a design decision likely to change. The root of encapsulation and of Ousterhout's deep modules; the same idea read from the secret's side rather than the interface's.
 
@@ -620,7 +620,7 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 - [Axiom 1 — Explicit over implicit](chapter2/axiom-01-explicit-over-implicit.md#encapsulation-read-precisely) — secrets are the one thing worth hiding; intent never is.
 - [Axiom 27 — Stateful Shell](chapter2/axiom-27-stateful-shell.md) — the shell holds the stateful secret.
-- [*Information hiding*](chapter5/03-information-hiding.md) — the Play: name the secret, give it a small surface in domain words, keep the core explicit.
+- [*Information hiding*](chapter6/03-information-hiding.md) — the Play: name the secret, give it a small surface in domain words, keep the core explicit.
 
 **Source:** D.L. Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules" (CACM, 1972).
 
@@ -628,7 +628,7 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 ## Anatomy of a component
 
-🔍 **Open** — a **Chapter 5 Play**, [*Anatomy of a component*](chapter5/04-anatomy-of-a-component.md) (work in progress: the layout by visibility is drafted, the rest is to do).
+🔍 **Open** — a **Chapter 6 Play**, [*Anatomy of a component*](chapter6/04-anatomy-of-a-component.md) (work in progress: the layout by visibility is drafted, the rest is to do).
 
 **What:** how the code inside one component is laid out: the public API at the root, everything else in `Internal/`.
 
@@ -638,7 +638,7 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 - [Axiom 10](chapter2/axiom-10-first-class-functions.md) — the API offers delegates, declared in one `Api.cs`.
 - [Axiom 13](chapter2/axiom-13-impureim.md#definitions) — `ServiceCollectionExtensions` is the registration the composition root calls; visibility and purity are separate splits.
 - [Axiom 19](chapter2/axiom-19-value-objects.md) — value objects in the API's signatures are public.
-- [*Information hiding*](chapter5/03-information-hiding.md) and [*Vertical slices*](chapter5/02-vertical-slices.md) — the secret's home, and slices inside `Internal/`.
+- [*Information hiding*](chapter6/03-information-hiding.md) and [*Vertical slices*](chapter6/02-vertical-slices.md) — the secret's home, and slices inside `Internal/`.
 
 **Sources:** Go's `internal` directories (Go 1.4); Eclipse's `internal` packages; ASP.NET Core's "pubternal" types (.NET Core 3.0).
 
@@ -651,8 +651,8 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 **Verdict:** folded as a tool, not a layer. The shell starts in the entry point, and a part moves out only when it earns its own home; a use case is extracted only when entry points repeat the same unit of work. No interface, no port, never calling another use case.
 
 - [Axiom 13](chapter2/axiom-13-impureim.md#definitions) — the shell starts in the entry point, and a part moves out only when it earns its own home; a use case is a tool for repeated units of work; one round is the goal, more is a smell.
-- [*Anatomy of a component*](chapter5/04-anatomy-of-a-component.md) — who calls whom, inside a component and across.
-- [Chapter 6](chapter6/README.md) — row 4: a use case when it is needed, without the port.
+- [*Anatomy of a component*](chapter6/04-anatomy-of-a-component.md) — who calls whom, inside a component and across.
+- [Chapter 7](chapter7/README.md) — row 4: a use case when it is needed, without the port.
 
 **Source:** Ivar Jacobson, *Object-Oriented Software Engineering* (1992); Mark Seemann, *What's a sandwich?* (2023); Jimmy Bogard, *Dealing with Duplication in MediatR Handlers* (2016).
 
@@ -660,16 +660,16 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 ## Hexagonal architecture, Onion, Clean Architecture, mediator
 
-🔍 **Open** — compared with this book in [Chapter 6](chapter6/README.md) (draft; two rows wait for Plays not yet written).
+🔍 **Open** — compared with this book in [Chapter 7](chapter7/README.md) (draft; two rows wait for Plays not yet written).
 
 **What:** the industry's usual structure for business software: ports and adapters, inward-pointing layers, DDD's tactical patterns inside, often a mediator in front.
 
 **Verdict:** not adopted as a structure. Its objectives are mostly met by the axioms, with fewer parts; the ones not met are the criteria for using it.
 
 - [Axiom 6](chapter2/axiom-06-pure-functions.md) and [Axiom 13](chapter2/axiom-13-impureim.md) — the domain depends on nothing, by purity instead of by dependency inversion.
-- [Chapter 3](chapter3/README.md) — rules tested as functions; the boundary tested whole, not through mocked ports.
-- [*Information hiding*](chapter5/03-information-hiding.md) — ports only for systems owned by others; the database is not hidden.
-- [Chapter 6](chapter6/README.md) — the objective-by-objective comparison, and when to use hex DDD instead.
+- [Chapter 4](chapter4/README.md) — rules tested as functions; the boundary tested whole, not through mocked ports.
+- [*Information hiding*](chapter6/03-information-hiding.md) — ports only for systems owned by others; the database is not hidden.
+- [Chapter 7](chapter7/README.md) — the objective-by-objective comparison, and when to use hex DDD instead.
 
 **Sources:** Cockburn, *Hexagonal architecture* (2005); Palermo, *The Onion Architecture* (2008); Martin, *The Clean Architecture* (2012); Evans, *Domain-Driven Design* (2003).
 
@@ -677,9 +677,9 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 ## Leaky abstraction — [🔁 FOLDED]
 
-An abstraction whose underlying detail shows through — the caller must know what it claims to hide (Spolsky: "all non-trivial abstractions are, to some degree, leaky"). The *failure mode* of the two open Chapter 5 module Plays, with a function-grain echo.
+An abstraction whose underlying detail shows through — the caller must know what it claims to hide (Spolsky: "all non-trivial abstractions are, to some degree, leaky"). The *failure mode* of the two open Chapter 6 module Plays, with a function-grain echo.
 
-- Chapter 5 *Deep modules, small interfaces* & *Information hiding* Plays — a leak is the secret escaping: a shallow module, or a small interface that doesn't truly cover its implementation. The named anti-pattern those Plays design against (scoped in the [Chapter 5 README](chapter5/README.md)).
+- Chapter 6 *Deep modules, small interfaces* & *Information hiding* Plays — a leak is the secret escaping: a shallow module, or a small interface that doesn't truly cover its implementation. The named anti-pattern those Plays design against (scoped in the [Chapter 6 README](chapter6/README.md)).
 - [Axiom 7 — Honest, total signatures](chapter2/axiom-07-honest-total-signatures.md) — at function grain a leaky signature is a *dishonest* one: it hides a failure or precondition the caller still has to know.
 
 **Source:** Joel Spolsky, *The Law of Leaky Abstractions* (2002).
@@ -714,7 +714,7 @@ Code that stays correct while several threads run it at once. No axiom of its ow
 - [Axiom 26 — Session context](chapter2/axiom-26-session-context.md) — per-run state is a passed object, never a static or thread-local, so concurrent runs don't mix.
 - [Axiom 27 — Stateful shell](chapter2/axiom-27-stateful-shell.md) — a long-running loop owns its state and stops on cancellation.
 
-- [Chapter 4 — Concurrency](chapter4/README.md) — what happens when code like this runs on several timelines at once (see *Concurrency models*).
+- [Chapter 5 — Concurrency](chapter5/README.md) — what happens when code like this runs on several timelines at once (see *Concurrency models*).
 
 ---
 
@@ -730,13 +730,13 @@ If ever revisited: explore the FP take plus the correctness of the decorator pat
 
 Ways to write code that runs on several timelines at once, ordered by how much observable nondeterminism (a race) they allow. Use the lowest that does the job.
 
-🔍 **Open** — [Chapter 4](chapter4/README.md), drafted.
+🔍 **Open** — [Chapter 5](chapter5/README.md), drafted.
 
-- [Model 0 — Sequential](chapter4/01-sequential.md) — one timeline; gather once, decide for all, act once.
-- [Model 1 — Deterministic concurrency](chapter4/02-deterministic-concurrency.md) — fork–join of children that share nothing: parallel map, concurrent gather, independent units.
-- [Model 2 — One owner](chapter4/03-one-owner.md) — one loop owns the state; others send messages; a pure transition applies them.
-- [Model 3 — Shared state](chapter4/04-shared-state.md) — one reference swapped by a pure function in memory; version-checked writes in the database.
-- [Who starts it](chapter4/README.md#who-starts-it) — the host can force Model 3 through concurrent requests, or push a service down to Model 0 through its deployment.
+- [Model 0 — Sequential](chapter5/01-sequential.md) — one timeline; gather once, decide for all, act once.
+- [Model 1 — Deterministic concurrency](chapter5/02-deterministic-concurrency.md) — fork–join of children that share nothing: parallel map, concurrent gather, independent units.
+- [Model 2 — One owner](chapter5/03-one-owner.md) — one loop owns the state; others send messages; a pure transition applies them.
+- [Model 3 — Shared state](chapter5/04-shared-state.md) — one reference swapped by a pure function in memory; version-checked writes in the database.
+- [Who starts it](chapter5/README.md#who-starts-it) — the host can force Model 3 through concurrent requests, or push a service down to Model 0 through its deployment.
 
 **Source:** Peter Van Roy, *Programming Paradigms for Dummies* (2009); Edward A. Lee, *The Problem with Threads* (2006); Rob Pike, *Concurrency is not Parallelism* (2012).
 
@@ -748,7 +748,7 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 
 **Verdict:** no entry of its own; it is the discipline that keeps Model 1 deterministic.
 
-- [Model 1 — Deterministic concurrency](chapter4/02-deterministic-concurrency.md#definitions) — the four scope rules: join every child, don't lose a failure, pass cancellation and deadlines on, bound the children.
+- [Model 1 — Deterministic concurrency](chapter5/02-deterministic-concurrency.md#definitions) — the four scope rules: join every child, don't lose a failure, pass cancellation and deadlines on, bound the children.
 - [Axiom 4 — Side effects](chapter2/axiom-04-side-effects.md) — starting a thread or a task is a side effect, so it belongs in the shell.
 - [Axiom 13 — Impureim](chapter2/axiom-13-impureim.md) — a concurrent gather is still the gather step; the core receives values and never sees the tasks.
 - [Axiom 27 — Stateful shell](chapter2/axiom-27-stateful-shell.md) — the long-running case: one loop owns its work and stops on cancellation.
@@ -763,9 +763,9 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 
 **What:** what "use descriptive names" means, and how to do it.
 
-**Verdict:** a file of its own in Chapter 7, a work in progress. A name is descriptive when the reader can use the thing without opening it.
+**Verdict:** a file of its own in Chapter 3, a work in progress. A name is descriptive when the reader can use the thing without opening it.
 
-- [Chapter 7 — Naming](chapter7/01-naming.md) — the test, how to choose the words, what to leave out, long names, names by kind.
+- [Chapter 3 — Naming](chapter3/01-naming.md) — the test, how to choose the words, what to leave out, long names, names by kind.
 - [Axiom 0 — Ubiquitous Language](chapter2/axiom-00-ubiquitous-language.md) — where the words come from: one per concept.
 - [Axiom 2 — Data is not behavior](chapter2/axiom-02-data-is-not-behavior.md#definitions) — which form they take: nouns for data, verbs for functions.
 - [Axiom 19 — Value objects](chapter2/axiom-19-value-objects.md#when-not-to) — when a role belongs in the parameter's name, and when it earns a type.
@@ -778,9 +778,9 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 
 **What:** how code sits on the page: blank lines, indentation, line breaks, similar lines that start the same way.
 
-**Verdict:** a file of its own in Chapter 7, a work in progress. A choice matters when the layout shows the structure, or when one change touches one line; the rest is left to a tool.
+**Verdict:** a file of its own in Chapter 3, a work in progress. A choice matters when the layout shows the structure, or when one change touches one line; the rest is left to a tool.
 
-- [Chapter 7 — Formatting](chapter7/02-formatting.md) — the two tests, the rules that pass them, and what doesn't matter.
+- [Chapter 3 — Formatting](chapter3/02-formatting.md) — the two tests, the rules that pass them, and what doesn't matter.
 - [Axiom 12 — Pattern matching](chapter2/axiom-12-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call) — a pure call on its own line, so the layout shows where pure code ends and effects begin.
 
 **Source:** Google, *Google Java Style Guide*; Microsoft, *.NET coding conventions*; Robert C. Martin, *Clean Code* (2008), the chapter on formatting.
@@ -793,9 +793,9 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 
 **Verdict:** out of scope. They solve replication across machines, which is system topology, and are reached through a library or a database feature (an ADR). Their central idea, an update whose order can't show, already lives in the ladder.
 
-- [Chapter 4 — Where the ladder stops](chapter4/README.md#where-the-ladder-stops) — what they are for, and where this book stops.
-- [Model 1 — Deterministic concurrency](chapter4/02-deterministic-concurrency.md#parallel-map) — an associative combine lets a reduction run in any grouping.
-- [Model 2 — One owner](chapter4/03-one-owner.md#example) — commutative messages make arrival order invisible.
-- [Model 3 — Shared state](chapter4/04-shared-state.md#in-the-database-version-checked-writes) — idempotent transitions make a repeated event change nothing twice.
+- [Chapter 5 — Where the ladder stops](chapter5/README.md#where-the-ladder-stops) — what they are for, and where this book stops.
+- [Model 1 — Deterministic concurrency](chapter5/02-deterministic-concurrency.md#parallel-map) — an associative combine lets a reduction run in any grouping.
+- [Model 2 — One owner](chapter5/03-one-owner.md#example) — commutative messages make arrival order invisible.
+- [Model 3 — Shared state](chapter5/04-shared-state.md#in-the-database-version-checked-writes) — idempotent transitions make a repeated event change nothing twice.
 
 **Source:** Marc Shapiro et al., *Conflict-free Replicated Data Types* (SSS 2011); Clarence A. Ellis and Simon J. Gibbs, *Concurrency Control in Groupware Systems* (SIGMOD 1989).

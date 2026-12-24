@@ -22,7 +22,7 @@ It says one structural thing: **do not hide state behind behavior.**
 
 **Names follow the split.** Data is named with nouns, behavior with verbs, so the words from [Axiom 0](axiom-00-ubiquitous-language.md) take the right grammatical form: `Cart` and `Line` are things, while `CalculateTotal` and `PlaceOrder` are things you do. The C# and Java guidelines say the same: "Because methods are the means of taking action, the design guidelines require that method names be verbs or verb phrases" [8], and "Methods should be verbs" [9]. A function named like data (`Total`, `Area`) reads like something you hold, not something you call.
 
-The rule covers every function in business logic, private helpers included. A few idioms count as verbs (`IsValid`, `ToTonnes`, `Cart.Of(lines)`), and names fixed by a framework or a DSL keep their own style. [Chapter 7](../chapter7/01-naming.md#functions-every-one-gets-a-verb) has the details, and how to choose a name in the first place.
+The rule covers every function in business logic, private helpers included. A few idioms count as verbs (`IsValid`, `ToTonnes`, `Cart.Of(lines)`), and names fixed by a framework or a DSL keep their own style. [Chapter 3](../chapter3/01-naming.md#functions-every-one-gets-a-verb) has the details, and how to choose a name in the first place.
 
 This axiom departs from the common OO default of **fusing** the two: an object that owns mutable state *and* the methods that quietly change it.
 
