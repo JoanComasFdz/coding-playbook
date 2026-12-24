@@ -759,13 +759,28 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 
 ---
 
+## Descriptive names — [🔍 OPEN]
+
+**What:** what "use descriptive names" means, and how to do it.
+
+**Verdict:** a file of its own in Chapter 7, a work in progress. A name is descriptive when the reader can use the thing without opening it.
+
+- [Chapter 7 — Naming](chapter7/01-naming.md) — the test, how to choose the words, what to leave out, long names, names by kind.
+- [Axiom 0 — Ubiquitous Language](chapter2/axiom-00-ubiquitous-language.md) — where the words come from: one per concept.
+- [Axiom 2 — Data is not behavior](chapter2/axiom-02-data-is-not-behavior.md#definitions) — which form they take: nouns for data, verbs for functions.
+- [Axiom 19 — Value objects](chapter2/axiom-19-value-objects.md#when-not-to) — when a role belongs in the parameter's name, and when it earns a type.
+
+**Source:** Deissenboeck & Pizka, *Concise and Consistent Naming* (2006); Feitelson et al., *How Developers Choose Names*; Kent Beck, *Smalltalk Best Practice Patterns* (1997); Arlo Belshee, *Naming as a Process*.
+
+---
+
 ## Formatting — [🔍 OPEN]
 
 **What:** how code sits on the page: blank lines, indentation, line breaks, similar lines that start the same way.
 
-**Verdict:** a chapter of its own, in draft. A choice matters when the layout shows the structure, or when one change touches one line; the rest is left to a tool.
+**Verdict:** a file of its own in Chapter 7, a work in progress. A choice matters when the layout shows the structure, or when one change touches one line; the rest is left to a tool.
 
-- [Chapter 7 — Formatting](chapter7/README.md) — the two tests, the rules that pass them, and what doesn't matter.
+- [Chapter 7 — Formatting](chapter7/02-formatting.md) — the two tests, the rules that pass them, and what doesn't matter.
 - [Axiom 12 — Pattern matching](chapter2/axiom-12-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call) — a pure call on its own line, so the layout shows where pure code ends and effects begin.
 
 **Source:** Google, *Google Java Style Guide*; Microsoft, *.NET coding conventions*; Robert C. Martin, *Clean Code* (2008), the chapter on formatting.

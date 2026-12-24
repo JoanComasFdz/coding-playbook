@@ -200,4 +200,4 @@ Each "not met" above becomes a criterion:
 
 ---
 
-← Previous: [Chapter 5 — Plays](../chapter5/README.md) · Next: [Chapter 7 — Formatting](../chapter7/README.md) →
+← Previous: [Chapter 5 — Plays](../chapter5/README.md) · Next: [Chapter 7 — Readability](../chapter7/README.md) →
