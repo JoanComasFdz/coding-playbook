@@ -157,10 +157,11 @@ A noun that says what one instance is. If the only name that fits ends in `Manag
 - **Conversions** named `ToX` or `FromX`: `ToTonnes`, `FromString`.
 - **A factory named `Of`,** when it sits on the type it builds and always builds it: `Cart.Of(lines)` reads as "make a cart of these lines". One that may fail or build nothing gets a verb, such as `Parse` or `Calculate`. So does one on any other type, where `Of` hides what the function does: `MeanMargin.Of(samples)` returns a number, so it is `CalculateMeanMargin(samples)`.
 
-**Two kinds of code are named differently,** for a good reason:
+**Three kinds of code are named differently,** for a good reason:
 
 - **A name fixed by the language or a framework.** When you override or implement a member, it keeps the name you were given: Java's `hashCode()` and `iterator()`, C#'s `ToString()`.
 - **A [domain-specific language](https://en.wikipedia.org/wiki/Domain-specific_language) (DSL), including one you build.** A SQL builder or a test helper follows the style of the language it imitates: `From`, `Where`, `Given`, `When`, `Then`. Verbs would make it harder to read for anyone who knows that language.
+- **A test.** Nobody calls it, so its name states a fact instead of an action ([Chapter 4](../chapter4/02-readable-tests.md#a-test-name-states-a-fact)).
 
 **Not every convention agrees.** Swift names a function by whether calling it changes anything: one that only computes an answer reads as a noun phrase (`x.distance(to: y)`), and verbs are kept for calls that change something (`x.sort()`) [8]. That tells the reader at the call whether it has an effect. This book follows C# and Java.
 

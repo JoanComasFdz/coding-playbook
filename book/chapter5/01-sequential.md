@@ -166,7 +166,7 @@ What moved, and what it bought:
 
 ## Testing
 
-Nothing new beyond [Chapter 4](../chapter4/README.md#what-i-do-today):
+Nothing new beyond [Chapter 4](../chapter4/01-what-to-test.md#what-i-do-today):
 
 - `Decide` and `DecideAll` get **function tests**: a table of plans, trackers and an event, and the decisions expected.
 - The handler gets **component tests**: send an event through the component's API, read the trackers back through it.

@@ -354,7 +354,7 @@ Don't Repeat Yourself governs *knowledge*, not code text: one authoritative home
 
 - [Axiom 8 — Cohesion](chapter2/axiom-08-cohesion.md) — reason-to-change *is* DRY made operational; it names Hunt & Thomas's original knowledge definition (ref [5] there) and corrects the dedupe-on-sight misreading.
 - [Axiom 8 — What DRY is for](chapter2/axiom-08-cohesion.md#what-dry-is-for) — share what must change together, mostly pure business rules, sometimes a technical helper; let orchestration that only repeats its shape repeat.
-- [Chapter 4 — Testing](chapter4/README.md#what-i-do-today) — the same split applied to sharing, abstraction and testing.
+- [Chapter 4 — Testing](chapter4/01-what-to-test.md#what-i-do-today) — the same split applied to sharing, abstraction and testing.
 
 **Source:** Andrew Hunt & David Thomas, *The Pragmatic Programmer* (1999).
 
