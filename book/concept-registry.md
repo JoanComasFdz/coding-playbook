@@ -648,13 +648,13 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 **What:** the class that runs one unit of work: loads, calls the domain, saves. Hexagonal and DDD call it a use case or application service.
 
-**Verdict:** folded as a tool, not a layer. The shell starts in the entry point, and a part moves out only when it earns its own home; a use case is extracted only when entry points repeat the same unit of work. No interface, no port, never calling another use case.
+**Verdict:** folded as a tool, not a layer. The shell starts in the entry point, and a part moves out only when it earns its own home; a use case is extracted only when entry points repeat the same unit of work, or when it is the whole application behind a thin entry point. No interface, no port, never calling another use case.
 
-- [Axiom 13](chapter2/axiom-13-impureim.md#definitions) — the shell starts in the entry point, and a part moves out only when it earns its own home; a use case is a tool for repeated units of work; one round is the goal, more is a smell.
+- [Axiom 13](chapter2/axiom-13-impureim.md#definitions) — the shell starts in the entry point, and a part moves out only when it earns its own home; a use case is a tool for repeated units of work, or for a whole application behind a thin entry point; one round is the goal, more is a smell.
 - [*Anatomy of a component*](chapter6/04-anatomy-of-a-component.md) — who calls whom, inside a component and across.
 - [Chapter 7](chapter7/README.md) — row 4: a use case when it is needed, without the port.
 
-**Source:** Ivar Jacobson, *Object-Oriented Software Engineering* (1992); Mark Seemann, *What's a sandwich?* (2023); Jimmy Bogard, *Dealing with Duplication in MediatR Handlers* (2016).
+**Source:** Ivar Jacobson, *Object-Oriented Software Engineering* (1992); Alistair Cockburn, *Hexagonal Architecture* (2005); Martin Fowler, *Service Layer* (2002); Mark Seemann, *What's a sandwich?* (2023); Jimmy Bogard, *Dealing with Duplication in MediatR Handlers* (2016).
 
 ---
 

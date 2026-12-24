@@ -34,7 +34,7 @@ Start with the whole shell in the entry point. A controller that receives a `DbC
 - **It hides a system owned by others:** a payment provider, an external feed.
 - **It names a query** that is hard to read inline.
 - **It is a library's API.** A library usually has no entry point; its callers call its public methods.
-- **Several entry points repeat it.** That is a use case (below).
+- **Several entry points repeat it,** or it is the whole application behind its entry point. That is a use case (below).
 
 "To test it alone" and "controllers should be thin" are not on the list. The new home is a static method, or a concrete class when it holds state or many dependencies, with no interface for a single implementation.
 
@@ -43,10 +43,11 @@ Start with the whole shell in the entry point. A controller that receives a `DbC
 - **When it earns its place.** Two entry points run the same unit of work: a user cancels a subscription from the UI, and a nightly job cancels it the same way. Two triggers for the same goal can already justify one. Before you extract it, keep [Axiom 8](axiom-08-cohesion.md#what-dry-is-for) in mind: share the pure decision first, and make sure the two entry points do the same thing for the same reason, not just something that looks alike ([Axiom 8](axiom-08-cohesion.md#wait-before-you-share)).
 - **No interface, no port.** By default, a static method that takes everything it needs as parameters: the dependencies the entry point already received (a `DbContext`, a publisher) and the request turned into values. Never the framework's own types, such as the `HttpContext`, or only that one entry point could call it. `static` doesn't make it pure: every effect still comes in through a parameter, never from a static field or a global ([Axiom 1](axiom-01-explicit-over-implicit.md)), and it lives in the shell, apart from the core's modules. When the dependencies grow too many to pass, a plain class with constructor injection does the same job.
 - **A use case never calls another.** Chaining two whole units of work interleaves their effects (see *Why*, point 4). Two units of work share a pure decision or a query, not a whole use case.
+- **Or it is the whole application.** A command-line tool runs one long process: many steps, many dependencies, one command that starts it. An entry point can't hold that and stay readable, and the framework's types would leak into every step. The process then lives in a use case in a library, and the entry point becomes a thin adapter: it turns what the user typed into values, calls the use case, and turns its result into an exit code. A web server or a desktop GUI added later is one more thin adapter on the same use case. This is the oldest reason for the split: Cockburn's Ports and Adapters lets an application be driven equally by users, programs, tests or batch scripts [9], and Fowler's Service Layer puts an application's operations behind one boundary because each kind of interface would otherwise repeat them [10]. It is still a use case: one unit of work, for one goal, so every rule above holds. One entry point and a long process are the reason, not a guess that more entry points will come.
 
 The name is old. Jacobson's *entity–control–boundary* (1992) gives a use case its own class: a boundary "encapsulates interaction with external actors (users or external systems)", and a control "coordinates, sequences controls other objects involved in the use case" [8]. The name says what the code is for, a goal someone has, where a name like *orchestrator* would only say how it works.
 
-A use case is a tool, not a layer, and not the default. It is extracted when it is needed, not created for every request in advance. Most units of work never need one: the entry point runs the sandwich itself. Simplicity first.
+A use case is a tool, not a layer, and not the default. It is extracted when it is needed, not created for every request in advance. Most units of work never need one: the entry point runs the sandwich itself. Simplicity first. A short unit of work stays in its entry point even when a second front end might come one day; move it when the second one arrives.
 
 **One round is the goal; more is a smell.** Sometimes a read depends on a decision: fetch the shipping rates only for a cart that passed its checks. Then the shell runs a second round: gather, decide, gather more, decide again, act. That is allowed, but every extra round is one more place where effects interleave, and a reader has to follow the order again. Seemann, who named the sandwich, draws the line at two impure phases, and warns: "We shouldn't be cavalier about adding more impure slices to the sandwich" [6]. So treat a second round as a sign to restructure, not as a rule broken:
 
@@ -216,6 +217,10 @@ Two cases where the shape would be ceremony (see the [decisions-vs-ceremony test
 <https://blog.ploeh.dk/2022/02/14/a-conditional-sandwich-example/>
 
 [8] **Ivar Jacobson et al.**, *Object-Oriented Software Engineering: A Use Case Driven Approach*, Addison-Wesley, 1992. The origin of *use case*, and of a class of its own for one; quoted here through Wikipedia's summary.
+
+[9] **Alistair Cockburn**, *Hexagonal Architecture* (2005), later named *Ports and Adapters*; and with Juan Manuel Garrido de Paz, *Hexagonal Architecture Explained*, 2024. Its intent: an application driven equally by users, programs, automated tests or batch scripts, and developed and tested apart from its eventual devices and databases. Paraphrased; to check against the original.
+
+[10] **Martin Fowler**, *Patterns of Enterprise Application Architecture*, Addison-Wesley, 2002, *Service Layer* (by Randy Stafford). Data loaders, user interfaces and integration gateways need the same interactions with an application; writing them in each interface duplicates them, so one layer defines the application's boundary and operations. Paraphrased; to check against the original.
 <https://en.wikipedia.org/wiki/Entity%E2%80%93control%E2%80%93boundary>
 
 ---
