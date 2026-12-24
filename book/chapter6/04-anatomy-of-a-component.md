@@ -35,7 +35,7 @@ Inside a component:
 
 To other components:
 
-- **Only through their API.** A component never reads another component's database, the same black box its component tests respect ([Chapter 3](../chapter3/README.md)).
+- **Only through their API.** A component never reads another component's database, the same black box its component tests respect ([Chapter 4](../chapter4/README.md)).
 - **Systems owned by others sit behind an adapter** in `Internal/`, with a small surface in domain words ([*Information hiding*](03-information-hiding.md)).
 
 ## Why
@@ -61,7 +61,7 @@ Java has no assembly boundary. Package-private access stops at the package, and 
 ## Trade-offs & when NOT to
 
 - **A check the compiler doesn't make.** Nothing stops a `public` type in `Internal/`, or an `internal` one at the root. A review rule or an architecture test closes the gap; the tool is a choice for an ADR.
-- **Tests that need internals.** `InternalsVisibleTo` lets a test project see `internal` types. Pure functions under `Internal/` can be function-tested that way; everything else is tested through the API ([Chapter 3](../chapter3/README.md)).
+- **Tests that need internals.** `InternalsVisibleTo` lets a test project see `internal` types. Pure functions under `Internal/` can be function-tested that way; everything else is tested through the API ([Chapter 4](../chapter4/README.md)).
 - **Tiny components.** A component with one public file and one internal file gains little from a folder.
 - **Generated or framework-required types.** Some frameworks need public types (a controller, a serializer target). They go where the framework needs them, and the layout bends.
 
@@ -76,9 +76,9 @@ Java has no assembly boundary. Package-private access stops at the package, and 
 
 ## Still to write
 
-From the scope in the [Chapter 5 README](README.md):
+From the scope in the [Chapter 6 README](README.md):
 
-- **The API, API-first,** as [Chapter 3](../chapter3/README.md) requires of component tests.
+- **The API, API-first,** as [Chapter 4](../chapter4/README.md) requires of component tests.
 - **The entry points** (and use cases, where one is needed) as ordinary classes, and **the core's static modules.**
 - **The adapters** to systems owned by others.
 - **A service vs. a library:** the composition root and the service's own dependencies.

@@ -166,7 +166,7 @@ What moved, and what it bought:
 
 ## Testing
 
-Nothing new beyond [Chapter 3](../chapter3/README.md#what-i-do-today):
+Nothing new beyond [Chapter 4](../chapter4/README.md#what-i-do-today):
 
 - `Decide` and `DecideAll` get **function tests**: a table of plans, trackers and an event, and the decisions expected.
 - The handler gets **component tests**: send an event through the component's API, read the trackers back through it.
@@ -197,4 +197,4 @@ And when this rung is not enough even without a measurement:
 
 ---
 
-← Previous: [Chapter 4 — Concurrency](README.md) · Next: [Model 1 — Deterministic concurrency](02-deterministic-concurrency.md) →
+← Previous: [Chapter 5 — Concurrency](README.md) · Next: [Model 1 — Deterministic concurrency](02-deterministic-concurrency.md) →

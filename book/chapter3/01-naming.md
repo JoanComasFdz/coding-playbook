@@ -238,4 +238,4 @@ I found experiments about variables and functions, but none about types. What I 
 
 ---
 
-← [Chapter 7 Contents](README.md) · Next: [Formatting](02-formatting.md) →
+← [Chapter 3 Contents](README.md) · Next: [Formatting](02-formatting.md) →

@@ -215,4 +215,4 @@ The tool's choice is better than mine here, because it ends the discussion. That
 
 ---
 
-← Previous: [Naming](01-naming.md) · [Chapter 7 Contents](README.md)
+← Previous: [Naming](01-naming.md) · [Chapter 3 Contents](README.md) · Next: [Chapter 4 — Testing](../chapter4/README.md) →

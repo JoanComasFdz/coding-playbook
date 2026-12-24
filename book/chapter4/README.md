@@ -1,166 +1,418 @@
-# Chapter 4 — Concurrency: code in time
+# Chapter 4 — Testing
 
-> "Concurrency is about dealing with lots of things at once. Parallelism is about doing lots of things at once."
-> — Rob Pike [1]
+[Chapter 2](../chapter2/README.md) split every module into a pure core and an impure shell. That split also decides how the code is tested. This chapter says how. None of it depends on whether the shell talks to a database, a feed or a queue.
 
-> "Threads, as a model of computation, are wildly nondeterministic, and the job of the programmer becomes one of pruning that nondeterminism."
-> — Edward A. Lee [2]
+> **Draft.** The position and its why are here, with examples of function tests and persistence tests. Still to do: one full example, from the controller to its component test (see *C#/Java example*), and some sources (see *Open questions*).
 
-> "[O]bservable nondeterminism should be supported only if its expressive power is needed. This is especially true for concurrent programming."
-> — Peter Van Roy [3]
+## The test that copies the method
 
-[Chapter 2](../chapter2/README.md) is about the *shape* of code: what data is, what a function receives and returns, how functions compose. This chapter is about a second dimension, **time**: which steps of a program may overlap, and what can go wrong when they do.
+This is the test I have read most often in my career:
 
-[Chapter 3](../chapter3/README.md) said how to test code shaped that way. Most of it still holds here. Each model below says what time adds on top.
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
 
-> **Draft.** The ladder, its why and the four models are here. Some examples and sources are still to do (see *Open questions*).
+```csharp
+[Fact]
+public void IssueRefund_SavesRefundAndWritesFile()
+{
+    var orders = new Mock<IOrderRepository>();
+    var files  = new Mock<IFileStore>();
+    orders.Setup(o => o.Get(42))
+          .Returns(new Order(42, OrderStatus.Paid, 100m,
+                             new DateOnly(2026, 11, 20)));
+    files.Setup(f => f.Exists("receipts/42.pdf"))
+         .Returns(true);
 
----
+    new RefundService(orders.Object, files.Object)
+        .IssueRefund(42);
 
-## Two dimensions
+    orders.Verify(o => o.Save(
+        It.Is<Refund>(r => r.Amount == 100m)));
+    files.Verify(f => f.Write(
+        "refunds/42.json", It.IsAny<string>()));
+}
+```
 
-Chapter 2 already brushed against time twice:
+</td>
+<td>
 
-- **The pure/impure split is a split in time.** A pure function ([Axiom 6](../chapter2/axiom-06-pure-functions.md)) gives the same result whenever, however often and on whichever thread it runs: it is timeless. An impure one ([Axiom 5](../chapter2/axiom-05-impure-functions.md)) depends on *when* it runs and on what ran before it. Normand calls such a sequence of actions a *timeline* [4].
-- **[Connascence of Timing](../chapter2/axiom-09-connascence.md#definitions)** is the coupling Chapter 2 named and set aside: two units that must agree on how their steps interleave. This chapter is where it lands.
+```java
+@Test
+void issueRefund_savesRefundAndWritesFile() {
+    var orders = mock(OrderRepository.class);
+    var files  = mock(FileStore.class);
+    when(orders.get(42))
+        .thenReturn(new Order(42, OrderStatus.PAID,
+                              new BigDecimal("100"),
+                              LocalDate.of(2026, 11, 20)));
+    when(files.exists("receipts/42.pdf"))
+        .thenReturn(true);
 
-Two words get mixed up here, and the difference matters:
+    new RefundService(orders, files).issueRefund(42);
 
-- **[Parallelism](https://en.wikipedia.org/wiki/Parallel_computing)** is about *running*: more cores, the same answer, sooner. It is a property of execution. A program that is only parallel means the same thing as its sequential version.
-- **[Concurrency](https://en.wikipedia.org/wiki/Concurrency_(computer_science))** is about *structure*: several timelines of control whose steps can interleave. It is a property of the program, and it brings [nondeterminism](https://en.wikipedia.org/wiki/Nondeterministic_algorithm): the specification no longer says which step comes first.
+    verify(orders).save(argThat(r ->
+        r.amount().equals(new BigDecimal("100"))));
+    verify(files).write(eq("refunds/42.json"), anyString());
+}
+```
 
-Marlow states both halves [8]:
+</td>
+</tr>
+</table>
 
-- "A parallel program is one that uses a multiplicity of computational hardware (e.g., several processor cores) to perform a computation more quickly."
-- "Concurrent programming models are necessarily nondeterministic because they must interact with external agents that cause events at unpredictable times."
+Put it next to `IssueRefund` and they match line for line: read the order, check the receipt, save the refund, write the file. The test doesn't say what a refund is. It says how `IssueRefund` is written, a second time. To write it, you read the method and copy its steps into setups and verifications.
 
-Harper draws the same line: "Concurrency is concerned with *nondeterministic composition* of programs (or their components)", while "Parallelism is concerned with *asymptotic efficiency* of programs with *deterministic* behavior" (emphasis in the original) [7].
+That copy costs three things:
 
-Parallelism is an execution choice, made for speed. Concurrency is where the bugs come from. This chapter is mostly about the second.
+- **It breaks on every refactoring.** [Refactoring](https://en.wikipedia.org/wiki/Code_refactoring) changes how code works without changing what it does. This test checks only the how (see *Why*, point 3).
+- **It can't find a bug in the method.** It was written from the method, so a wrong rule is copied into the test and passes (see *Why*, point 2).
+- **It documents nothing.** Everything it says, the method already says.
 
----
+[Test-driven development](https://en.wikipedia.org/wiki/Test-driven_development) doesn't prevent it. TDD says to write the test first. It doesn't say where the rule ends and the plumbing begins. Without that split, the red-green loop writes the procedure twice: the test asks for a database read, so the class gets one; the test asks for a file write, so the class gets one. The mockist style of TDD drives a design through these calls on purpose [1]. That is a real trade-off, and this chapter takes the other side of it.
 
-## What can race
+A better mocking style won't change this. The split from [Chapter 2](../chapter2/README.md) does. Once the rules are pure functions ([Axiom 6](../chapter2/axiom-06-pure-functions.md)), a test states a rule and nothing else:
 
-Nondeterminism alone is harmless. Two independent timelines can run in any order and still give one answer. It turns into a bug when the order *shows*. Van Roy calls this **observable nondeterminism**, and gives it its everyday name: "Observable nondeterminism is sometimes called a race condition" [3].
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
 
-A race needs three things at once, as [Axiom 3](../chapter2/axiom-03-immutability.md#why) says: data **shared** between timelines, data that is **mutable**, and at least one timeline **writing** it. Goetz states the same rule for Java: "Whenever more than one thread accesses a given state variable, and one of them might write to it, they all must coordinate their access to it using synchronization" [9]. And he gives the three ways out:
+```csharp
+[Fact]
+public void PaidOrder_InsideRefundWindow_IsRefunded()
+{
+    var order   = new Order(42, OrderStatus.Paid, 100m,
+                            new DateOnly(2026, 11, 20));
+    var request = new RefundRequest(42, 100m);
+    var today   = new DateOnly(2026, 12, 1);
 
-> "If multiple threads access the same mutable state variable without appropriate synchronization, your program is broken. There are three ways to fix it:
-> - Don't share the state variable across threads;
-> - Make the state variable immutable; or
-> - Use synchronization whenever accessing the state variable." [9]
+    var decision = Refunds.DecideRefund(order, request, today);
 
-Every model in this chapter is one of those fixes, placed where it costs least. [Models 0](01-sequential.md) to [2](03-one-owner.md) don't share mutable state; [Axiom 3](../chapter2/axiom-03-immutability.md) makes it immutable; [Model 3](04-shared-state.md) confines the synchronization to one small, visible place.
+    Assert.Equal(new RefundIssued(100m), decision);
+}
+```
 
----
+</td>
+<td>
 
-## The ladder
+```java
+@Test
+void paidOrder_insideRefundWindow_isRefunded() {
+    var order   = new Order(42, OrderStatus.PAID,
+                            new BigDecimal("100"),
+                            LocalDate.of(2026, 11, 20));
+    var request = new RefundRequest(42, new BigDecimal("100"));
+    var today   = LocalDate.of(2026, 12, 1);
 
-Van Roy orders the ways to write concurrent code by how much observable nondeterminism they allow [3]. I use four rungs:
+    var decision = Refunds.decideRefund(order, request, today);
 
-| Model | What is shared | What can race | Typical code |
+    assertEquals(new RefundIssued(new BigDecimal("100")),
+                 decision);
+}
+```
+
+</td>
+</tr>
+</table>
+
+It shows no steps. Whatever `DecideRefund` calls inside, the test sees only what goes in and what comes out (see *Testing a composed core*). The effectful steps stay in the shell ([Axiom 13](../chapter2/axiom-13-impureim.md)), and the shell is tested by running it: through the component's own API, against a real database. That test sees only what goes in and what comes out.
+
+A test should say what the code does. A test that says how is a second copy of the code.
+
+## Testing a composed core
+
+The core is rarely one function. A decision is built from smaller pure functions, the way [Axiom 13](../chapter2/axiom-13-impureim.md#why) composes two decisions into a larger one and [Axiom 20](../chapter2/axiom-20-railway.md) chains value objects. A composition of pure functions is still pure, so its test is still values in, value out. Which functions get tests of their own is the only question:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+public static class Refunds
+{
+    public static RefundDecision DecideRefund(
+        Order order, RefundRequest request, DateOnly today)
+    {
+        if (!IsRefundable(order.Status))
+            return new RefundRejected("order is not refundable");
+        if (!IsWithinRefundWindow(order.PaidOn, today))
+            return new RefundRejected("refund window closed");
+        if (!IsRefundableAmount(request.Amount, order.Total))
+            return new RefundRejected("amount is not refundable");
+        return new RefundIssued(request.Amount);
+    }
+
+    public static bool IsRefundable(OrderStatus status) =>
+        status is OrderStatus.Paid or OrderStatus.Shipped;
+
+    public static bool IsWithinRefundWindow(
+        DateOnly paidOn, DateOnly today) =>
+        today <= paidOn.AddDays(30);
+
+    public static bool IsRefundableAmount(
+        decimal requested, decimal orderTotal) =>
+        requested > 0m && requested <= orderTotal;
+}
+```
+
+</td>
+<td>
+
+```java
+public final class Refunds {
+    public static RefundDecision decideRefund(
+            Order order, RefundRequest request, LocalDate today) {
+        if (!isRefundable(order.status()))
+            return new RefundRejected("order is not refundable");
+        if (!isWithinRefundWindow(order.paidOn(), today))
+            return new RefundRejected("refund window closed");
+        if (!isRefundableAmount(request.amount(), order.total()))
+            return new RefundRejected("amount is not refundable");
+        return new RefundIssued(request.amount());
+    }
+
+    public static boolean isRefundable(OrderStatus status) {
+        return status == OrderStatus.PAID
+            || status == OrderStatus.SHIPPED;
+    }
+
+    public static boolean isWithinRefundWindow(
+            LocalDate paidOn, LocalDate today) {
+        return !today.isAfter(paidOn.plusDays(30));
+    }
+
+    public static boolean isRefundableAmount(
+            BigDecimal requested, BigDecimal orderTotal) {
+        return requested.signum() > 0
+            && requested.compareTo(orderTotal) <= 0;
+    }
+}
+```
+
+</td>
+</tr>
+</table>
+
+| Function | Its tests |
+|---|---|
+| `IsRefundable` | One per status. |
+| `IsWithinRefundWindow` | The edges: paid today, day 30, day 31. |
+| `IsRefundableAmount` | The edges: zero, the exact total, one cent over. |
+| `DecideRefund` | Only what the composition adds: rejected by status, by window and by amount, issued, and which reason wins when several rules fail. |
+
+- **Never mock an inner pure function.** The composite calls the real ones. A mocked one would bring back the test that copies the method, one level down.
+- **A function gets its own tests when it is a rule of its own:** it has a name in the domain ([Axiom 0](../chapter2/axiom-00-ubiquitous-language.md)), edge cases of its own, or more than one caller. A value object's smart constructor ([Axiom 19](../chapter2/axiom-19-value-objects.md)) always is one. Each rule's edge cases are tested once, there.
+- **The composite's tests don't repeat them.** `DecideRefund` has no test for day 31. One test where the window has closed is enough to show the composite uses the rule.
+- **A step that exists only to make one function readable is tested through that function.** Keep it private. If splitting or merging such steps breaks a test, the test was copying the decomposition.
+- **A library's composition is the body of your function.** A LINQ or stream pipeline composes `Where`/`filter` and `Select`/`map`, which the library has already tested. The function that holds the pipeline is tested by its outcome, like any other. A pipeline that runs in the database is a query, and belongs to *Persistence tests*.
+
+## Name tests by what they test
+
+"Unit", "integration" and "end-to-end" name a test by how many components it runs, and teams rarely agree on what a unit is. I name a test by what it tests:
+
+| Test | What it tests | What it runs against | Commonly called |
 |---|---|---|---|
-| **0. [Sequential](01-sequential.md)** | nothing: one timeline | nothing | a handler that gathers, decides and acts, one step after the other |
-| **1. [Deterministic concurrency](02-deterministic-concurrency.md)** | nothing mutable: children get values and return values | nothing, while the children stay independent | a parallel map over a pure function; independent reads run together; independent units of work |
-| **2. [One owner](03-one-owner.md)** | messages, sent to the one timeline that owns the state | only the order messages arrive in | an in-memory state that one loop updates and everyone else sends requests to |
-| **3. [Shared state](04-shared-state.md)** | a mutable place: a field, a row | anything that touches that place | a reference swapped by several threads; two requests writing the same row |
+| **Function** | One pure function: values in, value out. | Nothing but the function. | Unit test |
+| **Component** | One [component](../chapter2/README.md#components), a deployable unit or a library, as a black box: only through its own API. | Its own real dependencies (a real database, a real message broker, in containers), and simulators for systems owned by others. | Integration, acceptance or component test |
+| **Product** | The whole product, as its users see it. | Every deployable component of the product, deployed together. | End-to-end test |
+| **Solution** | Several products working together. | The products involved, deployed together. | System or end-to-end test |
 
-**Use the lowest rung that does the job.** It is Van Roy's rule in the quote above, and it is this book's north star applied to time: each rung up admits more orderings, and every ordering is one more case to reason about.
+Each level up is slower and more expensive to run, and finds a bug further from the line that caused it. Below all of them sits the compiler, the cheapest check of all ([Chapter 1](../chapter1/README.md#the-goal-a-codebase-that-is-a-search-oracle)).
 
-The rungs are not an invention. Van Roy reports that four unrelated language projects, Erlang among them, ended with the same layers: "a strict functional core, followed by declarative concurrency, then asynchronous message passing, and finally global named state" [3]. The strict functional core is [Chapter 2](../chapter2/README.md). This chapter is the three layers above it.
+## Problem / forces
 
-Each rung is a **model**, not an axiom. An axiom is a building block used always. A model is chosen per situation, and the best choice is usually the lowest.
+- **A layer that hides nothing.** The common C# setup: a controller calls an `IOrderRepository`, whose only implementation calls a `DbContext`. The interface exists so a unit test can mock it ([Chapter 1](../chapter1/README.md#why-it-became-that)). Why such a layer doesn't pay for itself is in [Axiom 13](../chapter2/axiom-13-impureim.md#why), point 5.
+- **Tests of the wiring.** Testing a controller alone means mocking every dependency, and the test becomes a copy of the controller (see *The test that copies the method*).
+- **Component tests have a reputation.** Slow to run, hard to write, painful to maintain. That reputation is part of why the shell gets mocked instead.
 
----
+## What I do today
 
-## Who starts it
+The split between pure and impure code ([Axiom 5](../chapter2/axiom-05-impure-functions.md), [Axiom 6](../chapter2/axiom-06-pure-functions.md), [Axiom 13](../chapter2/axiom-13-impureim.md)) decides three things at once:
 
-The ladder says *how much* can race. A second question says *who decides*:
+| | Pure core | Impure shell |
+|---|---|---|
+| **Share** | Yes: validation, transformations, decisions. These are business rules. | Rarely: orchestration usually repeats its shape, not its knowledge ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)). The exceptions are a technical helper and a [use case](../chapter2/axiom-13-impureim.md#definitions). |
+| **Abstract** | Name concepts with types and functions. | Don't wrap it: no facade over the database or the framework. The controller uses `DbContext` (or jOOQ's `DSLContext`) directly. A query that needs a name gets a function, not an interface (see *Persistence tests*). |
+| **Test** | **Function tests**, thoroughly. | **Component tests**, not function tests. A named query also gets **persistence tests**. |
 
-- **Rungs 0 to 2 are chosen by your code.** You spawn the children, or you don't. You start the owning loop, or you don't.
-- **Rung 3 can be forced on you by the host.** A web server runs requests concurrently. A queue consumer with more than one message in flight, or a second instance of the service, does the same with events. Two of them that touch the same row are at rung 3, even if every line of your code is sequential.
+The three rows hold each other up. Without a mock to feed, the interface has no job. And once the shell is never tested with mocks, testing is no reason to make it reusable either.
 
-This is the rung most line-of-business code lives on without noticing: the shared state is a database row, and the timelines are requests.
+None of this is a testing strategy I picked. It is what is left once the code is split. The rules are pure, so function tests cover them, value objects included. Everything else is plumbing, and the only useful test of plumbing is to run it.
 
-The host can also push you back *down*. A single consumer that handles one event at a time turns the whole service into rung 0 at the level of events. That is a real guarantee, but it comes from the deployment, not from the code: scale out to a second instance, and it is gone without a line changing. When you rely on it, write it down next to the handler.
+In practice:
 
-This axis is mine. I haven't found it named in the sources below.
+- **The pure core gets function tests.** Decisions over immutable values need no setup and no mocks. Every edge case of a rule is one more test.
+- **The shell gets component tests.** Controllers, event subscriptions, background services, mappers and database access are the shell. They hold no decisions of their own, so they are never tested with their dependencies mocked. A component test runs them for real. The one part of the shell that is also tested on its own is a named query, and only against a real database (see *Persistence tests*).
+- **Nothing mocked in between.** The jump from a function test to a component test is big on purpose: a test either checks business logic, or it runs real plumbing against real dependencies. A test of one class with mocks around it does neither (see *Why*, point 2).
+- **Component tests run the component in-process, with real dependencies.** For a service, the test hosts it and calls its endpoints. For a library, it calls its public API. Its own dependencies (the database, the message broker) run for real, in containers. Only systems owned by others are replaced, by simulators that behave like them at the protocol level (see *Simulators*).
+- **The component test is a black box, all the way.** It talks to the component only through the component's API. It never bypasses the component: no reading the database to check a result (ask the component), no SQL scripts or side tools to prepare data (create it through the component). And it never bypasses the component's dependencies: the database and the message broker (a real RabbitMQ, for example) run for real; only systems owned by others become simulators. This makes the component API-first: whatever a test needs to set up, the component offers through its own API.
+- **Fewer, broader component tests.** One component test covers the entry point, the mapping and the database access of a path together. A few per path are enough, because the decisions are already covered.
+- **Products and solutions get a few tests on the paths that matter most.** They are the most expensive to run and to keep working.
 
----
+## Why
 
-## Testing
+**1. The infrastructure is tested where it can fail.**
+Leaving the shell out of function tests doesn't leave it untested. A mocked repository can't fail the way a real database does: a wrong column type, a missing index, a constraint, a deadlock, a missing migration. A component test runs against the real one, so it finds exactly those failures.
 
-Testing here sits on [Chapter 3](../chapter3/README.md). The levels don't change; what changes is how much of the code depends on time.
+**2. A mocked test of the boundary buys nothing.**
+The business logic is pure, so its function tests already prove it: same input, same result, every run. A test of a controller with mocked dependencies runs that same logic again, on a stage set. The mocks imitate what the real dependencies do, and they may or may not match what those dependencies really do. Such a test can't find a wrong rule, because a function test already would. It can't find a fault in the plumbing either, because the plumbing is the part the mocks replaced. The return is zero, so the investment is zero.
 
-- **The lower the rung, the more of the code is tested without time.** At rungs 0 and 1, every decision is a pure function with function tests ([Chapter 3](../chapter3/README.md#what-i-do-today)). Their results can't depend on scheduling, so they can't flake.
-- **What time adds is tested at component level.** The behavior of a scope (a failure cancels the siblings), the conflict between two writers, an owner's response to a burst of messages: these run through the component's API, with its real dependencies.
-- **A passing test can show a race, never its absence.** The interleaving that breaks the code may not happen in a thousand runs. Goetz: "A program that omits needed synchronization might appear to work, passing its tests and performing well for years, but it is still broken and may fail at any moment" [9]. That is the strongest reason to design down the ladder instead of testing up: at rungs 0 and 1 there is nothing to catch.
+A component test starts the whole component with its real dependencies, and the plumbing is exactly what it checks. Sometimes it also shows that a rule was wrong about the real system. Then the rule changes, and its function tests with it. That is a component test doing its job, not a gap in the function tests.
 
-Each model has its own *Testing* section with what that rung adds.
+**3. Tests at stable boundaries survive refactoring.**
+A test that copies the method encodes its wiring: which method is called, in which order, with which arguments (see *The test that copies the method*). Change the wiring without changing the behavior, and the test breaks anyway. Fowler names this cost of mock-based tests: "Mockist tests are thus more coupled to the implementation of a method" [1]. Tests that call a pure function through its signature, or a component through its own API, only break when the behavior changes. A component test is a black box: it knows the API, not the classes, tables or queues behind it, so all of them are free to change.
 
----
+**4. The cheap level gets many tests, the expensive one few.**
+A pure function needs no setup, so thorough testing costs little there. It is also deterministic: same input, same result, every run, so a function test can't flake. The shell holds no decisions, so a few component tests cover its paths.
+
+**5. A failing component test points somewhere.**
+The usual objection to component tests is that a failure doesn't say *where*. Here it mostly does. Every decision lives in the core and has function tests, so a wrong rule fails a function test that names it. A component test that fails while every function test passes points at the shell: the wiring, the mapping, the database or a simulator. The shell is thin, so that search is short. It is the property [Chapter 1](../chapter1/README.md#the-goal-a-codebase-that-is-a-search-oracle) asks of an oracle: say *where* when the answer is no.
+
+For example, a refund is decided by a pure `DecideRefund(order, request, today)`, function-tested with one test per rule. If a component test then gets an error back from the component, *"cannot insert NULL into column `refunded_at`"*, while every `DecideRefund` test passes, the rule is fine and the mapping to the row is not.
+
+**6. Component tests are cheaper than their reputation.**
+Starting a database container takes seconds, once per test run. After that, a request that validates input and writes a row takes milliseconds. In my experience, a C# minimal API with Entity Framework starts in under half a second, and the containers can be kept running between test runs, so only the very first run pays for starting them. Slower than a mock, yes, but for a test that can find real faults. A fast test that proves nothing is not a bargain. And a component test is cheaper to keep than the mocks it replaces: it only changes when the component's behavior changes.
+
+The common complaint about broad tests is speed. The common answer is to write fewer of them: that is what the [test pyramid](https://martinfowler.com/bliki/TestPyramid.html), and the shapes that followed it, encode. I'd rather fix the cause. Broad tests are slow mostly because they run one after another, and they run one after another because they share state: the same rows, the same simulator expectations. **Isolate each test** (its own data created through the component's API, its own customer or tenant, its own simulator setup) and the suite can run in parallel. Isolation also removes failures that depend on test order, which is how component tests become as deterministic as function tests.
+
+**7. Without the mocks, the interfaces have no job.**
+Apply [Chapter 1](../chapter1/README.md)'s [decisions-vs-ceremony test](../chapter1/README.md#enforce-decisions-not-ceremony) to the `IOrderRepository` next to its only implementation: remove it, and the reader loses nothing.
+
+## Simulators
+
+A simulator stands in for a system owned by someone else: a payment provider, a carrier, another team's service. It has three faces:
+
+- **A replicated API.** The same endpoints and messages as the real system. This is what the component under test calls, and it can't tell the difference.
+- **A setup API.** The test tells the simulator how to behave: "decline this card", "time out on the next call".
+- **An assert API.** The test asks what the simulator received: "was exactly one refund requested, for this amount?"
+
+The component test stays a black box on both sides. It drives the component through its API and the simulator through its setup and assert APIs, and touches the internals of neither.
+
+A simulator is only as good as its likeness. **Contract tests** keep it honest: a small suite that sends the same requests to the simulator and to the real system (or its sandbox) and checks that both answer the same way. When the real system changes, the contract tests fail, instead of the component tests passing against a fiction.
+
+## Persistence tests
+
+A query that needs a second read to understand gets a name, a function of its own ([Chapter 7, row 9](../chapter7/README.md#objective-by-objective)). A named query gets a **persistence test**: the query, run against a real database, with nothing mocked. That test is also its documentation. Whoever reads it sees which rows go in and what comes out, without decoding the query's DSL.
+
+This is not a fifth level next to function, component, product and solution. It tests one part of the shell, and the component tests still cover the same path end to end. It is also not the test *Why*, point 2 rejects: that one replaces the database with a mock, this one runs against the real database.
+
+### Where a query lives
+
+A query is declared at the deepest scope its users share, like anything else ([Axiom 9](../chapter2/axiom-09-connascence.md#definitions): high locality makes strong connascence tolerable). In a [vertical slice](../chapter6/02-vertical-slices.md), that is inside the function that uses it, or a class next to it in the same slice. Never a central package of one repository per table. Fragments that several queries really share, such as a condition, go in one place of their own, and only when they share knowledge, not just shape ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)).
+
+Which of the two a query lands in depends on how well its DSL reads:
+
+| | Simple query | Complex query, or a transaction over several writes |
+|---|---|---|
+| **C# with EF Core** | Inline, in the function that uses it. LINQ is the same language the code uses for every collection, so most queries read at first glance. | A static class next to it, with a function that takes the `DbContext`. |
+| **Java with jOOQ** | A class next to it. jOOQ's DSL is shaped for SQL only, and its verbosity and quirks mean few queries read at first glance. | A class next to it. |
+
+Only the named queries get persistence tests. An inline query is covered by the component tests of its path. The placement for each stack is a dated choice for an ADR (see *Open questions*).
+
+### What a persistence test checks
+
+Its subject is the mapping between the schema and the records, and the query's logic over rows. **The schema is the contract**, so the test writes the rows it needs directly and calls the query under test. The black-box rule of component tests doesn't apply here: the black box is the query, not the component. Seeding through the repository's own write function would hide a symmetric bug: a wrong column used in both directions makes a round trip pass.
+
+It runs against a real database built by the real migrations, on a fresh container. In C# the EF model is the schema, and the migrations are generated from it. In Java the migrations define the schema and jOOQ's types are generated from a database those migrations built. If the code generator ran against a database that doesn't match the migrations, the compiler stays green and the query fails at runtime. Running the migrations in the test closes that gap.
+
+A **migration test** is a persistence test whose subject is the upgrade: rows written in the old schema, the migrations run, the new query reads them. It can't create its data through the component's API anyway: the current API can't produce old-version state.
+
+### Keeping the test a specification
+
+Seeding rows takes plumbing: connections, inserts, running the migrations. Written in the test class, that plumbing pulls two good rules against each other:
+
+- **Locality.** A helper belongs next to its caller, so reading a test never needs a jump.
+- **Scannability.** A test class reads like a specification. Its tests are the table of contents, and each one shows start state, action and expected outcome. Anything between them interrupts it.
+
+Grouping the helpers after the tests keeps the specification but loses locality, and they stay in the file, which tells the reader they need them to understand it. Putting them next to their callers restores locality but breaks the specification. The cause is not the number of methods. The file holds two levels of abstraction: *what* (which rows, which start state, what must survive the upgrade) and *how* (connections, statements, migrations). Locality is the right rule within one level. Between levels, the right tool is a boundary with a name: the reader trusts what it is called and doesn't read the rest.
+
+So I move the how into a class of its own, next to the test class. The test class becomes the specification: scenario data, the call to the query, the assertions. The file boundary matches the abstraction boundary. In that class, a method with one caller is not a smell. It is part of the class's API.
+
+```java
+class OverdueOrdersQueryTests {
+
+    @Test
+    void returnsOpenOrderPastItsDueDate_andSkipsCancelledOne() {
+        var dueDate = LocalDate.of(2026, 11, 1);
+        var customerId = OrderRows.insertCustomer(db);
+        var overdueId = OrderRows.insertOpenOrder(db, customerId, dueDate);
+        OrderRows.insertCancelledOrder(db, customerId, dueDate);
+
+        var orders = OverdueOrdersQuery.find(db, LocalDate.of(2026, 12, 1));
+
+        assertThat(orders).extracting(Order::id).containsExactly(overdueId);
+    }
+}
+
+final class OrderRows {
+
+    static long insertOpenOrder(DSLContext db, long customerId, LocalDate dueDate) {
+        return db.insertInto(ORDERS)
+                 .set(ORDERS.CUSTOMER_ID, customerId)
+                 .set(ORDERS.STATUS, "OPEN")
+                 .set(ORDERS.DUE_DATE, dueDate)
+                 .set(ORDERS.TOTAL, new BigDecimal("10.00")) // no test's outcome depends on it
+                 .returning(ORDERS.ID)
+                 .fetchOne()
+                 .getId();
+    }
+
+    // insertCustomer, insertCancelledOrder, …
+}
+```
+
+Four conditions keep the boundary honest:
+
+- **Every value the outcome depends on is a parameter, passed from the test.** A helper may default only what no assertion depends on. This is the deepest-scope rule applied to a helper's signature: the dates above live in the test, the total lives in the helper.
+- **Helpers are named for the row they write.** `insertCancelledOrder`, not `insertOrder(…, "CANCELLED")` hidden behind a generic name. The test's premise stays readable without opening the class.
+- **Helpers don't assert and don't branch.** The expected outcome is part of the what. A custom assertion is fine only when its name states the expectation. A helper with an `if` hides part of the scenario.
+- **One helper class per test class, by default.** A shared `TestUtils` couples tests to each other. Share a helper only when the knowledge is shared ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)).
+
+What I don't use instead: a base test class hides the setup by inheritance ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md)); a `#region` or IDE folding hides the how without naming the boundary; a C# `partial class` gives the file boundary but stays one class, so the boundary has no name. And when a helper is two lines and its name adds nothing to the call, I keep it in the test.
+
+### When NOT to
+
+- **The query reads at first glance.** In C#, most do. A persistence test for an inline `Where` over a `DbSet` documents nothing the code doesn't already say. The component test covers it.
+- **The query hides a decision.** A `WHERE` that encodes a business rule is checked by its persistence test, but needing that test is also the signal to ask whether the rule belongs in the core, as a pure function over the rows.
+- **A mocked database.** A persistence test against a mocked `DbContext` or `DSLContext` is the test *Why*, point 2 rejects. Without a real database it has nothing to check.
+
+## C#/Java example
+
+> **To do.** A controller using `DbContext` / `DSLContext` directly and calling a pure decision; the function tests for the decision; and a component test that hosts the service in-process, runs the database in a container, calls one endpoint and checks the result through the service's own API.
+
+## Trade-offs & when NOT to
+
+- **The setup is real work.** Containers, test data, simulators and their upkeep cost time, most of all in a component with many dependencies. Cheaper than its reputation, not free.
+- **Large suites still add up.** Thousands of component tests are slow, however fast each one is. Keep them to the paths that matter, and push every decision down into function tests.
+- **When logic has leaked into the shell.** A shell that branches on business conditions is no longer thin, and a failing component test no longer points anywhere useful. Wanting to test the shell alone is the signal. Move the logic into the core, as a pure function that returns actions ([Axiom 24](../chapter2/axiom-24-pure-functions-returning-actions.md)), and function-test it there. The use case still gets no test of its own.
+- **Failures of the component's own dependencies are hard to trigger.** A simulator can be told to time out; a real database can't be asked, through the component's API, to drop the connection halfway through a request. These paths are few when the shell decides nothing: it fails fast ([Axiom 17](../chapter2/axiom-17-result.md#the-ladder-eliminate-then-return-then-fail-fast)). Where one matters, inject the fault between the component and its dependency, so the test stays a black box.
+- **Some states are slow to reach through the API.** An order that is a year old, or in a rare state, takes several calls to build. That is the price of tests that don't depend on the schema.
+- **Isolation is a discipline.** Every test creates its own data and its own simulator setup. One shared fixture or leftover row brings back order-dependent failures, and with them the serial runs.
+- **Contract tests need the real thing.** They need access to the real system or its sandbox, and someone has to run them when the provider changes.
+- **Timing and concurrency.** A component test can show that something goes wrong under load or interleaving without showing where, and a passing one can't show that nothing will. [Chapter 5](../chapter5/README.md#testing) says what each concurrency model adds to these tests.
+- **Frameworks and libraries.** Infrastructure written once for many applications is a component of its own, with its own reason to change. It is shared, and covered by its own component tests.
 
 ## Scope
 
-In scope: which rung a piece of code is on, what can race there, when to step up, and how to test it.
+This chapter is about tests as code: what to test, at which level, and how. CI pipelines, test environments as infrastructure and deployment are out of scope, as they are for the whole book. Tool picks (Testcontainers, ASP.NET Core's in-process test host, WireMock and similar) are dated choices that belong in ADRs.
 
-Out of scope:
-
-- **Runtimes and libraries.** The models apply to any language. How .NET or the JVM spell them (`Task.WhenAll`, `StructuredTaskScope`, EF concurrency tokens, jOOQ optimistic locking) belongs in the [Plays](../chapter5/README.md) and in ADRs. The examples use only the basics of each language.
-- **Below the models:** memory models and safe publication, lock-free data structures, thread-pool sizing, schedulers.
-- **Above them:** distributed locks, sagas, the outbox, consensus. These are system topology, out of scope for the whole book.
-
-### Where the ladder stops
-
-Every rung assumes one place that holds the truth: one process, one owner, one row. Some programs keep several copies of the same data instead, each changed on its own and merged later: a collaborative editor, an offline-first mobile app, a database that accepts writes in several regions. There is no single place to compare-and-swap against. Two families of techniques handle that case:
-
-- **[Conflict-free replicated data types](https://en.wikipedia.org/wiki/Conflict-free_replicated_data_type)** (CRDTs): data types whose copies always merge to the same result. A state-based CRDT merges with a function that is commutative, associative and idempotent; an operation-based one requires its operations to commute [5]. Shapiro et al. say their model, Strong Eventual Consistency, "avoids the complexity of conflict resolution and of roll-back" [5].
-- **[Operational transformation](https://en.wikipedia.org/wiki/Operational_transformation)** (OT): each operation is adjusted against the concurrent ones before it is applied, so every copy ends in the same state [6]. It is the classic technique behind collaborative text editors.
-
-Kleppmann and Riccomini make the same cut: with copies on several nodes, "techniques based on locks or conditional writes do not apply in this context", and merging copies "can prevent lost updates if the updates are commutative" [10].
-
-Replication is system topology, so this book stops here. Both techniques are usually reached through a library or a database feature, which is a choice for an ADR. What carries over is their central idea, and the ladder already uses it: an update whose order can't show. An associative combine in [Model 1](02-deterministic-concurrency.md#parallel-map), commutative messages in [Model 2](03-one-owner.md#example), idempotent transitions in [Model 3](04-shared-state.md#in-the-database-version-checked-writes). A CRDT is that idea applied across machines.
-
----
+More to come: how a test is designed at each level.
 
 ## Open questions
 
-- **Testing beyond component tests.** Deterministic schedulers, stress tests and model checkers try to find races that component tests miss. To research: what they cost, and whether any belongs in this book.
-
----
+- **Performance tests.** How to write them, and when they pay for what they cost. They measure how fast, not whether correct, so they are probably not a fifth level next to function, component, product and solution.
+- **Where ADRs live.** Two dated choices wait for it, from *Persistence tests*: in C# with EF Core, simple queries stay inline as LINQ; in Java with jOOQ, every query lives in a class next to its caller, in the same slice.
+- **Test design at each level.** The deepest-scope rule for a test's data and one nested test class per operation (a repository's reads and writes, say) come before *Keeping the test a specification*, which may then move into a file of its own with them.
+- **Sources to verify before citing:** Dave Farley's four-layer acceptance tests (test cases written in a DSL, protocol drivers holding the how), Meszaros, *xUnit Test Patterns* (2007; Test Utility Method, Creation Method), and Freeman and Pryce, *Growing Object-Oriented Software, Guided by Tests* (2009; test data builders), as lineage for *Keeping the test a specification*. Gary Bernhardt, *Boundaries* (SCNA 2012), unit-test the core and integration-test the shell (his *Functional Core, Imperative Shell* screencast is verified and cited in [Axiom 13](../chapter2/axiom-13-impureim.md)); Spotify's "testing honeycomb" (2018); Martin Fowler, *On the Diverse And Fantastical Shapes of Testing* (2021), on what "unit" means.
 
 ## References
 
-[1] **Rob Pike**, *Concurrency is not Parallelism*, talk at Heroku's Waza conference, 2012. Concurrency is the composition of independently executing processes; parallelism is their simultaneous execution.
-<https://go.dev/talks/2012/waza.slide>
-
-[2] **Edward A. Lee**, *The Problem with Threads*, Technical Report UCB/EECS-2006-1, University of California, Berkeley, January 2006; also in IEEE Computer 39(5), 2006. Instead of pruning the nondeterminism of threads, build from deterministic, composable parts and add nondeterminism only where it is needed.
-<https://www2.eecs.berkeley.edu/Pubs/TechRpts/2006/EECS-2006-1.html>
-
-[3] **Peter Van Roy**, *Programming Paradigms for Dummies: What Every Programmer Should Know*, 2009. Paradigms ordered by whether they can express observable nondeterminism and named state; message passing as the right default over shared state. The full treatment is in Van Roy and Haridi, *Concepts, Techniques, and Models of Computer Programming*, MIT Press, 2004, chapters 4, 5 and 8.
-<https://webperso.info.ucl.ac.be/~pvr/VanRoyChapter.pdf>
-
-[4] **Eric Normand**, *Grokking Simplicity*, Manning Publications, 2021. Also cited in [Axiom 5](../chapter2/axiom-05-impure-functions.md) and [Axiom 6](../chapter2/axiom-06-pure-functions.md). Chapters 15 to 17 draw actions on timelines, and work through isolating them, sharing resources between them and coordinating them.
-<https://www.manning.com/books/grokking-simplicity>
-
-[5] **Marc Shapiro, Nuno Preguiça, Carlos Baquero and Marek Zawirski**, *Conflict-free Replicated Data Types*, SSS 2011, LNCS 6976, pp. 386–400; extended as INRIA research report RR-7687, 2011. Strong Eventual Consistency, and the two sufficient conditions for it: a merge that is a least upper bound in a semilattice (commutative, idempotent, associative), or operations that commute.
-<https://doi.org/10.1007/978-3-642-24550-3_29>
-
-[6] **Clarence A. Ellis and Simon J. Gibbs**, *Concurrency Control in Groupware Systems*, SIGMOD 1989, pp. 399–407. The origin of operational transformation: each operation runs at once where it was made, and is transformed against concurrent ones where it arrives. Only read through its abstract.
-
-[7] **Robert Harper**, *Parallelism Is Not Concurrency*, Existential Type blog, 17 March 2011. Concurrency is nondeterministic composition; parallelism is the efficiency of deterministic programs, and "has nothing to do with concurrency".
-<https://existentialtype.wordpress.com/2011/03/17/parallelism-is-not-concurrency/>
-
-[8] **Simon Marlow**, *Parallel and Concurrent Programming in Haskell*, O'Reilly, 2013, chapter 1, *Terminology: Parallelism and Concurrency*. Parallelism is concerned only with efficiency; concurrency is a way to structure a program with several threads of control, and is necessarily nondeterministic.
-<https://www.oreilly.com/library/view/parallel-and-concurrent/9781449335939/ch01.html>
-
-[9] **Brian Goetz, Tim Peierls, Joshua Bloch, Joseph Bowbeer, David Holmes and Doug Lea**, *Java Concurrency in Practice*, Addison-Wesley, 2006, chapter 2, *Thread Safety*. Writing thread-safe code is "about managing access to state, and in particular to shared, mutable state"; the three fixes.
-<https://www.oreilly.com/library/view/java-concurrency-in/0321349601/>
-
-[10] **Martin Kleppmann and Chris Riccomini**, *Designing Data-Intensive Applications*, 2nd edition, O'Reilly, 2026, chapter 8, *Transactions*, section *Preventing Lost Updates*, subsection *Conflict resolution and replication*.
-<https://dataintensive.net/>
+[1] **Martin Fowler**, *Mocks Aren't Stubs*, martinfowler.com, 2007. Classical testing uses real objects where it can; mockist testing checks the calls a unit makes, which couples the test to how the unit is written.
+<https://martinfowler.com/articles/mocksArentStubs.html>
 
 ---
 
-← Previous: [Chapter 3 — Testing](../chapter3/README.md) · Next: [Model 0 — Sequential](01-sequential.md) →
+← Previous: [Chapter 3 — Readability](../chapter3/README.md) · Next: [Chapter 5 — Concurrency](../chapter5/README.md) →

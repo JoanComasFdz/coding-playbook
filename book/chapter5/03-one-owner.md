@@ -173,7 +173,7 @@ The two counts here are commutative: `BoxArrived` then `BoxLeft` gives the same 
 
 ## Testing
 
-Built on [Chapter 3](../chapter3/README.md#what-i-do-today):
+Built on [Chapter 4](../chapter4/README.md#what-i-do-today):
 
 - **`ApplyMessage` gets function tests:** a table of board, message and expected board.
 - **Where the order of messages is meant not to matter, test that too:** applying two messages in either order gives the same board. That is the claim the model rests on, and a function test can check it.
