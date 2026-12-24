@@ -24,6 +24,8 @@ It says one structural thing: **do not hide state behind behavior.**
 
 Not every convention draws the line here. Swift's guidelines name a function by whether calling it changes anything: one that only computes an answer reads as a noun phrase (`x.distance(to: y)`), and verbs are kept for calls that change something (`x.sort()`) [10]. The name then tells the reader whether a call can change the world, a distinction later axioms care about a great deal. This book follows C# and Java: every function gets a verb.
 
+The verb says which action runs. A function called `Throughput` could calculate it, round it or format it; `CalculateThroughput`, `RoundThroughput` and `FormatThroughput` can't be confused. That holds for private helpers too. A step named after a domain phase keeps the domain's word and adds a verb: `RunEventTest`. When a word is both noun and verb, go by what the function does: `Report` fits a function that reports, not one that rounds a report.
+
 **The rule is for business logic.** Two kinds of code have a good reason to name things differently:
 
 - **A name fixed by the language or a framework.** When you override or implement a member, it keeps the name you were given: Java's `hashCode()` and `iterator()`, C#'s `ToString()`.
@@ -31,7 +33,7 @@ Not every convention draws the line here. Swift's guidelines name a function by 
 
 Two idioms also count as verbs: predicates that start with `Is`, `Has` or `Can` (`IsValid`, `HasRole`), and conversions named `ToX` or `FromX` (`ToTonnes`, `FromString`). They read as actions where they are used: `if (order.IsPaid)`, `lots.ToTonnes()`.
 
-A factory named `Of` counts too, when it sits on the type it builds: `Cart.Of(lines)` reads as "make a cart of these lines". On any other type, `Of` hides what the function does: `MeanMargin.Of(samples)` returns a number, so it is `CalculateMeanMargin(samples)`.
+A factory named `Of` counts too, when it sits on the type it builds and always builds it: `Cart.Of(lines)` reads as "make a cart of these lines". One that may fail or build nothing gets a verb, such as `Parse` or `Calculate`. So does one on any other type, where `Of` hides what the function does: `MeanMargin.Of(samples)` returns a number, so it is `CalculateMeanMargin(samples)`.
 
 Everywhere else, the rule holds.
 
