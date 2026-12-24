@@ -288,6 +288,9 @@ Two `Order` values with the same `Id` are the same order, however their `Total` 
 - **A primitive with no rule.** A field that can be any string gains nothing from a wrapper whose factory always succeeds. Use the primitive.
 - **In the code that talks to the outside world.** The function that reads a JSON body or writes a database row speaks primitives (see *Problem / forces*). The value object lives one layer in; it doesn't belong inside the deserializer.
 - **For things with identity.** A `Customer` is not a value object: two customers who share every field are still two customers. Use value objects for their attributes, and a typed ID for the identity (see *Identity and typed IDs*).
+- **For a role that only one call gives.** In `Transfer(Account from, Account to, Money amount)`, the two accounts can be swapped, and it is tempting to make two types, `AccountFrom` and `AccountTo`. But sender is not what an account *is*. It is what it does in this one call, and tomorrow the same account receives. As subtypes of `Account` they also break equality: C# records of different types are never equal [8], so account 1 as a sender is no longer equal to account 1 as a receiver, and a check for "same account" never fires. Name the parameters for their role, and in C# name the arguments too: `Transfer(from: payer, to: payee, amount)`.
+
+  **When the role has a rule, it earns a type.** If only an open account with enough money may send, that is worth proving once. Wrap the account instead of inheriting from it: a `FundedAccount` that holds an `Account`, built by a `Parse` that returns a `Result`. The swap no longer compiles, and the check can't be forgotten.
 - **Throwaway code.** A one-off script or migration that lives for days doesn't pay back the cost. The benefit grows with reuse and with the number of callers that would otherwise re-check.
 
 ---
@@ -313,6 +316,9 @@ Two `Order` values with the same `Id` are the same order, however their `Total` 
 
 [7] **Vladimir Khorikov**, *CSharpFunctionalExtensions*. Also cited in [Axiom 17](axiom-17-result.md) and [Axiom 18](axiom-18-result-combinators.md). Its `ValueObject` base class handles equality for hand-written value objects in C#.
 <https://github.com/vkhorikov/CSharpFunctionalExtensions>
+
+[8] **Microsoft**, *Records (C# reference)*, "Equality in inheritance hierarchies": "For two record variables to be equal, the run-time type must be equal."
+<https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record>
 
 ---
 

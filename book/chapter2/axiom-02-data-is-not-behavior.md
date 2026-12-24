@@ -22,20 +22,7 @@ It says one structural thing: **do not hide state behind behavior.**
 
 **Names follow the split.** Data is named with nouns, behavior with verbs, so the words from [Axiom 0](axiom-00-ubiquitous-language.md) take the right grammatical form: `Cart` and `Line` are things, while `CalculateTotal` and `PlaceOrder` are things you do. The C# and Java guidelines say the same: "Because methods are the means of taking action, the design guidelines require that method names be verbs or verb phrases" [8], and "Methods should be verbs" [9]. A function named like data (`Total`, `Area`) reads like something you hold, not something you call.
 
-Not every convention draws the line here. Swift's guidelines name a function by whether calling it changes anything: one that only computes an answer reads as a noun phrase (`x.distance(to: y)`), and verbs are kept for calls that change something (`x.sort()`) [10]. The name then tells the reader whether a call can change the world, a distinction later axioms care about a great deal. This book follows C# and Java: every function gets a verb.
-
-The verb says which action runs. A function called `Throughput` could calculate it, round it or format it; `CalculateThroughput`, `RoundThroughput` and `FormatThroughput` can't be confused. That holds for private helpers too. A step named after a domain phase keeps the domain's word and adds a verb: `RunEventTest`. When a word is both noun and verb, go by what the function does: `Report` fits a function that reports, not one that rounds a report.
-
-**The rule is for business logic.** Two kinds of code have a good reason to name things differently:
-
-- **A name fixed by the language or a framework.** When you override or implement a member, it keeps the name you were given: Java's `hashCode()` and `iterator()`, C#'s `ToString()`.
-- **A [domain-specific language](https://en.wikipedia.org/wiki/Domain-specific_language) (DSL), including one you build.** When your own code is a SQL builder, a test helper or another small language, it should follow the style of the language it imitates: SQL's keywords (`From`, `Where`), a test's `Given`, `When`, `Then`. Turning them into verbs would make the code harder to read for anyone who knows that language. That is a valid use case, not a lapse.
-
-Two idioms also count as verbs: predicates that start with `Is`, `Has` or `Can` (`IsValid`, `HasRole`), and conversions named `ToX` or `FromX` (`ToTonnes`, `FromString`). They read as actions where they are used: `if (order.IsPaid)`, `lots.ToTonnes()`.
-
-A factory named `Of` counts too, when it sits on the type it builds and always builds it: `Cart.Of(lines)` reads as "make a cart of these lines". One that may fail or build nothing gets a verb, such as `Parse` or `Calculate`. So does one on any other type, where `Of` hides what the function does: `MeanMargin.Of(samples)` returns a number, so it is `CalculateMeanMargin(samples)`.
-
-Everywhere else, the rule holds.
+The rule covers every function in business logic, private helpers included. A few idioms count as verbs (`IsValid`, `ToTonnes`, `Cart.Of(lines)`), and names fixed by a framework or a DSL keep their own style. [Chapter 7](../chapter7/01-naming.md#functions-every-one-gets-a-verb) has the details, and how to choose a name in the first place.
 
 This axiom departs from the common OO default of **fusing** the two: an object that owns mutable state *and* the methods that quietly change it.
 
@@ -237,9 +224,6 @@ Same benefits (one home for the rule, no reaching into objects), different mecha
 
 [9] **Sun Microsystems (now Oracle)**, *Code Conventions for the Java Programming Language*, section 9, "Naming Conventions": "Class names should be nouns" and "Methods should be verbs".
 <https://www.oracle.com/java/technologies/javase/codeconventions-namingconventions.html>
-
-[10] **Swift.org**, *API Design Guidelines*. Functions that only compute an answer "should read as noun phrases, e.g. `x.distance(to: y)`, `i.successor()`"; functions that change something read as imperative verb phrases, e.g. `print(x)`, `x.sort()`.
-<https://www.swift.org/documentation/api-design-guidelines/>
 
 ---
 
