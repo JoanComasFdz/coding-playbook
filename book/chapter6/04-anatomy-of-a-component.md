@@ -1,6 +1,6 @@
 # Anatomy of a Component
 
-> **Work in progress.** This draft covers two parts of the Play: how the code inside a component is laid out by visibility, and who may call whom. The rest is still to do (see *Still to write*). The layout is the one my [reference implementation](https://github.com/JoanComasFdz/reference-service-techstack-comparison/tree/main/performance-tester-dotnet) uses.
+> **Work in progress.** This draft covers two parts of the Play: how the code inside a component is laid out by visibility, and who may call whom. The rest is still to do (see *Still to write*).
 
 A [component](../chapter2/README.md#components) is a deployable unit or a library. Its callers see its API and nothing else. This Play is about the inside view: where the public code goes, where the private code goes, and how a reader tells them apart without opening every file.
 
@@ -46,7 +46,7 @@ To other components:
 
 ## C# example
 
-The component that samples a process's CPU and memory in my reference implementation:
+A component that samples a process's CPU and memory:
 
 ```text
 ProcessMonitoring/
@@ -84,7 +84,7 @@ Java has no assembly boundary. Package-private access stops at the package, and 
 - **A check the compiler doesn't make.** Nothing stops a `public` type in a concept folder, or an `internal` one at the root. A review rule or an architecture test closes the gap; the tool is a choice for an ADR.
 - **Tests that need internals.** `InternalsVisibleTo` lets a test project see `internal` types. Internal pure functions can be function-tested that way; everything else is tested through the API ([Chapter 4](../chapter4/README.md)).
 - **The folder doesn't say its types are internal.** A reader has to know the rule, or open a file. An `internal` folder is the better choice where the name is what enforces it: in Go, a package under a directory named `internal` can only be imported from the tree rooted at its parent [1]. The Eclipse platform has the same rule as a naming convention: other components must not reference a package with `internal` in its name [2].
-- **A large API makes a long root.** One component of my reference implementation has more than thirty public files there. I accept that: it is the size of what callers have to know, and a sign to check whether they need all of it.
+- **A large API makes a long root.** A component with many public types can have dozens of files there. I accept that: it is the size of what callers have to know, and a sign to check whether they need all of it.
 - **`ValueObjects/` costs callers a `using`,** because a folder is a namespace.
 - **A shared kernel is all API.** When every type is there for others to use, there is nothing to hide, and public types are grouped in concept folders too.
 - **Generated or framework-required types.** Some frameworks need public types (a controller, a serializer target). They go where the framework needs them, and the layout bends.

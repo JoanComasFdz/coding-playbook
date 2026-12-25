@@ -41,8 +41,6 @@ Who may call whom, between slices and inside them, is in [*Anatomy of a componen
 - **Name the responsibilities first,** and give each one a project.
 - **When a slice takes on a second responsibility, move it out:** to its own project if it is one of the product's, to its own folder if it is a part of the same one. The signal is the extra responsibility, not the number of lines.
 
-I have designed three applications this way from the start. Once, a slice turned out to hold a second responsibility, and it moved out to its own project.
-
 ### Share little
 
 - **Code starts in the slice that needs it.** It moves to a shared place when a second slice needs it for the same reason ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)).
@@ -200,7 +198,7 @@ The order belongs to `Ordering`, so `Refunding` reads it through `Ordering`'s AP
 
 ### Two copies that aren't
 
-In my [reference implementation](https://github.com/JoanComasFdz/reference-service-techstack-comparison/tree/main/performance-tester-dotnet), one slice samples a process and another samples the whole system. Both have a `Sampler`, with a `SamplerState`, a `SamplerStep` and a `SamplerAction` around it. They look like copies, but a failed read means different things. The process sampler keeps going, because the process is still there. The system sampler stops after too many failures in a row, because then the system can't be read. A shared `Sampler` would need a flag to tell them apart, and every change for one would risk the other.
+Take a monitoring tool where one slice samples a process and another samples the whole system. Both have a `Sampler`, with a `SamplerState`, a `SamplerStep` and a `SamplerAction` around it. They look like copies, but a failed read means different things. The process sampler keeps going, because the process is still there. The system sampler stops after too many failures in a row, because then the system can't be read. A shared `Sampler` would need a flag to tell them apart, and every change for one would risk the other.
 
 ## Trade-offs & when NOT to
 
@@ -213,7 +211,7 @@ In my [reference implementation](https://github.com/JoanComasFdz/reference-servi
 
 **A difference with Bogard.** He slices by request: "I treat each request as a distinct use case in how to approach its code" [1]. I slice by responsibility, because requests about the same thing usually share their rules and their data.
 
-**What I haven't tested.** My reference implementation is a command-line tool, with no business data that several features could write. "Each piece of data is written by one slice" rests on the argument above, not on that code.
+**What I can't show yet.** "Each piece of data is written by one slice" rests on the argument above, not on code I can point to.
 
 ## What might change tomorrow
 
