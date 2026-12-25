@@ -134,6 +134,8 @@ Gary Bernhardt's name for the same split. This book says *impure* shell: the spl
 ## Value Objects — [✅ AXIOMATIZED]
 
 - [Axiom 19 — Value objects](chapter2/axiom-19-value-objects.md)
+- [Axiom 19 — Value objects](chapter2/axiom-19-value-objects.md#trade-offs) — families with the same rule: share the check, never the type; code that works with any member takes a sealed type of its own.
+- [Axiom 22 — Discriminated unions](chapter2/axiom-22-discriminated-unions.md#when-not-to) — a union only when code branches on the member.
 
 ---
 

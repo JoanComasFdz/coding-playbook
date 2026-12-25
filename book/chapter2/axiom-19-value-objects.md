@@ -278,6 +278,32 @@ Two `Order` values with the same `Id` are the same order, however their `Total` 
 
 - **The Java `final class` is more code.** Hand-written `equals` and `hashCode` for every value object (see *Definitions*). The cheaper alternative, a record whose public constructor only review keeps callers away from, gives up the guarantee this axiom is about.
 - **Share the check, never the type.** When two value objects follow the same rule, both `Parse` methods can call one pure function, or inherit it from an abstract base ([Axiom 8](axiom-08-cohesion.md#what-dry-is-for)). Never use that base as a parameter type: a `NonEmptyText` parameter accepts either one, and the swap the two types prevented compiles again.
+- **Code that works with any member takes a type of its own.** Some code really does treat every member of such a family alike: stopping a container works the same whatever runs in it. Give that code a sealed type, and let each member convert to it explicitly:
+
+  ```csharp
+  public sealed record ContainerName : NonEmptyText
+  {
+      private ContainerName(string value) : base(value) { }
+      internal static ContainerName Of(NonEmptyText name) => new(name.Value);
+  }
+
+  public sealed record PostgresContainerName : NonEmptyText
+  {
+      // private constructor and Parse, as above
+      public ContainerName ToContainerName() => ContainerName.Of(this);
+  }
+
+  public sealed record RabbitMqContainerName : NonEmptyText
+  {
+      // private constructor and Parse, as above
+      public ContainerName ToContainerName() => ContainerName.Of(this);
+  }
+
+  void Configure(PostgresContainerName postgres, RabbitMqContainerName rabbitMq)   // can't be swapped
+  Task StopAsync(ContainerName container)                                          // any container
+  ```
+
+  Convert where the specific code calls the general code, not earlier: the swap is prevented for as long as the names keep their own types. `Of` is the only function that takes the base, because its result no longer says which member it was. A generic `where T : NonEmptyText` is the base type again, with more to read. And when the code *does* treat the members differently, one general type loses what it needs to know; a later axiom has the shape for that.
 - **Mapping at the persistence boundary.** ORMs and serializers expect public constructors or settable properties. Map at the boundary instead (see *Problem / forces*): read the primitive, call `Parse`, and treat a `Failure` as an error, because it means the stored data breaks today's rule.
 - **Several values, several Results.** Code that parses a request into three value objects has three `Result`s to handle. The combinators of [Axiom 18](axiom-18-result-combinators.md) apply directly: a factory is exactly the kind of step `Bind` chains. A later axiom builds on this to compose many.
 

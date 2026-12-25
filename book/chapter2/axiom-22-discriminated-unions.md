@@ -161,6 +161,7 @@ Sealing declares every case in one place, and an exhaustive match makes the comp
 - **Two cases that already have a name.** "Value or nothing", "one of two things" and "success or failure" are [Axiom 14](axiom-14-maybe.md), [Axiom 15](axiom-15-either.md) and [Axiom 17](axiom-17-result.md). A new sealed hierarchy for one of those is reinvention. The general DU pays off from three cases up.
 - **A set that is open by design.** Plugins and extension points need cases added outside the module, which sealing forbids, so a sealed DU is the wrong tool (see [Axiom 12](axiom-12-pattern-matching.md#when-not-to)).
 - **Cases that carry no data.** Days of the week, log levels, colors: a set of constants where no case carries its own data is an `enum`. A DU of empty records is an enum written the long way.
+- **Cases that nobody tells apart.** Two value objects with the same rule, such as the names of two containers, need a union only when some code branches on which one it got. Code that treats them alike takes one general type that each converts to ([Axiom 19](axiom-19-value-objects.md#trade-offs)); a union there adds a case per member for nothing.
 
 ---
 
