@@ -1,6 +1,6 @@
 # Anatomy of a Component
 
-> **Work in progress.** This draft covers two parts of the Play: how the code inside a component is laid out by visibility, and who may call whom. The rest is still to do (see *Still to write*). The layout is the one my [reference implementation](https://github.com/JoanComasFdz/reference-service-techstack-comparison/tree/main/performance-tester-dotnet) uses.
+> **Work in progress.** This draft covers two parts of the Play: how the code inside a component is laid out by visibility, and who may call whom. The rest is still to do (see *Still to write*).
 
 A [component](../chapter2/README.md#components) is a deployable unit or a library. Its callers see its API and nothing else. This Play is about the inside view: where the public code goes, where the private code goes, and how a reader tells them apart without opening every file.
 
@@ -21,7 +21,7 @@ Like every Play, it adds no new principle. It is [Axiom 1](../chapter2/axiom-01-
 - **The API is concrete:** a class when it holds state or many dependencies, a static method otherwise ([Axiom 13](../chapter2/axiom-13-impureim.md#definitions)). An interface only when there are several implementations.
 - **Value objects go in `ValueObjects/`,** the one folder named after a role, because the API and several concepts share them. The ones in the API's signatures are public; inside, they are already-validated data ([Axiom 19](../chapter2/axiom-19-value-objects.md)).
 - **Visibility and purity are two different splits.** A concept folder can hold both pure code (static modules) and shell code (an adapter). The layout says who may use a type and what it is about, not whether it has effects. [Axiom 13](../chapter2/axiom-13-impureim.md) still decides that.
-- **In C#, a slice can be a project.** When other slices should see only its API, a slice ([*Vertical slices*](02-vertical-slices.md)) becomes a library with this same layout, and the compiler closes the rest.
+- **A project is a slice, and a folder inside it can be one too** ([*Vertical slices*](02-vertical-slices.md#slice-at-every-level)). Each project has this same layout, and the compiler closes everything but its API.
 
 ### Who calls whom
 
@@ -46,7 +46,7 @@ To other components:
 
 ## C# example
 
-The component that samples a process's CPU and memory in my reference implementation:
+A component that samples a process's CPU and memory:
 
 ```text
 ProcessMonitoring/
@@ -84,7 +84,7 @@ Java has no assembly boundary. Package-private access stops at the package, and 
 - **A check the compiler doesn't make.** Nothing stops a `public` type in a concept folder, or an `internal` one at the root. A review rule or an architecture test closes the gap; the tool is a choice for an ADR.
 - **Tests that need internals.** `InternalsVisibleTo` lets a test project see `internal` types. Internal pure functions can be function-tested that way; everything else is tested through the API ([Chapter 4](../chapter4/README.md)).
 - **The folder doesn't say its types are internal.** A reader has to know the rule, or open a file. An `internal` folder is the better choice where the name is what enforces it: in Go, a package under a directory named `internal` can only be imported from the tree rooted at its parent [1]. The Eclipse platform has the same rule as a naming convention: other components must not reference a package with `internal` in its name [2].
-- **A large API makes a long root.** One component of my reference implementation has more than thirty public files there. I accept that: it is the size of what callers have to know, and a sign to check whether they need all of it.
+- **A large API makes a long root.** A component with many public types can have dozens of files there. I accept that: it is the size of what callers have to know, and a sign to check whether they need all of it.
 - **`ValueObjects/` costs callers a `using`,** because a folder is a namespace.
 - **A shared kernel is all API.** When every type is there for others to use, there is nothing to hide, and public types are grouped in concept folders too.
 - **Generated or framework-required types.** Some frameworks need public types (a controller, a serializer target). They go where the framework needs them, and the layout bends.
