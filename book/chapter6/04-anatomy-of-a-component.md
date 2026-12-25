@@ -21,7 +21,7 @@ Like every Play, it adds no new principle. It is [Axiom 1](../chapter2/axiom-01-
 - **The API is concrete:** a class when it holds state or many dependencies, a static method otherwise ([Axiom 13](../chapter2/axiom-13-impureim.md#definitions)). An interface only when there are several implementations.
 - **Value objects go in `ValueObjects/`,** the one folder named after a role, because the API and several concepts share them. The ones in the API's signatures are public; inside, they are already-validated data ([Axiom 19](../chapter2/axiom-19-value-objects.md)).
 - **Visibility and purity are two different splits.** A concept folder can hold both pure code (static modules) and shell code (an adapter). The layout says who may use a type and what it is about, not whether it has effects. [Axiom 13](../chapter2/axiom-13-impureim.md) still decides that.
-- **In C#, a slice can be a project.** When other slices should see only its API, a slice ([*Vertical slices*](02-vertical-slices.md)) becomes a library with this same layout, and the compiler closes the rest.
+- **A project is a slice, and a folder inside it can be one too** ([*Vertical slices*](02-vertical-slices.md#slice-at-every-level)). Each project has this same layout, and the compiler closes everything but its API.
 
 ### Who calls whom
 

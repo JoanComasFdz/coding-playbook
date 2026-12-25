@@ -585,15 +585,15 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ## Vertical Slice Architecture
 
-🔍 **Open** — a planned **Chapter 6 Play**, *Vertical slices* ([skeleton](chapter6/02-vertical-slices.md), not yet drafted).
+🔍 **Open** — a **Chapter 6 Play**, [*Vertical slices*](chapter6/02-vertical-slices.md) (drafted).
 
-**What:** group code by feature instead of by technical layer, inside one deployable.
+**What:** a slice takes full control of one responsibility, instead of spreading it across technical layers. A project is a slice, and a folder inside it can be one too; all inside one deployable.
 
-**Verdict:** a Play, not a principle: Cohesion and Connascence applied to the folder layout.
+**Verdict:** a Play, not a principle: Cohesion and Connascence applied to projects and folders.
 
-- [Axiom 8](chapter2/axiom-08-cohesion.md) — group by reason to change, pointed at a folder.
+- [Axiom 8](chapter2/axiom-08-cohesion.md) — group by reason to change, pointed at a project or a folder.
 - [Axiom 9](chapter2/axiom-09-connascence.md) — high locality inside a slice, low degree between slices.
-- [Axiom 13](chapter2/axiom-13-impureim.md) — each slice is one Impureim sandwich.
+- [Axiom 13](chapter2/axiom-13-impureim.md) — each unit of work in a slice is one Impureim sandwich.
 - [Chapter 1](chapter1/README.md#ocp-did-not-die-it-moved-up-the-stack) — where OCP's intent survives.
 
 **Source:** Bogard, [*Vertical Slice Architecture*](https://www.jimmybogard.com/vertical-slice-architecture/).
@@ -640,7 +640,7 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 - [Axiom 8](chapter2/axiom-08-cohesion.md) — a folder per concept keeps what changes together in one place.
 - [Axiom 13](chapter2/axiom-13-impureim.md#definitions) — the API is a concrete class or a static method; `ServiceCollectionExtensions` is the registration the composition root calls; visibility and purity are separate splits.
 - [Axiom 19](chapter2/axiom-19-value-objects.md) — value objects in the API's signatures are public, in `ValueObjects/`.
-- [*Information hiding*](chapter6/03-information-hiding.md) and [*Vertical slices*](chapter6/02-vertical-slices.md) — adapters in a folder of their own, and a slice as a project.
+- [*Information hiding*](chapter6/03-information-hiding.md) and [*Vertical slices*](chapter6/02-vertical-slices.md) — adapters in a folder of their own; each project is a slice.
 
 **Sources:** Go's `internal` directories (Go 1.4); Eclipse's `internal` packages; ASP.NET Core's "pubternal" types (.NET Core 3.0).
 

@@ -264,7 +264,7 @@ Every property maps to something I already reason with, or to a level above this
 | **Predictable:** observable | Above this book | Operational: telemetry, monitoring |
 | **Idiomatic:** language and team idioms | ADRs, as contextual choices (see the note below) | What feels natural depends on the reader, not on the code |
 | **Domain-based:** language | [Value objects](../chapter2/axiom-19-value-objects.md) and the [DDD tactical patterns](../chapter6/01-DDD-tactical-patterns.md) Play | `Surname`, not `string`: close the gap between code and conversation |
-| **Domain-based:** structure | The [Vertical slices](../chapter6/02-vertical-slices.md) Play | Folders mirror the domain, not technical layers. Also where [OCP moved to](#ocp-did-not-die-it-moved-up-the-stack) |
+| **Domain-based:** structure | The [Vertical slices](../chapter6/02-vertical-slices.md) Play | Projects and folders mirror the domain, not technical layers. Also where [OCP moved to](#ocp-did-not-die-it-moved-up-the-stack) |
 | **Domain-based:** boundaries | Above this book | Module = deployment unit is architecture |
 
 Two properties need more than a table cell:
