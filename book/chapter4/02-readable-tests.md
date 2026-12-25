@@ -105,6 +105,22 @@ What I don't use instead: a base test class hides the setup by inheritance ([Axi
 
 ---
 
+## Assert the case directly
+
+A test doesn't need `Match` to look at a [`Result`](../chapter2/axiom-17-result.md) or a [union](../chapter2/axiom-22-discriminated-unions.md): the branch for the other case could only throw, and the assertion already fails there. Compare the whole value when you know it. Assert only the case when the rest doesn't matter.
+
+```csharp
+// Know the value: compare all of it
+Assert.Equal(new Success<int, string>(42), result);
+
+// Only the case matters
+Assert.IsType<Success<int, string>>(result);
+```
+
+In production code the same type check is a problem, because the other case disappears without a word ([Axiom 12](../chapter2/axiom-12-pattern-matching.md#switch-or-match)). In a test, it fails the test.
+
+---
+
 ## Open questions
 
 - **Test design at each level.** Still to come: the deepest-scope rule for a test's data, and one nested test class per operation (a repository's reads and writes, say).
