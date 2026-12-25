@@ -13,6 +13,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 - **Name data with nouns, functions with verbs, private helpers included.** `Cart`, `calculateTotal`, never `total`. `is`/`has`/`can` predicates, `toX`/`fromX` conversions and an `of` that always builds its own type (`Cart.of(lines)`) count as verbs. Exceptions: names a language or framework gives you (`hashCode()`), and DSLs (`from`, `where`, `given`). ([Axiom 2][A2])
 - **A primitive with rules is a value object, parsed where it enters.** A private constructor and a `parse` that returns a `Result`. Code past the boundary takes the value object and never validates again. ([Axiom 19][A19])
 - **A value object is a `final class`, never a record.** A record's constructor can't be private; write `equals` and `hashCode` by hand. ([Axiom 19][A19])
+- **Code that works with any member of a value-object family takes a `final class` of its own,** which each member converts to explicitly (`toContainerName()`); never the shared base. Code that branches on the member takes a union. ([Axiom 19][A19], [Axiom 22][A22])
 - **Cases with different data are a discriminated union.** A `sealed interface` parent, one `record` per case, each with only its own fields. Never a status enum plus nullable fields. Constants without data stay an `enum`. ([Axiom 22][A22], [Axiom 23][A23])
 
 ## Pure functions

@@ -13,6 +13,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 - **Name data with nouns, functions with verbs, private helpers included.** `Cart`, `CalculateTotal`, never `Total`. `Is`/`Has`/`Can` predicates, `ToX`/`FromX` conversions and an `Of` that always builds its own type (`Cart.Of(lines)`) count as verbs. Exceptions: names a language or framework gives you (`ToString()`), and DSLs (`From`, `Where`, `Given`). ([Axiom 2][A2])
 - **A primitive with rules is a value object, parsed where it enters.** A private constructor and a `Parse` that returns a `Result`. Code past the boundary takes the value object and never validates again. ([Axiom 19][A19])
 - **A value object is a `sealed record` with a private constructor.** Declare it without a positional parameter list, whose constructor would be public. ([Axiom 19][A19])
+- **Code that works with any member of a value-object family takes a `sealed record` of its own,** which each member converts to explicitly (`ToContainerName()`); never the shared base. Code that branches on the member takes a union. ([Axiom 19][A19], [Axiom 22][A22])
 - **Cases with different data are a discriminated union.** An `abstract record` parent, one `sealed record` per case, each with only its own fields. Never a status enum plus nullable fields. Constants without data stay an `enum`. ([Axiom 22][A22], [Axiom 23][A23])
 
 ## Pure functions
