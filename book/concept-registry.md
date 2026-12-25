@@ -632,15 +632,15 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 🔍 **Open** — a **Chapter 6 Play**, [*Anatomy of a component*](chapter6/04-anatomy-of-a-component.md) (work in progress: the layout by visibility is drafted, the rest is to do).
 
-**What:** how the code inside one component is laid out: the public API at the root, everything else in `Internal/`.
+**What:** how the code inside one component is laid out: the public API at the root, everything else `internal`, in folders named after their concept.
 
 **Verdict:** a Play, not a principle: information hiding applied to the folder layout. Still to develop into the full anatomy (API, entry points and use cases, core modules, adapters, service vs. library).
 
-- [Axiom 1](chapter2/axiom-01-explicit-over-implicit.md#encapsulation-read-precisely) — the root shows what a caller needs; `Internal/` holds the secret.
-- [Axiom 10](chapter2/axiom-10-first-class-functions.md) — the API offers delegates, declared in one `Api.cs`.
-- [Axiom 13](chapter2/axiom-13-impureim.md#definitions) — `ServiceCollectionExtensions` is the registration the composition root calls; visibility and purity are separate splits.
-- [Axiom 19](chapter2/axiom-19-value-objects.md) — value objects in the API's signatures are public.
-- [*Information hiding*](chapter6/03-information-hiding.md) and [*Vertical slices*](chapter6/02-vertical-slices.md) — the secret's home, and slices inside `Internal/`.
+- [Axiom 1](chapter2/axiom-01-explicit-over-implicit.md#encapsulation-read-precisely) — the root shows what a caller needs; the `internal` keyword closes the rest.
+- [Axiom 8](chapter2/axiom-08-cohesion.md) — a folder per concept keeps what changes together in one place.
+- [Axiom 13](chapter2/axiom-13-impureim.md#definitions) — the API is a concrete class or a static method; `ServiceCollectionExtensions` is the registration the composition root calls; visibility and purity are separate splits.
+- [Axiom 19](chapter2/axiom-19-value-objects.md) — value objects in the API's signatures are public, in `ValueObjects/`.
+- [*Information hiding*](chapter6/03-information-hiding.md) and [*Vertical slices*](chapter6/02-vertical-slices.md) — adapters in a folder of their own, and a slice as a project.
 
 **Sources:** Go's `internal` directories (Go 1.4); Eclipse's `internal` packages; ASP.NET Core's "pubternal" types (.NET Core 3.0).
 

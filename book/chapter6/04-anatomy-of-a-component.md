@@ -1,6 +1,6 @@
 # Anatomy of a Component
 
-> **Work in progress.** This draft covers two parts of the Play: how the code inside a component is laid out by visibility, and who may call whom. The rest is still to do (see *Still to write*). The layout is something I am trying out, not yet something I have settled on.
+> **Work in progress.** This draft covers two parts of the Play: how the code inside a component is laid out by visibility, and who may call whom. The rest is still to do (see *Still to write*). The layout is the one my [reference implementation](https://github.com/JoanComasFdz/reference-service-techstack-comparison/tree/main/performance-tester-dotnet) uses.
 
 A [component](../chapter2/README.md#components) is a deployable unit or a library. Its callers see its API and nothing else. This Play is about the inside view: where the public code goes, where the private code goes, and how a reader tells them apart without opening every file.
 
@@ -15,14 +15,13 @@ Like every Play, it adds no new principle. It is [Axiom 1](../chapter2/axiom-01-
 
 ## What I do today
 
-- **The root of the component is its public API.** Every public type lives at the root, and nothing else does.
-- **One `Internal/` folder holds everything else,** all marked `internal`. The folder tells the reader; the keyword lets the compiler enforce it.
-- **A type used by both goes to the root.** A value object that appears in the API's signatures is public, even when the internals use it too. Inside, it is already-validated data ([Axiom 19](../chapter2/axiom-19-value-objects.md)).
-- **No `Public/` folder.** The root already means public, so a `Public` segment adds a `using` to every caller and no information.
-- **`Api.cs` declares the contract.** The delegates the component offers ([Axiom 10](../chapter2/axiom-10-first-class-functions.md)), and the records and enums they take and return, in one file. A reader learns the whole surface from one file.
-- **`ServiceCollectionExtensions.cs` is the registration the composition root calls:** one `Add{Feature}` method that wires the internals to the delegates in `Api.cs`.
-- **Visibility and purity are two different splits.** `Internal/` holds both the pure core (static modules) and the impure shell (a `BackgroundService`, an adapter). The layout says who may call a type, not whether it has effects. [Axiom 13](../chapter2/axiom-13-impureim.md) still decides that.
-- **Slices go inside `Internal/`.** When a component grows, its internals are grouped by feature ([*Vertical slices*](02-vertical-slices.md)): `Internal/Sampling/`, `Internal/Collection/`. The root stays flat, because it is the interface, and an interface should be small.
+- **The root of the component is its public API:** the classes callers use, the data they return, the events they report, and the registration, `ServiceCollectionExtensions.cs`, with the `Add{Feature}` method the composition root calls. Every public type lives there, except the value objects (below).
+- **Everything else is `internal`, in a folder named after its concept:** `Sampling/`, `RabbitMq/`, even with one file. Never after visibility or role (`Internal/`, `Models/`). The keyword says who may use a type; the folder says what it is about.
+- **One type per file, named after it.** A union and its cases are one type. Listing the root then shows the whole API, with no `Api.cs` to maintain.
+- **The API is concrete:** a class when it holds state or many dependencies, a static method otherwise ([Axiom 13](../chapter2/axiom-13-impureim.md#definitions)). An interface only when there are several implementations.
+- **Value objects go in `ValueObjects/`,** the one folder named after a role, because the API and several concepts share them. The ones in the API's signatures are public; inside, they are already-validated data ([Axiom 19](../chapter2/axiom-19-value-objects.md)).
+- **Visibility and purity are two different splits.** A concept folder can hold both pure code (static modules) and shell code (an adapter). The layout says who may use a type and what it is about, not whether it has effects. [Axiom 13](../chapter2/axiom-13-impureim.md) still decides that.
+- **In C#, a slice can be a project.** When other slices should see only its API, a slice ([*Vertical slices*](02-vertical-slices.md)) becomes a library with this same layout, and the compiler closes the rest.
 
 ### Who calls whom
 
@@ -36,39 +35,62 @@ Inside a component:
 To other components:
 
 - **Only through their API.** A component never reads another component's database, the same black box its component tests respect ([Chapter 4](../chapter4/README.md)).
-- **Systems owned by others sit behind an adapter** in `Internal/`, with a small surface in domain words ([*Information hiding*](03-information-hiding.md)).
+- **Systems owned by others sit behind an adapter** in a folder of its own (`RabbitMq/`), with a small surface in domain words ([*Information hiding*](03-information-hiding.md)).
 
 ## Why
 
-- **The surface is visible.** "What does this component offer?" is answered by listing the root folder. "Is this type part of the API?" is answered by its path. That is [Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md) at folder grain: what a caller needs is visible where it looks.
-- **The secret has one home.** Everything likely to change sits under `Internal/`, behind the surface ([*Information hiding*](03-information-hiding.md)). Changing it changes no caller.
-- **The compiler enforces it, not convention.** In C#, a caller can't reach an `internal` type, whatever its folder. The folder only has to match the keyword.
-- **It is not a new idea.** Go builds it into the toolchain: since Go 1.4, a package under a directory named `internal` can only be imported from the tree rooted at its parent [1]. The Eclipse platform has the same rule as a naming convention: a package with `internal` in its name is not API, and other components must not reference it [2].
+- **The surface is visible.** "What does this component offer?" is answered by listing the root folder. That is [Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md) at folder grain: what a caller needs is visible where it looks.
+- **The compiler enforces it, not convention.** In C#, a caller can't reach an `internal` type, whatever its folder.
+- **So the folder's name is free to say something else.** An `Internal/` folder repeats the keyword, and moves every concept one level down, behind a name that says nothing about the component. `Sampling/` tells the reader what the component does.
+- **What changes together sits together.** A concept's state, decision and actions share a folder, so a change to sampling stays in `Sampling/` ([Axiom 8](../chapter2/axiom-08-cohesion.md)). A folder like `Models/` would spread it.
 
 ## C# example
 
-> **To do.** The ProcessMonitoring component from my reference-service comparison as the example: the root with `Api.cs`, `ServiceCollectionExtensions.cs` and the value objects, and `Internal/` with the core module and the background service.
+The component that samples a process's CPU and memory in my reference implementation:
+
+```text
+ProcessMonitoring/
+├── ProcessMonitor.cs                the class callers inject
+├── ProcessMetrics.cs                the data it returns
+├── ProcessMonitorProgress.cs        the events it reports, a union
+├── ServiceCollectionExtensions.cs   AddProcessMonitoring()
+├── Sampling/                        all internal
+│   ├── CpuSample.cs
+│   ├── CpuUsage.cs
+│   ├── Observation.cs
+│   ├── Sampler.cs                   the pure decision
+│   ├── SamplerAction.cs
+│   ├── SamplerState.cs
+│   ├── SamplerStep.cs
+│   └── SamplingTarget.cs
+└── ValueObjects/
+    ├── ServiceName.cs
+    └── ThreadCount.cs
+```
+
+The four files at the root are what a caller has to know. `ProcessMonitor` is the shell: it reads the process, lets `Sampler` decide, and carries out the actions. It is a concrete class, registered as itself, with no interface next to it.
 
 ## Java
 
-Java has no assembly boundary. Package-private access stops at the package, and `com.example.monitoring.internal` is a different package from `com.example.monitoring`, so a type in the subpackage has to be `public` to be used from the root. That brings back the pubternal problem. Two ways out:
+Java has no assembly boundary. Package-private access stops at the package, and `com.example.monitoring.sampling` is a different package from `com.example.monitoring`, so a type in the subpackage has to be `public` to be used from the root. That brings back the pubternal problem. Two ways out:
 
-- **Keep the internals in the same package as the API,** package-private, with no `internal` subpackage. Enforced by the compiler; the reader tells API from internals by the modifier, not the folder.
-- **Use a JPMS module** (Java 9 and later). The `module-info.java` exports the API package and not the `internal` one, so code outside the module can't reach it, however `public` it is.
+- **Keep the internals in the same package as the API,** package-private. Enforced by the compiler, but there are no concept folders, and the reader tells API from internals by the modifier.
+- **Use a JPMS module** (Java 9 and later). The `module-info.java` exports the root package and not the concept packages, so code outside the module can't reach them, however `public` their types are.
 
 > **To do.** Which one I pick, and the example.
 
 ## Trade-offs & when NOT to
 
-- **A check the compiler doesn't make.** Nothing stops a `public` type in `Internal/`, or an `internal` one at the root. A review rule or an architecture test closes the gap; the tool is a choice for an ADR.
-- **Tests that need internals.** `InternalsVisibleTo` lets a test project see `internal` types. Pure functions under `Internal/` can be function-tested that way; everything else is tested through the API ([Chapter 4](../chapter4/README.md)).
-- **Tiny components.** A component with one public file and one internal file gains little from a folder.
+- **A check the compiler doesn't make.** Nothing stops a `public` type in a concept folder, or an `internal` one at the root. A review rule or an architecture test closes the gap; the tool is a choice for an ADR.
+- **Tests that need internals.** `InternalsVisibleTo` lets a test project see `internal` types. Internal pure functions can be function-tested that way; everything else is tested through the API ([Chapter 4](../chapter4/README.md)).
+- **The folder doesn't say its types are internal.** A reader has to know the rule, or open a file. An `internal` folder is the better choice where the name is what enforces it: in Go, a package under a directory named `internal` can only be imported from the tree rooted at its parent [1]. The Eclipse platform has the same rule as a naming convention: other components must not reference a package with `internal` in its name [2].
+- **A large API makes a long root.** One component of my reference implementation has more than thirty public files there. I accept that: it is the size of what callers have to know, and a sign to check whether they need all of it.
+- **`ValueObjects/` costs callers a `using`,** because a folder is a namespace.
+- **A shared kernel is all API.** When every type is there for others to use, there is nothing to hide, and public types are grouped in concept folders too.
 - **Generated or framework-required types.** Some frameworks need public types (a controller, a serializer target). They go where the framework needs them, and the layout bends.
 
 ## What might change tomorrow
 
-- Whether value objects stay at the root, or in a root subfolder named by concept.
-- Whether one `Api.cs` stays readable as a component grows, or splits into one file per concept at the root.
 - The Java choice: same package, or a JPMS module.
 - Whether the same layout works for a deployable service, which adds a composition root and its own dependencies.
 - Whether a slice reads another slice through its API, or through a read model of its own, once the reads get heavy.
@@ -78,7 +100,7 @@ Java has no assembly boundary. Package-private access stops at the package, and 
 
 From the scope in the [Chapter 6 README](README.md):
 
-- **The API, API-first,** as [Chapter 4](../chapter4/README.md) requires of component tests.
+- **How to design the API first,** as [Chapter 4](../chapter4/README.md) requires of component tests.
 - **The entry points** (and use cases, where one is needed) as ordinary classes, and **the core's static modules.**
 - **The adapters** to systems owned by others.
 - **A service vs. a library:** the composition root and the service's own dependencies.
