@@ -1,6 +1,6 @@
 # Coding rules for Java
 
-The axioms of [Coding Playbook, Chapter 2](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/README.md), condensed into rules for Java, plus two naming rules from [Chapter 3][C3] and [Chapter 4][C4]. Each rule assumes you know the concept; the link after it is the why. The same rules for C#: [Coding rules for C#](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/coding-rules-csharp.md).
+The axioms of [Coding Playbook, Chapter 2](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/README.md), condensed into rules for Java, plus a few rules from [Chapter 3][C3] and [Chapter 4][C4]. Each rule assumes you know the concept; the link after it is the why. The same rules for C#: [Coding rules for C#](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/coding-rules-csharp.md).
 
 These are **requirements, not suggestions**. Copy this file into a repository to adopt the axioms as its baseline. Keep it as is, and add project-specific rules in a separate file.
 
@@ -17,6 +17,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 - **A value object is a `final class`, never a record.** A record's constructor can't be private; write `equals` and `hashCode` by hand. ([Axiom 19][A19])
 - **Code that works with any member of a value-object family takes a `final class` of its own,** which each member converts to explicitly (`toContainerName()`); never the shared base. Code that branches on the member takes a union. ([Axiom 19][A19], [Axiom 22][A22])
 - **Cases with different data are a discriminated union.** A `sealed interface` parent, one `record` per case, each with only its own fields. Never a status enum plus nullable fields. Constants without data stay an `enum`. ([Axiom 22][A22], [Axiom 23][A23])
+- **A type nests only when it is private and only its file uses it.** Once another file or a test needs it, it gets its own file. Use a `private` record or enum, or a `private static` class. Exceptions: the cases of a union, and one test class per function. ([Chapter 3][C3t])
 
 ## Pure functions
 
@@ -96,6 +97,7 @@ These can't be checked from the code alone. Whoever writes the code, a person or
 [A27]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-27-stateful-shell.md
 [A28]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-28-typestate.md
 [C3]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter3/01-naming.md#functions-every-one-gets-a-verb
+[C3t]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter3/02-formatting.md#a-nested-type-is-private-to-its-file
 [C4]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter4/02-readable-tests.md#a-test-name-states-a-fact
 
 ---

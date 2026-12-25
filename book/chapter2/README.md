@@ -213,7 +213,7 @@ A unit you build, version and test on its own, with a core and a shell like the 
 
 ## The rules in one page
 
-The coding rules condense every axiom into a one-line rule, with a link back to its axiom, in one file per language: [C#](coding-rules-csharp.md) and [Java](coding-rules-java.md). The two files have the same rules in the same order; only the language's constructs differ. They also carry two naming rules, from [Chapter 3](../chapter3/01-naming.md) and [Chapter 4](../chapter4/02-readable-tests.md). Each file assumes you know the concepts, and is meant to be copied into a repository as its baseline.
+The coding rules condense every axiom into a one-line rule, with a link back to its axiom, in one file per language: [C#](coding-rules-csharp.md) and [Java](coding-rules-java.md). The two files have the same rules in the same order; only the language's constructs differ. They also carry a few rules from [Chapter 3](../chapter3/README.md) and [Chapter 4](../chapter4/README.md). Each file assumes you know the concepts, and is meant to be copied into a repository as its baseline.
 
 ---
 
