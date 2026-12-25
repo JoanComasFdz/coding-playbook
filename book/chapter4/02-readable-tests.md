@@ -19,7 +19,7 @@ public class DecideRefundTests
 ```
 
 - **Name the situation and the outcome.** When the test fails, the report already says which rule broke. When a situation is missing from the list, so is its test.
-- **The function goes in the class name.** Repeated in every test, it says nothing new, and renaming the function means renaming them all [2].
+- **The function goes in the class name.** Repeated in every test, it says nothing new, and renaming the function means renaming them all [2]. When one file tests several functions, nest one class per function.
 - **Say the outcome as the domain says it.** `IsRejected`, not `ReturnsFalse`.
 - **Underscores separate the parts,** not every word.
 - **Leave out `Test`, `Should` and `Given`.** They are the same on every test.

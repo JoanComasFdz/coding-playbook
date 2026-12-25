@@ -3,7 +3,7 @@
 > "Gofmt's style is no one's favorite, yet gofmt is everyone's favorite."
 > — Rob Pike [1]
 
-Formatting is how code sits on the page: blank lines, indentation, where a line breaks.
+Formatting is how code sits on the page: blank lines, indentation, where a line breaks, where a type goes.
 
 Most formatting debates are about taste, and any consistent answer will do. A few choices are not, because they change what a reader sees at a glance. This file separates the two.
 
@@ -157,6 +157,36 @@ With `var`, every name starts in the same place, so the three lines read as a li
 
 One parameter per line and one link per line, above, make the same pattern: a straight left edge, with one thing on each line. There is less noise because the only thing that changes from line to line is what matters.
 
+### A nested type is private to its file
+
+A type may nest inside another only when it is private and only its file uses it. Once another file or a test needs it, it gets a file of its own.
+
+```csharp
+// Don't: nested, but not private
+public static class EventTracking
+{
+    internal sealed record Window(DateTimeOffset StartedAt, int CountAtStart);
+}
+
+// Report.cs
+static double CalculateRate(EventTracking.Window window, …)
+
+// Do: only EventTracking opens and closes a window
+public static class EventTracking
+{
+    private sealed record Window(DateTimeOffset StartedAt, int CountAtStart);
+}
+```
+
+The place says who uses the type. A private nested one sits next to the only code that reads it: changing it can't break anything outside the file, and the compiler guarantees it. A type with a file of its own says the opposite, that others may depend on it. Giving a private detail its own file sends the reader looking for users that don't exist. Nesting a shared type hides it inside a file whose name doesn't mention it.
+
+In Java, a nested type is a `private` record or enum, or a `private static` class. Without `static`, a nested class also holds a reference to the object around it, which is a hidden input ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md)).
+
+Two kinds of nested types are not private, and are fine:
+
+- **The cases of a [discriminated union](../chapter2/axiom-22-discriminated-unions.md).** The parent and its cases are read as one type, so the cases may nest in the parent: `ClearDatabaseError.DatabaseNotFound`.
+- **Test classes,** one per function ([Chapter 4](../chapter4/02-readable-tests.md#a-test-name-states-a-fact)). The test runner has to see them. In JUnit they are `@Nested` classes, which can't be `static`.
+
 ---
 
 ## What doesn't matter
@@ -188,7 +218,7 @@ The tool's choice is better than mine here, because it ends the discussion. That
 - **Constructions as arguments.** `new Running(new Connecting(1))` is read from the inside out too, but it only wraps values. Does the rule cover it?
 - **Braces around a single statement.** Always writing them passes the second test: adding a statement changes no other line. The examples in this book often leave them out.
 - **Tools.** Which formatter or analyzer can check each rule in C# and in Java? The choice belongs in an ADR.
-- **The coding rules.** Should the [C#](../chapter2/coding-rules-csharp.md) and [Java](../chapter2/coding-rules-java.md) files get a short formatting section, or does it get a file of its own?
+- **The coding rules.** The [C#](../chapter2/coding-rules-csharp.md) and [Java](../chapter2/coding-rules-java.md) files have the rule for nested types. Should they get the others too, or do those go in a file of their own?
 
 ---
 
