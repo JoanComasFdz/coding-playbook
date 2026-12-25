@@ -1,6 +1,6 @@
 # Coding rules for Java
 
-The axioms of [Coding Playbook, Chapter 2](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/README.md), condensed into rules for Java. Each rule assumes you know the concept; the link after it is the why. The same rules for C#: [Coding rules for C#](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/coding-rules-csharp.md).
+The axioms of [Coding Playbook, Chapter 2](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/README.md), condensed into rules for Java, plus two naming rules from [Chapter 3][C3] and [Chapter 4][C4]. Each rule assumes you know the concept; the link after it is the why. The same rules for C#: [Coding rules for C#](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/coding-rules-csharp.md).
 
 These are **requirements, not suggestions**. Copy this file into a repository to adopt the axioms as its baseline. Keep it as is, and add project-specific rules in a separate file.
 
@@ -11,6 +11,8 @@ The first five sections can be checked by reading the code. The last one can't, 
 - **Data is immutable records.** No setters, immutable collections all the way down; a change is a new value (a `withStatus(…)` method that returns a new record). ([Axiom 3][A3])
 - **Business logic never mixes data and behavior.** Records hold data, functions hold behavior. Only two kinds of code mix them: code a framework shapes (controllers, event subscriptions, background workers, UI handlers, ORM entities, DTOs), and shell classes that hold a resource (a connection, a cache). ([Axiom 2][A2])
 - **Name data with nouns, functions with verbs, private helpers included.** `Cart`, `calculateTotal`, never `total`. `is`/`has`/`can` predicates, `toX`/`fromX` conversions and an `of` that always builds its own type (`Cart.of(lines)`) count as verbs. Exceptions: names a language or framework gives you (`hashCode()`), and DSLs (`from`, `where`, `given`). ([Axiom 2][A2])
+- **A name never mentions logging, tracing or metrics:** `saveOrder`, never `saveOrderAndLog`. A function that only logs starts with `log` and names the event (`logConnectionLost`), JBoss Logging's `@LogMessage` methods included. ([Chapter 3][C3])
+- **A test's name is a fact, not an action:** the situation and its outcome (`paidOrder_insideRefundWindow_isRefunded`). A function's test class is named after the function. ([Chapter 4][C4])
 - **A primitive with rules is a value object, parsed where it enters.** A private constructor and a `parse` that returns a `Result`. Code past the boundary takes the value object and never validates again. ([Axiom 19][A19])
 - **A value object is a `final class`, never a record.** A record's constructor can't be private; write `equals` and `hashCode` by hand. ([Axiom 19][A19])
 - **Code that works with any member of a value-object family takes a `final class` of its own,** which each member converts to explicitly (`toContainerName()`); never the shared base. Code that branches on the member takes a union. ([Axiom 19][A19], [Axiom 22][A22])
@@ -93,6 +95,8 @@ These can't be checked from the code alone. Whoever writes the code, a person or
 [A26]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-26-session-context.md
 [A27]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-27-stateful-shell.md
 [A28]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-28-typestate.md
+[C3]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter3/01-naming.md#functions-every-one-gets-a-verb
+[C4]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter4/02-readable-tests.md#a-test-name-states-a-fact
 
 ---
 

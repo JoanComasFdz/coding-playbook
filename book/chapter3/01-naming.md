@@ -151,6 +151,10 @@ A noun that says what one instance is. If the only name that fits ends in `Manag
 
 **The verb is a promise.** Readers expect a `Contains` to return a boolean and a `Calculate` to change nothing. Høst and Østvold derived such expectations from a large body of Java code and call a method that breaks them a *naming bug* [9].
 
+**Logging, tracing and metrics stay out of the name.** No caller relies on them, and they change whenever production needs them to, while the function's purpose stays the same. It is `SaveOrder`, never `SaveOrderAndLog`. They still make the function impure ([Axiom 4](../chapter2/axiom-04-side-effects.md#when-not-to)), so they belong in the shell.
+
+The exception is a function whose whole job is to log. It starts with `Log` and names the event: `LogConnectionLost`. That includes log messages declared ahead of time, such as C#'s `[LoggerMessage]` methods and JBoss Logging's `@LogMessage` in Java. Their own documentation often leaves the prefix out (`PriorityItemProcessed`), but then the call reads like an event, not like a log line.
+
 **Some idioms count as verbs:**
 
 - **Predicates** that start with `Is`, `Has` or `Can`: `IsValid`, `HasRole`. They read as a question where they are used: `if (order.IsPaid)`.
@@ -198,7 +202,7 @@ I found experiments about variables and functions, but none about types. What I 
 ## Open questions
 
 - **This book's own examples.** Some use a bare `Get`, `Find` or `Load` (`cartStore.GetAsync(id)`). Should they say what comes back?
-- **The coding rules.** Which of these rules belong in the [C#](../chapter2/coding-rules-csharp.md) and [Java](../chapter2/coding-rules-java.md) files?
+- **The coding rules.** The [C#](../chapter2/coding-rules-csharp.md) and [Java](../chapter2/coding-rules-java.md) files have the verb rule, the logging rule and the rule for test names. Which others belong there?
 
 ---
 
