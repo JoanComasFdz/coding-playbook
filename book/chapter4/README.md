@@ -9,7 +9,7 @@ A test has two jobs. It has to find real faults, and it has to tell the reader w
 ## Contents
 
 1. **[What to test](01-what-to-test.md)**: which level each part of the code is tested at, and why nothing is mocked in between.
-2. **[Readable tests](02-readable-tests.md)**: how to name a test, and how to keep its setup from hiding what it says.
+2. **[Readable tests](02-readable-tests.md)**: how to name a test, how to keep its setup from hiding what it says, and how to assert a union's case.
 
 ## Scope
 

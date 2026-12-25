@@ -312,6 +312,8 @@ The answer depends on the language:
   - over a type that was never closed: `object` (as in `Describe` above), a nullable `T?` (where `null` and the value cover every case), an `enum` (which can hold any integer);
   - where the wildcard is a real branch ("any other event: no change"), not a `throw`.
 
+**A type pattern on its own is a `switch` too.** `if (shape is Circle c)`, or `instanceof` in Java, names one case and leaves an unwritten discard for the rest. The same test applies: it stays where "any other case" is a real answer, such as a loop that runs while a state is one case. A `switch` that names every case is a full match, not a check.
+
 For most line-of-business code the performance costs don't matter.
 
 ---

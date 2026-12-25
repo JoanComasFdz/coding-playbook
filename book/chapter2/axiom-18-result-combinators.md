@@ -155,6 +155,8 @@ Once steps return `Result`, the question is how to chain them. The options:
 
 Checking by hand still has its place: where one step is genuinely special (see *When NOT to*). Combinators are for runs of steps that all follow the same rule.
 
+Checking by hand means matching both cases. `if (result is Success<T, E> s)` looks at one, and the failure disappears without a word ([Axiom 12](axiom-12-pattern-matching.md#switch-or-match)).
+
 ---
 
 ## Why

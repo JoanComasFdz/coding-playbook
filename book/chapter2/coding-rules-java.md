@@ -38,7 +38,8 @@ The first five sections can be checked by reading the code. The last one can't, 
 ## Failures
 
 - **Expected failures are returned, unexpected ones are thrown.** A failure that is a normal outcome is a `Result`; a bug or a broken invariant throws. Where you wrap an API that throws, catch its expected exceptions there, once, and return them as a `Result`. ([Axiom 17][A17l])
-- **`Result`s are composed, not checked.** `map`, `flatMap` and `mapError`, never nested `if (result instanceof Success)`. Steps that can fail form a railway: the first failure skips the rest. Effects are chained the same way only when nothing is decided between them, every failure ends the process, and stopping halfway does no harm. Otherwise it is a sandwich or a loop. ([Axiom 18][A18], [Axiom 20][A20])
+- **`Result`s are composed, not checked.** `map`, `flatMap` and `mapError`, never `if (result instanceof Success)`. Steps that can fail form a railway: the first failure skips the rest. Effects are chained the same way only when nothing is decided between them, every failure ends the process, and stopping halfway does no harm. Otherwise it is a sandwich or a loop. ([Axiom 18][A18], [Axiom 20][A20])
+- **For a single `Result`, use a `switch` that names both cases, or `match`,** also for a yes/no question. `instanceof` on a case stays in the type's own functions (`map`, `combine`) and in a test that asserts the case. ([Axiom 18][A18])
 - **Independent validation errors are accumulated** with `combine`, not stopped at the first. ([Axiom 21][A21])
 
 ## Core and shell
