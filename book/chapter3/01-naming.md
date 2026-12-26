@@ -5,7 +5,7 @@
 
 "Use descriptive names" is advice everybody gives and few explain. This file says what it means and how to do it.
 
-Two parts of naming already have a home. [Axiom 0](../chapter2/axiom-00-ubiquitous-language.md) says where the words come from: one word per concept, taken from the domain. [Axiom 2](../chapter2/axiom-02-data-is-not-behavior.md#definitions) says which form they take: nouns for data, verbs for functions. What is left is which words go into a name, and when it has enough of them.
+Two parts of naming already have a home. [Axiom 0](../chapter2/axiom-00-ubiquitous-language.md) says where the words come from: one word per concept, taken from the domain. [Axiom 3](../chapter2/axiom-03-data-is-not-behavior.md#definitions) says which form they take: nouns for data, verbs for functions. What is left is which words go into a name, and when it has enough of them.
 
 > **Work in progress.** What is missing is under *Open questions*.
 
@@ -108,7 +108,7 @@ A name is as long as it needs to be. What tells you something is how its parts a
 
 - **`And` joins two actions.** `ParseXmlAndStoreFlight` is a reason to ask whether they belong together. It is a question, not a rule. A shell function often does several steps, and then the answer is a name for the whole: `PlaceOrder`.
 
-A situation in a name informs the caller; nothing checks it. When calling it at the wrong moment would be expensive, let a type say it too ([Axiom 28](../chapter2/axiom-28-typestate.md)).
+A situation in a name informs the caller; nothing checks it. When calling it at the wrong moment would be expensive, let a type say it too ([Axiom 29](../chapter2/axiom-29-typestate.md)).
 
 ---
 
@@ -137,21 +137,21 @@ void Restock(WidgetFactory supplier)        // says why it is here
 
 This matters most when two parameters have the same type: `Transfer(Account from, Account to, Money amount)`, never `account1` and `account2`. When there is only one and its role is obvious, `Cart cart` is fine.
 
-Could the type carry the role instead? Sometimes: see [Axiom 19](../chapter2/axiom-19-value-objects.md#when-not-to). When it does, `Seller seller` repeats itself. That is fine: the type stops the wrong call, and the name reads well in the body.
+Could the type carry the role instead? Sometimes: see [Axiom 20](../chapter2/axiom-20-value-objects.md#when-not-to). When it does, `Seller seller` repeats itself. That is fine: the type stops the wrong call, and the name reads well in the body.
 
 ### Types: what it is
 
-A noun that says what one instance is. If the only name that fits ends in `Manager` or `Helper`, the type probably has no single job ([Axiom 8](../chapter2/axiom-08-cohesion.md)).
+A noun that says what one instance is. If the only name that fits ends in `Manager` or `Helper`, the type probably has no single job ([Axiom 9](../chapter2/axiom-09-cohesion.md)).
 
 ### Functions: every one gets a verb
 
-[Axiom 2](../chapter2/axiom-02-data-is-not-behavior.md#definitions) gives the rule. These are the details.
+[Axiom 3](../chapter2/axiom-03-data-is-not-behavior.md#definitions) gives the rule. These are the details.
 
 **The verb says which action runs.** A function called `Throughput` could calculate it, round it or format it; `CalculateThroughput`, `RoundThroughput` and `FormatThroughput` can't be confused. That holds for private helpers too. A step named after a domain phase keeps the domain's word and adds a verb: `RunEventTest`. When a word is both noun and verb, go by what the function does: `Report` fits a function that reports, not one that rounds a report.
 
 **The verb is a promise.** Readers expect a `Contains` to return a boolean and a `Calculate` to change nothing. Høst and Østvold derived such expectations from a large body of Java code and call a method that breaks them a *naming bug* [9].
 
-**Logging, tracing and metrics stay out of the name.** No caller relies on them, and they change whenever production needs them to, while the function's purpose stays the same. It is `SaveOrder`, never `SaveOrderAndLog`. They still make the function impure ([Axiom 4](../chapter2/axiom-04-side-effects.md#when-not-to)), so they belong in the shell.
+**Logging, tracing and metrics stay out of the name.** No caller relies on them, and they change whenever production needs them to, while the function's purpose stays the same. It is `SaveOrder`, never `SaveOrderAndLog`. They still make the function impure ([Axiom 5](../chapter2/axiom-05-side-effects.md#when-not-to)), so they belong in the shell.
 
 The exception is a function whose whole job is to log. It starts with `Log` and names the event: `LogConnectionLost`. That includes log messages declared ahead of time, such as C#'s `[LoggerMessage]` methods and JBoss Logging's `@LogMessage` in Java. Their own documentation often leaves the prefix out (`PriorityItemProcessed`), but then the call reads like an event, not like a log line.
 
@@ -175,7 +175,7 @@ The exception is a function whose whole job is to log. It starts with `Log` and 
 
 Often the name isn't the problem:
 
-- **The thing does too much,** so no word covers it. Split it ([Axiom 8](../chapter2/axiom-08-cohesion.md)).
+- **The thing does too much,** so no word covers it. Split it ([Axiom 9](../chapter2/axiom-09-cohesion.md)).
 - **It does too little,** and the name only repeats the line inside it. Put the line back.
 - **You don't know the concept yet.** Ask someone who knows the domain ([Axiom 0](../chapter2/axiom-00-ubiquitous-language.md)). Until then, an honest ugly name beats a nice vague one.
 

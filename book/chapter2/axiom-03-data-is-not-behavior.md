@@ -1,4 +1,4 @@
-# Axiom 2 — Data is not Behavior
+# Axiom 3 — Data is not Behavior
 
 **Data is inert fact. Behavior is transformation. Keep them apart.**
 
@@ -227,4 +227,4 @@ Same benefits (one home for the rule, no reaching into objects), different mecha
 
 ---
 
-← Previous: [Axiom 1 — Explicit over implicit](axiom-01-explicit-over-implicit.md) · Next: [Axiom 3 — Immutability](axiom-03-immutability.md) →
+← Previous: [Axiom 1 — Explicit over implicit](axiom-01-explicit-over-implicit.md) · Next: [Axiom 4 — Immutability](axiom-04-immutability.md) →

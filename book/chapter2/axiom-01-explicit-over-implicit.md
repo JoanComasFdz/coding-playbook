@@ -210,4 +210,4 @@ Practitioners working with coding agents report the same pattern: agents do well
 
 ---
 
-← Previous: [Axiom 0 — Ubiquitous Language](axiom-00-ubiquitous-language.md) · Next: [Axiom 2 — Data is not Behavior](axiom-02-data-is-not-behavior.md) →
+← Previous: [Axiom 0 — Ubiquitous Language](axiom-00-ubiquitous-language.md) · Next: [Axiom 3 — Data is not Behavior](axiom-03-data-is-not-behavior.md) →

@@ -70,7 +70,7 @@ That copy costs three things:
 
 [Test-driven development](https://en.wikipedia.org/wiki/Test-driven_development) doesn't prevent it. TDD says to write the test first. It doesn't say where the rule ends and the plumbing begins. Without that split, the red-green loop writes the procedure twice: the test asks for a database read, so the class gets one; the test asks for a file write, so the class gets one. The mockist style of TDD drives a design through these calls on purpose [1]. That is a real trade-off, and this chapter takes the other side of it.
 
-A better mocking style won't change this. The split from [Chapter 2](../chapter2/README.md) does. Once the rules are pure functions ([Axiom 6](../chapter2/axiom-06-pure-functions.md)), a test states a rule and nothing else:
+A better mocking style won't change this. The split from [Chapter 2](../chapter2/README.md) does. Once the rules are pure functions ([Axiom 7](../chapter2/axiom-07-pure-functions.md)), a test states a rule and nothing else:
 
 <table>
 <tr><th>C#</th><th>Java</th></tr>
@@ -115,13 +115,13 @@ void paidOrder_insideRefundWindow_isRefunded() {
 </tr>
 </table>
 
-It shows no steps. Whatever `DecideRefund` calls inside, the test sees only what goes in and what comes out (see *Testing a composed core*). The effectful steps stay in the shell ([Axiom 13](../chapter2/axiom-13-impureim.md)), and the shell is tested by running it: through the component's own API, against a real database. That test sees only what goes in and what comes out.
+It shows no steps. Whatever `DecideRefund` calls inside, the test sees only what goes in and what comes out (see *Testing a composed core*). The effectful steps stay in the shell ([Axiom 14](../chapter2/axiom-14-impureim.md)), and the shell is tested by running it: through the component's own API, against a real database. That test sees only what goes in and what comes out.
 
 A test should say what the code does. A test that says how is a second copy of the code.
 
 ## Testing a composed core
 
-The core is rarely one function. A decision is built from smaller pure functions, the way [Axiom 13](../chapter2/axiom-13-impureim.md#why) composes two decisions into a larger one and [Axiom 20](../chapter2/axiom-20-railway.md) chains value objects. A composition of pure functions is still pure, so its test is still values in, value out. Which functions get tests of their own is the only question:
+The core is rarely one function. A decision is built from smaller pure functions, the way [Axiom 14](../chapter2/axiom-14-impureim.md#why) composes two decisions into a larger one and [Axiom 21](../chapter2/axiom-21-railway.md) chains value objects. A composition of pure functions is still pure, so its test is still values in, value out. Which functions get tests of their own is the only question:
 
 <table>
 <tr><th>C#</th><th>Java</th></tr>
@@ -202,7 +202,7 @@ public final class Refunds {
 | `DecideRefund` | Only what the composition adds: rejected by status, by window and by amount, issued, and which reason wins when several rules fail. |
 
 - **Never mock an inner pure function.** The composite calls the real ones. A mocked one would bring back the test that copies the method, one level down.
-- **A function gets its own tests when it is a rule of its own:** it has a name in the domain ([Axiom 0](../chapter2/axiom-00-ubiquitous-language.md)), edge cases of its own, or more than one caller. A value object's smart constructor ([Axiom 19](../chapter2/axiom-19-value-objects.md)) always is one. Each rule's edge cases are tested once, there.
+- **A function gets its own tests when it is a rule of its own:** it has a name in the domain ([Axiom 0](../chapter2/axiom-00-ubiquitous-language.md)), edge cases of its own, or more than one caller. A value object's smart constructor ([Axiom 20](../chapter2/axiom-20-value-objects.md)) always is one. Each rule's edge cases are tested once, there.
 - **The composite's tests don't repeat them.** `DecideRefund` has no test for day 31. One test where the window has closed is enough to show the composite uses the rule.
 - **A step that exists only to make one function readable is tested through that function.** Keep it private. If splitting or merging such steps breaks a test, the test was copying the decomposition.
 - **A library's composition is the body of your function.** A LINQ or stream pipeline composes `Where`/`filter` and `Select`/`map`, which the library has already tested. The function that holds the pipeline is tested by its outcome, like any other. A pipeline that runs in the database is a query, and belongs to *Persistence tests*.
@@ -222,17 +222,17 @@ Each level up is slower and more expensive to run, and finds a bug further from 
 
 ## Problem / forces
 
-- **A layer that hides nothing.** The common C# setup: a controller calls an `IOrderRepository`, whose only implementation calls a `DbContext`. The interface exists so a unit test can mock it ([Chapter 1](../chapter1/README.md#why-it-became-that)). Why such a layer doesn't pay for itself is in [Axiom 13](../chapter2/axiom-13-impureim.md#why), point 5.
+- **A layer that hides nothing.** The common C# setup: a controller calls an `IOrderRepository`, whose only implementation calls a `DbContext`. The interface exists so a unit test can mock it ([Chapter 1](../chapter1/README.md#why-it-became-that)). Why such a layer doesn't pay for itself is in [Axiom 14](../chapter2/axiom-14-impureim.md#why), point 5.
 - **Tests of the wiring.** Testing a controller alone means mocking every dependency, and the test becomes a copy of the controller (see *The test that copies the method*).
 - **Component tests have a reputation.** Slow to run, hard to write, painful to maintain. That reputation is part of why the shell gets mocked instead.
 
 ## What I do today
 
-The split between pure and impure code ([Axiom 5](../chapter2/axiom-05-impure-functions.md), [Axiom 6](../chapter2/axiom-06-pure-functions.md), [Axiom 13](../chapter2/axiom-13-impureim.md)) decides three things at once:
+The split between pure and impure code ([Axiom 6](../chapter2/axiom-06-impure-functions.md), [Axiom 7](../chapter2/axiom-07-pure-functions.md), [Axiom 14](../chapter2/axiom-14-impureim.md)) decides three things at once:
 
 | | Pure core | Impure shell |
 |---|---|---|
-| **Share** | Yes: validation, transformations, decisions. These are business rules. | Rarely: orchestration usually repeats its shape, not its knowledge ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)). The exceptions are a technical helper and a [use case](../chapter2/axiom-13-impureim.md#definitions). |
+| **Share** | Yes: validation, transformations, decisions. These are business rules. | Rarely: orchestration usually repeats its shape, not its knowledge ([Axiom 9](../chapter2/axiom-09-cohesion.md#what-dry-is-for)). The exceptions are a technical helper and a [use case](../chapter2/axiom-14-impureim.md#definitions). |
 | **Abstract** | Name concepts with types and functions. | Don't wrap it: no facade over the database or the framework. The controller uses `DbContext` (or jOOQ's `DSLContext`) directly. A query that needs a name gets a function, not an interface (see *Persistence tests*). |
 | **Test** | **Function tests**, thoroughly. | **Component tests**, not function tests. A named query also gets **persistence tests**. |
 
@@ -299,7 +299,7 @@ This is not a fifth level next to function, component, product and solution. It 
 
 ### Where a query lives
 
-A query is declared at the deepest scope its users share, like anything else ([Axiom 9](../chapter2/axiom-09-connascence.md#definitions): high locality makes strong connascence tolerable). In a [vertical slice](../chapter6/02-vertical-slices.md), that is inside the function that uses it, or a class next to it in the same slice. Never a central package of one repository per table. Fragments that several queries really share, such as a condition, go in one place of their own, and only when they share knowledge, not just shape ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)).
+A query is declared at the deepest scope its users share, like anything else ([Axiom 10](../chapter2/axiom-10-connascence.md#definitions): high locality makes strong connascence tolerable). In a [vertical slice](../chapter6/02-vertical-slices.md), that is inside the function that uses it, or a class next to it in the same slice. Never a central package of one repository per table. Fragments that several queries really share, such as a condition, go in one place of their own, and only when they share knowledge, not just shape ([Axiom 9](../chapter2/axiom-09-cohesion.md#what-dry-is-for)).
 
 Which of the two a query lands in depends on how well its DSL reads:
 
@@ -334,8 +334,8 @@ Seeding rows takes plumbing. [Keeping the test a specification](02-readable-test
 
 - **The setup is real work.** Containers, test data, simulators and their upkeep cost time, most of all in a component with many dependencies. Cheaper than its reputation, not free.
 - **Large suites still add up.** Thousands of component tests are slow, however fast each one is. Keep them to the paths that matter, and push every decision down into function tests.
-- **When logic has leaked into the shell.** A shell that branches on business conditions is no longer thin, and a failing component test no longer points anywhere useful. Wanting to test the shell alone is the signal. Move the logic into the core, as a pure function that returns actions ([Axiom 24](../chapter2/axiom-24-pure-functions-returning-actions.md)), and function-test it there. The use case still gets no test of its own.
-- **Failures of the component's own dependencies are hard to trigger.** A simulator can be told to time out; a real database can't be asked, through the component's API, to drop the connection halfway through a request. These paths are few when the shell decides nothing: it fails fast ([Axiom 17](../chapter2/axiom-17-result.md#the-ladder-eliminate-then-return-then-fail-fast)). Where one matters, inject the fault between the component and its dependency, so the test stays a black box.
+- **When logic has leaked into the shell.** A shell that branches on business conditions is no longer thin, and a failing component test no longer points anywhere useful. Wanting to test the shell alone is the signal. Move the logic into the core, as a pure function that returns actions ([Axiom 25](../chapter2/axiom-25-pure-functions-returning-actions.md)), and function-test it there. The use case still gets no test of its own.
+- **Failures of the component's own dependencies are hard to trigger.** A simulator can be told to time out; a real database can't be asked, through the component's API, to drop the connection halfway through a request. These paths are few when the shell decides nothing: it fails fast ([Axiom 18](../chapter2/axiom-18-result.md#the-ladder-eliminate-then-return-then-fail-fast)). Where one matters, inject the fault between the component and its dependency, so the test stays a black box.
 - **Some states are slow to reach through the API.** An order that is a year old, or in a rare state, takes several calls to build. That is the price of tests that don't depend on the schema.
 - **Isolation is a discipline.** Every test creates its own data and its own simulator setup. One shared fixture or leftover row brings back order-dependent failures, and with them the serial runs.
 - **Contract tests need the real thing.** They need access to the real system or its sandbox, and someone has to run them when the provider changes.
@@ -346,7 +346,7 @@ Seeding rows takes plumbing. [Keeping the test a specification](02-readable-test
 
 - **Performance tests.** How to write them, and when they pay for what they cost. They measure how fast, not whether correct, so they are probably not a fifth level next to function, component, product and solution.
 - **Where ADRs live.** Two dated choices wait for it, from *Persistence tests*: in C# with EF Core, simple queries stay inline as LINQ; in Java with jOOQ, every query lives in a class next to its caller, in the same slice.
-- **Sources to verify before citing:** Gary Bernhardt, *Boundaries* (SCNA 2012), unit-test the core and integration-test the shell (his *Functional Core, Imperative Shell* screencast is verified and cited in [Axiom 13](../chapter2/axiom-13-impureim.md)); Spotify's "testing honeycomb" (2018); Martin Fowler, *On the Diverse And Fantastical Shapes of Testing* (2021), on what "unit" means.
+- **Sources to verify before citing:** Gary Bernhardt, *Boundaries* (SCNA 2012), unit-test the core and integration-test the shell (his *Functional Core, Imperative Shell* screencast is verified and cited in [Axiom 14](../chapter2/axiom-14-impureim.md)); Spotify's "testing honeycomb" (2018); Martin Fowler, *On the Diverse And Fantastical Shapes of Testing* (2021), on what "unit" means.
 
 ## References
 
