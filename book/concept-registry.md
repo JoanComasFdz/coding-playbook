@@ -812,9 +812,9 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 
 **What:** who writes a log line, about what, and through which function.
 
-**Verdict:** a chapter of its own, [Chapter 6](chapter6/README.md), a draft. Every event has its own function with typed parameters, because nobody checks a log line before it is needed. Lines are events with fields, written synchronously by default. Tracing, metrics and the line that sums up a request (canonical log line, wide event) are not decided yet.
+**Verdict:** a chapter of its own, [Chapter 6](chapter6/README.md), a draft. Every event has its own function with typed parameters, because nobody checks a log line before it is needed, and that function has one caller, so a line leads to its place in the code. Lines are events with fields, written synchronously by default. Tracing, metrics, trace-based testing and the line that sums up a request (canonical log line, wide event) are not decided yet.
 
-- [Chapter 6 — Logging](chapter6/README.md) — one function per event, which events get a line, structured logging, canonical log lines, what goes in the context, sync or async, and why an audit trail is not a log line.
+- [Chapter 6 — Logging](chapter6/README.md) — one function per event, which events get a line, structured logging, canonical log lines, what goes in the context, sync or async, why an audit trail is not a log line, and where other guidance disagrees.
 - [Axiom 2 — Easy to use correctly, hard to misuse](chapter2/axiom-02-hard-to-misuse.md#steps-the-caller-must-remember) — the login example.
 - [Axiom 5 — Side effects](chapter2/axiom-05-side-effects.md#when-not-to) — logging is an effect, so the core never does it.
 - [Axiom 1 — Explicit over implicit](chapter2/axiom-01-explicit-over-implicit.md#when-not-to) — a correlation ID is plumbing, not an input.

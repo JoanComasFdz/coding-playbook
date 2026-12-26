@@ -126,12 +126,25 @@ One mistake is left, and it isn't the caller's: the body of `logUserLoggedIn` ca
 
 One detail in the C# version: `{UserId}` prints whatever `ToString()` returns, and a record's default is `UserId { Value = 42 }`. So `UserId` overrides `ToString()` to return its value.
 
+Microsoft recommends the same for .NET, because it brings "stronger typing" and keeps texts and levels out of the calling code [18].
+
 What belongs in the signature:
 
 - **What the reader will need,** and nothing else. The name of the function is the test: does this value help to understand *user logged in*?
 - **Types, not strings.** Two strings can be swapped, and nobody will see it until the line is read ([Axiom 20](../chapter2/axiom-20-value-objects.md)).
 - **No secrets, and no personal data that isn't needed.** A password or a token never goes into a log [1]. As a parameter it stands out in a review; inside an object that is logged whole, it doesn't.
 - **Few enough to read.** Ten parameters usually mean two events, or a group of values that is missing a name and a type.
+
+### One function, one caller
+
+A log line answers two questions: what happened, and where in the code. For the second one, I search the code for the text of the line. That finds the log function, and its only caller is the place. With two callers, I have to guess.
+
+**So a log function is called from one place.** A second caller tells me one of two things:
+
+- **Something different happened there.** Then it is another event, with its own function. A customer's refund is rejected; a nightly check finds an order that can't be refunded. Both may call the same pure rule, but the lines mean different things.
+- **The same work is written twice.** Then the work moves into a [use case](../chapter2/axiom-14-impureim.md#definitions), and one call is left. Whether a web request or a command line started it goes in the [context](#what-goes-in-the-context), not in another function.
+
+The advice is not new. Microsoft's early guidelines wanted an event id to identify the one place that logs it [23], and Henrik Warne makes every text "unique and easy to grep for" [30]. A study of over 4,000 log statements that share their text found where copies go wrong: in one pattern, the code was copied and the message still described the old place. It also found copies that the developers considered fine [31].
 
 ---
 
@@ -191,15 +204,59 @@ switch (decision) {
 - **A failure that is returned** (`Result`) gets its line where the shell handles it. The functions it passes through on the way say nothing.
 - **A failure that is thrown** gets one line, at the top, where it is caught for good. Logging it and throwing it again gives one error several lines, and the reader has to work out that they are the same.
 
+The exception gets a parameter of its own and stays out of the text [19]. The library then writes its type, message and stack trace as fields:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+[LoggerMessage(Level = LogLevel.Error,
+    Message = "Refund of {OrderId} failed")]
+public static partial void LogRefundFailed(
+    this ILogger logger,
+    Exception exception,
+    OrderId orderId);
+```
+
+</td>
+<td>
+
+```java
+public static void logRefundFailed(
+        Logger logger,
+        Exception exception,
+        OrderId orderId) {
+    logger.atError()
+        .setCause(exception)
+        .addKeyValue("orderId", orderId.value())
+        .log("Refund failed");
+}
+```
+
+</td>
+</tr>
+</table>
+
+### Start and stop
+
+Two events are neither a decision nor a failure, and still get a line:
+
+- **The program started:** which version, in which environment, with which settings that change what it does. Never the secrets among them. Many investigations begin with "what was running?".
+- **The program stopped on purpose.** Without this line, a log that just ends could be a crash or a deployment.
+
 ### Levels
 
 The level says what the reader has to do about it:
 
 | Level | When |
 |---|---|
+| **Debug** | Detail for one investigation. It is off in production, so nothing the reader will need goes here. |
 | **Information** | A decision, including an expected *no*: a rejected refund, a wrong password. |
 | **Warning** | Something outside misbehaved, and the code recovered: a retry, a fallback. |
 | **Error** | The work couldn't be done, and someone has to look. |
+| **Critical** | The whole program can't go on, and someone has to act now. SLF4J has no such level, so in Java it is an error. |
 
 An expected *no* is not a warning. The code did its job. If every wrong password is a warning, nobody looks at warnings anymore.
 
@@ -248,8 +305,9 @@ Written as JSON, the ✅ line comes out roughly like this. The exact shape depen
 What is left to take care of:
 
 - **The text never changes.** Only the fields do. That is what lets you count every approved refund, or find the ones of a single order, without a regular expression. In C#, an analyzer warns when the text isn't constant [8].
-- **One name per field, everywhere.** It is always `orderId`, never `order_id` in one line and `id` in the next. It is the name the business uses ([Axiom 0](../chapter2/axiom-00-ubiquitous-language.md)).
+- **One name per field, everywhere.** It is always `orderId`, never `order_id` in one line and `id` in the next. It is the name the business uses ([Axiom 0](../chapter2/axiom-00-ubiquitous-language.md)). The examples in this chapter follow each language's habit, `OrderId` in C# and `orderId` in Java. If services in both languages write to the same place, choose one spelling, or a search can miss half the lines.
 - **The output has to keep the fields.** A plain-text layout can drop them without a warning. In production, write a format that keeps them, such as JSON.
+- **The output has to escape the values.** In a plain-text log, a user name with a line break in it can fake a whole line. This is [log injection](https://owasp.org/www-community/attacks/Log_Injection), and it is why OWASP advises against unstructured text formats [1]. A JSON writer escapes the line break.
 
 ---
 
@@ -365,7 +423,9 @@ When `LogRefundApproved` returns, where is the line? That depends on how the lib
 
 Sync is often described as "the line is on the disk". It isn't, unless the library also forces it there: a successful write "does not make any guarantee that data has been committed to disk" [13].
 
-**Sync is the default.** The lines you need most are the last ones before a crash, and those are the ones a queue loses. It is also the simplest: Log4j's manual recommends it whenever measurements show no significant difference, "since it is the simplest" [14].
+**Sync is the default, to the console or a local file.** The lines you need most are the last ones before a crash, and those are the ones a queue loses. It is also the simplest: Log4j's manual recommends it whenever measurements show no significant difference, "since it is the simplest" [14].
+
+**Never write a line straight to something slow,** such as a database or a service across the network. A sync call would make the program wait for it on every line. Microsoft's advice is "don't write to it directly" [20]. Write to the console or a local file, and let another process send the lines on. That is also the Twelve-Factor rule: write "unbuffered, to `stdout`" [21].
 
 **Async is for a hot path,** where a measurement shows that writing the line is what slows it down. Then:
 
@@ -375,6 +435,8 @@ Sync is often described as "the line is on the disk". It isn't, unless the libra
 - **Check what you already have.** In .NET, the built-in console logger is async: it has a queue and a thread of its own, and waits when the queue is full [17].
 
 **The code doesn't change.** Async is a setting of the library. The log function keeps its signature, returns nothing to wait for, and no caller knows the difference.
+
+**Logging never breaks the work.** If a line can't be written, because the disk is full for example, the program goes on without it. Don't assume the library sees to that. When I made the output throw, Logback kept the exception to itself, but .NET's logger passed it on to the caller. So in .NET, whatever writes the lines has to catch its own errors.
 
 An [audit trail](#an-audit-trail-is-not-a-log-line) is never async. The work may only go on once the record is kept.
 
@@ -454,13 +516,23 @@ This is also the answer to "but this log line really matters, so I have to test 
 - **The signature protects the call, not the body.** The function can still forget to write a parameter. That is one place to review, and in C# the generator warns about it.
 - **A log can't be trusted as a complete record.** Nothing here proves that a line was written. Where that proof matters, use an audit trail.
 - **A line per decision is not a line per step.** Between two decisions the log is silent. The input and the decision are enough to follow a pure core, because the same input always gives the same decision ([Axiom 7](../chapter2/axiom-07-pure-functions.md)).
-
 - **Sync logging makes the caller wait.** For most code that is too short to notice. If the disk or whatever reads the output is slow, the program is slow with it.
+
+## Where others disagree
+
+Most guidance agrees with this chapter. These are the points where it doesn't, and why I still choose what I do:
+
+| | What others say | What I do, and why |
+|---|---|---|
+| **Waiting for the line** | Azure's guidance: logging should be "fire-and-forget so it doesn't block business operations", except for auditing [22]. | **Sync,** to the console or a local file. The wait is short there, and a queue loses the last lines before a crash. For a slow destination we agree: the code never waits for it. |
+| **A wrong password** | An older Microsoft guideline gives "invalid authentication" as an example of a warning [23]. | **Information.** The code did its job. Microsoft's newer playbook says the same about an expected 403 [24]. Many wrong passwords in a row *are* a problem, but it takes a count to see it, not a level. |
+| **The level in production** | Microsoft's playbook suggests warning and above, to save cost [24]. | **Information and above.** Decisions are Information, so a higher level hides the path the code took. Nicholas Blumhardt, who created Serilog, also keeps it on [25]. If the volume costs too much, write fewer lines. |
+| **Testing log lines** | *Growing Object-Oriented Software* treats messages for the support team as a feature, and Steve Dunn tests them through an interface with one method per event [26]. Pete Hodgson does the same with a *domain probe* [27]. .NET even ships a `FakeLogger` for it. | **Never.** A feature needs someone who can say what it should do. Support can't, because they don't see the code. The developers can't either, because they don't know yet what will fail. A log line is a best guess, often corrected later [5], and a test would only freeze the guess. What support can specify is what they act on, such as an error code or a status page. That is a feature, and it isn't a log. |
 
 ## When NOT to
 
 - **A decision taken a million times.** A batch that decides per row gets one line with the totals, plus one for each row that failed.
-- **While you are debugging.** A quick `logger.LogDebug("here")` is fine on your machine. It doesn't get merged.
+- **While you are debugging.** Printing a line to understand what the code does is the oldest debugging technique there is, and a quick `logger.LogDebug("here")` is fine on your machine. It doesn't get merged. If it showed you a decision or a failure that had no line, that event gets its own log function, and stays.
 - **A small script** you run yourself and watch. You are the safety net.
 
 ---
@@ -471,8 +543,9 @@ Logging as code: who logs, what, and through which function. How a line is writt
 
 ## Open questions
 
-- **Tracing and metrics.** Do they follow the same rules, or does the framework measure most of it already?
-- **The line that sums up the request.** Does every entry point get one? Is it a log line, or is it what a trace already records?
+- **Tracing and metrics.** Do they follow the same rules, or does the framework measure most of it already? OpenTelemetry now treats an event as a log line with a name [28], which fits this chapter.
+- **The line that sums up the request.** Does every entry point get one? Is it a log line, or is it what a trace already records? OpenTelemetry says that an operation with a duration is a *span*, a step in a trace, not an event [29].
+- **Trace-based testing.** A test runs an operation, then checks its result and the trace it left behind [32]. That could be a better way to prepare software for production than guessing at log lines: frameworks record many of the steps by themselves, and a trace shows what a response doesn't, such as a message that was never sent. My doubt is that a test which checks every step tests how the code works, and breaks with each refactoring ([Chapter 4](../chapter4/01-what-to-test.md#the-test-that-copies-the-method)). I haven't tried it yet.
 
 ---
 
@@ -528,6 +601,51 @@ Logging as code: who logs, what, and through which function. How a line is writt
 
 [17] **Microsoft**, *ConsoleLoggerQueueFullMode*. Wait or drop, for the .NET console logger.
 <https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.console.consoleloggerqueuefullmode>
+
+[18] **Microsoft**, *Logging guidance for .NET library authors*, "Prefer source-generated logging".
+<https://learn.microsoft.com/dotnet/core/extensions/logging/library-guidance>
+
+[19] **OpenTelemetry**, *.NET logs: best practices*. "Avoid adding exception details into the message template."
+<https://opentelemetry.io/docs/languages/dotnet/logs/best-practices/>
+
+[20] **Microsoft**, *Logging in .NET*, "No asynchronous logger methods".
+<https://learn.microsoft.com/dotnet/core/extensions/logging/overview>
+
+[21] **Adam Wiggins**, *The Twelve-Factor App*, "Logs".
+<https://12factor.net/logs>
+
+[22] **Microsoft**, *Azure Well-Architected Framework*, on observability.
+<https://learn.microsoft.com/azure/well-architected/operational-excellence/observability>
+
+[23] **Microsoft**, *ASP.NET Logging: Guidelines*.
+<https://github.com/aspnet/Logging/wiki/Guidelines>
+
+[24] **Microsoft**, *Engineering Fundamentals Playbook*, "Logging". It also logs an exception only once, and the state of the service at startup.
+<https://microsoft.github.io/code-with-engineering-playbook/observability/pillars/logging/>
+
+[25] **Nicholas Blumhardt**, *Choosing the right log levels in development and production*, Seq blog.
+<https://blog.datalust.co/choosing-the-right-log-levels>
+
+[26] **Steve Dunn**, *Testing logging code*, 2021. He takes the idea from Freeman and Pryce's *Growing Object-Oriented Software, Guided by Tests*, which I cite through him.
+<https://dunnhq.com/posts/2021/testing-logging/>
+
+[27] **Pete Hodgson**, *Domain-Oriented Observability*, 2019. A domain probe is an object with one method per event, close to this chapter's log functions.
+<https://martinfowler.com/articles/domain-oriented-observability.html>
+
+[28] **OpenTelemetry**, *Deprecating Span Events API*, 2026. "events are logs with names".
+<https://opentelemetry.io/blog/2026/deprecating-span-events/>
+
+[29] **OpenTelemetry**, *Semantic conventions for events*, "When not to define events".
+<https://opentelemetry.io/docs/specs/semconv/general/events/>
+
+[30] **Henrik Warne**, *Good Logging*, 2020, "Grep-able Messages".
+<https://henrikwarne.com/2020/07/23/good-logging/>
+
+[31] **Z. Li, T.-H. Chen, J. Yang, W. Shang**, *Studying Duplicate Logging Statements and Their Relationships with Code Clones*, IEEE Transactions on Software Engineering, 2021. The authors reported 91 problematic cases in five open-source systems, and all were fixed.
+<https://arxiv.org/abs/2106.00339>
+
+[32] **OpenTelemetry**, *Trace-based Testing the OpenTelemetry Demo*, 2023. The term was made popular by Ted Young's talk *Trace Driven Development*, KubeCon 2018.
+<https://opentelemetry.io/blog/2023/testing-otel-demo/>
 
 ---
 
