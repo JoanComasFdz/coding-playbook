@@ -6,7 +6,7 @@
 
 Through [Axiom 10](axiom-10-connascence.md)'s lens, typestate turns a dynamic [Connascence of Execution](axiom-10-connascence.md#connascence-of-execution-coe) (callers must remember the order, what Hunt and Thomas call *temporal coupling* [2]) into a static [Connascence of Type](axiom-10-connascence.md#connascence-of-type-cot) the compiler checks.
 
-This axiom comes last because most code doesn't need it. Every status field is a state machine, and [Axiom 26](axiom-26-state-machines.md)'s value-level `Transition` is usually enough. Typestate costs one named type per state. It pays off where a wrong-order call does real harm: an authorization hole, a leaked resource, a half-built object.
+This axiom comes last because most code doesn't need it. Every status field is a state machine, and [Axiom 26](axiom-26-state-machines.md)'s value-level `Transition` is usually enough. Typestate is for the case where each state has its own set of operations: `HasRole` means nothing before a login, reading means nothing after a close. When most operations are valid in most states, stay with the state machine.
 
 ---
 
@@ -332,7 +332,7 @@ Shapes 1–3 leave the rule to convention. Shape 4 puts it in one pure function.
 Both 4 and 5 are state machines. The choice between them is whether operations belong to *one* type that checks its state, or to *separate* types that never need to:
 
 - **Shape 4** fits when most operations are valid in most states.
-- **Shape 5** fits when each state has its own set of operations and a wrong-order call does real harm.
+- **Shape 5** fits when each state has its own set of operations.
 
 ---
 
@@ -368,13 +368,13 @@ A long-running shell ([Axiom 28](axiom-28-stateful-shell.md)) that holds an `Aut
 
 **Required fields.** If the rule is "the caller must supply A, B and C," use a constructor or a record that takes all three (or, in C# 11+, `required` members). A step-by-step builder just to force three fields is ceremony. Typestate is for *order*, not for *completeness*.
 
-**Two states and little harm.** A builder with only "not built" and "built" earns a type pair only if building twice, or using it unbuilt, actually hurts. If a second `Build` does nothing, leave it.
+**When the order doesn't matter.** If calling `Build` twice gives the same result as calling it once, there is no wrong order to prevent, so there is nothing for a second type to say.
 
 **Lifecycles a framework owns.** A Web Component's `connectedCallback` is called by the browser, not by you, so no type can stop a method from running before it. The usual fix is at runtime: queue the early calls and run them when the lifecycle event arrives.
 
 **Rules about a tree.** A React hook that must run inside a `Provider` depends on the component tree, which the type system can't see. The runtime error ("useX must be used within an XProvider") is the established idiom. Typestate constrains a value, not how values sit in a tree.
 
-**When a value-level state machine is enough.** If most operations are valid in most states and a wrong-order call is mild (a no-op, a 409, a logged warning), [Axiom 26](axiom-26-state-machines.md) is cheaper. Move to typestate only when splitting operations by state actually helps the reader.
+**When a value-level state machine is enough.** If most operations are valid in most states, one type per state repeats nearly the same operations on each of them. [Axiom 26](axiom-26-state-machines.md) keeps them in one place, and its `Transition` names the few that are not allowed.
 
 ---
 

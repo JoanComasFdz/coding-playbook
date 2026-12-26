@@ -108,7 +108,7 @@ A name is as long as it needs to be. What tells you something is how its parts a
 
 - **`And` joins two actions.** `ParseXmlAndStoreFlight` is a reason to ask whether they belong together. It is a question, not a rule. A shell function often does several steps, and then the answer is a name for the whole: `PlaceOrder`.
 
-A situation in a name informs the caller; nothing checks it. When calling it at the wrong moment would be expensive, let a type say it too ([Axiom 29](../chapter2/axiom-29-typestate.md)).
+A situation in a name informs the caller; nothing checks it. When the function only makes sense in one state, let a type say it too ([Axiom 29](../chapter2/axiom-29-typestate.md)).
 
 ---
 

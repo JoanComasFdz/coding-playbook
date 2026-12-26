@@ -64,7 +64,7 @@ These can't be checked from the code alone. Whoever writes the code, a person or
 - **One round of gather, decide, act per unit of work.** A second round, for a read that depends on a decision, is a smell: try reading everything up front, or splitting the unit of work, before keeping it. ([Axiom 14][A14])
 - **Eliminate an error before you return it.** If a narrower type can make it impossible, it isn't an outcome. ([Axiom 18][A18l])
 - **An error is a `string` until a caller branches on it.** Then it gets a named case. ([Axiom 20][A20])
-- **Use typestate only when a wrong call order does real harm.** ([Axiom 29][A29])
+- **Use typestate when each state has its own set of operations.** When most operations are valid in most states, use a state machine. ([Axiom 29][A29])
 - **Hide only a decision likely to change,** behind a small surface in domain words. Never hide inputs, effects or failures. ([Axiom 1][A1])
 
 [A0]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-00-ubiquitous-language.md
