@@ -135,6 +135,17 @@ What belongs in the signature:
 - **No secrets, and no personal data that isn't needed.** A password or a token never goes into a log [1]. As a parameter it stands out in a review; inside an object that is logged whole, it doesn't.
 - **Few enough to read.** Ten parameters usually mean two events, or a group of values that is missing a name and a type.
 
+### One function, one caller
+
+A log line answers two questions: what happened, and where in the code. For the second one, I search the code for the text of the line. That finds the log function, and its only caller is the place. With two callers, I have to guess.
+
+**So a log function is called from one place.** A second caller tells me one of two things:
+
+- **Something different happened there.** Then it is another event, with its own function. A customer's refund is rejected; a nightly check finds an order that can't be refunded. Both may call the same pure rule, but the lines mean different things.
+- **The same work is written twice.** Then the work moves into a [use case](../chapter2/axiom-14-impureim.md#definitions), and one call is left. Whether a web request or a command line started it goes in the [context](#what-goes-in-the-context), not in another function.
+
+The advice is not new. Microsoft's early guidelines wanted an event id to identify the one place that logs it [23], and Henrik Warne makes every text "unique and easy to grep for" [30]. A study of over 4,000 log statements that share their text found where copies go wrong: in one pattern, the code was copied and the message still described the old place. It also found copies that the developers considered fine [31].
+
 ---
 
 ## Which events get a line
@@ -505,7 +516,6 @@ This is also the answer to "but this log line really matters, so I have to test 
 - **The signature protects the call, not the body.** The function can still forget to write a parameter. That is one place to review, and in C# the generator warns about it.
 - **A log can't be trusted as a complete record.** Nothing here proves that a line was written. Where that proof matters, use an audit trail.
 - **A line per decision is not a line per step.** Between two decisions the log is silent. The input and the decision are enough to follow a pure core, because the same input always gives the same decision ([Axiom 7](../chapter2/axiom-07-pure-functions.md)).
-
 - **Sync logging makes the caller wait.** For most code that is too short to notice. If the disk or whatever reads the output is slow, the program is slow with it.
 
 ## Where others disagree
@@ -517,12 +527,12 @@ Most guidance agrees with this chapter. These are the points where it doesn't, a
 | **Waiting for the line** | Azure's guidance: logging should be "fire-and-forget so it doesn't block business operations", except for auditing [22]. | **Sync,** to the console or a local file. The wait is short there, and a queue loses the last lines before a crash. For a slow destination we agree: the code never waits for it. |
 | **A wrong password** | An older Microsoft guideline gives "invalid authentication" as an example of a warning [23]. | **Information.** The code did its job. Microsoft's newer playbook says the same about an expected 403 [24]. Many wrong passwords in a row *are* a problem, but it takes a count to see it, not a level. |
 | **The level in production** | Microsoft's playbook suggests warning and above, to save cost [24]. | **Information and above.** Decisions are Information, so a higher level hides the path the code took. Nicholas Blumhardt, who created Serilog, also keeps it on [25]. If the volume costs too much, write fewer lines. |
-| **Testing log lines** | *Growing Object-Oriented Software* treats messages for the support team as a feature, and Steve Dunn tests them through an interface with one method per event [26]. Pete Hodgson does the same with a *domain probe* [27]. .NET even ships a `FakeLogger` for it. | **Never.** We agree that a feature gets tested. I then don't call it a log line, and give it its own API, like the [audit trail](#an-audit-trail-is-not-a-log-line). For the rest, typed parameters already stop the mistakes such a test would find. |
+| **Testing log lines** | *Growing Object-Oriented Software* treats messages for the support team as a feature, and Steve Dunn tests them through an interface with one method per event [26]. Pete Hodgson does the same with a *domain probe* [27]. .NET even ships a `FakeLogger` for it. | **Never.** A feature needs someone who can say what it should do. Support can't, because they don't see the code. The developers can't either, because they don't know yet what will fail. A log line is a best guess, often corrected later [5], and a test would only freeze the guess. What support can specify is what they act on, such as an error code or a status page. That is a feature, and it isn't a log. |
 
 ## When NOT to
 
 - **A decision taken a million times.** A batch that decides per row gets one line with the totals, plus one for each row that failed.
-- **While you are debugging.** A quick `logger.LogDebug("here")` is fine on your machine. It doesn't get merged.
+- **While you are debugging.** Printing a line to understand what the code does is the oldest debugging technique there is, and a quick `logger.LogDebug("here")` is fine on your machine. It doesn't get merged. If it showed you a decision or a failure that had no line, that event gets its own log function, and stays.
 - **A small script** you run yourself and watch. You are the safety net.
 
 ---
@@ -535,6 +545,7 @@ Logging as code: who logs, what, and through which function. How a line is writt
 
 - **Tracing and metrics.** Do they follow the same rules, or does the framework measure most of it already? OpenTelemetry now treats an event as a log line with a name [28], which fits this chapter.
 - **The line that sums up the request.** Does every entry point get one? Is it a log line, or is it what a trace already records? OpenTelemetry says that an operation with a duration is a *span*, a step in a trace, not an event [29].
+- **Trace-based testing.** A test runs an operation, then checks its result and the trace it left behind [32]. That could be a better way to prepare software for production than guessing at log lines: frameworks record many of the steps by themselves, and a trace shows what a response doesn't, such as a message that was never sent. My doubt is that a test which checks every step tests how the code works, and breaks with each refactoring ([Chapter 4](../chapter4/01-what-to-test.md#the-test-that-copies-the-method)). I haven't tried it yet.
 
 ---
 
@@ -626,6 +637,15 @@ Logging as code: who logs, what, and through which function. How a line is writt
 
 [29] **OpenTelemetry**, *Semantic conventions for events*, "When not to define events".
 <https://opentelemetry.io/docs/specs/semconv/general/events/>
+
+[30] **Henrik Warne**, *Good Logging*, 2020, "Grep-able Messages".
+<https://henrikwarne.com/2020/07/23/good-logging/>
+
+[31] **Z. Li, T.-H. Chen, J. Yang, W. Shang**, *Studying Duplicate Logging Statements and Their Relationships with Code Clones*, IEEE Transactions on Software Engineering, 2021. The authors reported 91 problematic cases in five open-source systems, and all were fixed.
+<https://arxiv.org/abs/2106.00339>
+
+[32] **OpenTelemetry**, *Trace-based Testing the OpenTelemetry Demo*, 2023. The term was made popular by Ted Young's talk *Trace Driven Development*, KubeCon 2018.
+<https://opentelemetry.io/blog/2023/testing-otel-demo/>
 
 ---
 
