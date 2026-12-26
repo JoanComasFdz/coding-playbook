@@ -53,6 +53,8 @@ The first five sections can be checked by reading the code. The last one can't, 
 - **A session's working memory is a context object, passed explicitly.** Owned by the shell, never seen by the core, never static, ambient or `ThreadLocal`. ([Axiom 27][A27])
 - **Every log event has its own function, next to the code that uses it.** Everything the event needs is a typed parameter (`logUserLoggedIn(logger, userId, method)`). Only what every line of a unit of work carries, such as a correlation ID, goes in the logging context, set once by the entry point's plumbing. ([Chapter 6][C6])
 - **Each case of a decision is logged where the shell handles it, before it is carried out.** A returned failure is logged where it is handled; an exception once, where it is caught for good, never logged and thrown again. ([Chapter 6][C6e])
+- **A log line is an event with fields.** The text is constant, never a concatenated string; the values are fields, with the same name in every line. ([Chapter 6][C6s])
+- **Logging is synchronous by default.** Async only on a hot path where writing the line was measured to be the problem, with an explicit choice to wait or drop when the queue is full. An audit trail is never async. ([Chapter 6][C6w])
 - **Log lines are never tested. An audit trail is not a log line:** it has its own API and storage (`recordRefundApproved`, not `logRefundApproved`), it is tested, and if the record can't be written, the work doesn't happen. ([Chapter 6][C6a])
 
 ## Judgment calls
@@ -111,4 +113,6 @@ These can't be checked from the code alone. Whoever writes the code, a person or
 ← [Chapter 2 Contents](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/README.md)
 [C6]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter6/README.md#one-function-per-event
 [C6e]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter6/README.md#which-events-get-a-line
+[C6s]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter6/README.md#a-line-is-an-event-with-fields
+[C6w]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter6/README.md#sync-by-default-async-on-a-hot-path
 [C6a]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter6/README.md#an-audit-trail-is-not-a-log-line

@@ -18,6 +18,11 @@ Other code has a safety net. The compiler checks it, tests check it, a reviewer 
 
 So mistakes in log lines are found in production, by someone who needed the value. That makes the original error harder to understand, and sometimes impossible to reproduce.
 
+Studies of real systems show both halves of the problem:
+
+- **Lines get fixed too late.** In four open-source projects, 36% of the log messages had been modified at least once "as after-thoughts" [5].
+- **Missing lines cost time.** Of 250 real failures in five systems, 57% had no log message about the failure. They took 2.2 times longer to diagnose than the ones that did [6].
+
 **The answer is not to test log lines. I never do.** A test that asserts on a log line tests an implementation detail, and it repairs a symptom. If a test has to check that the caller passed the user id, the function allowed the caller to forget it. That is the cause, and it is where to fix it: [Axiom 2](../chapter2/axiom-02-hard-to-misuse.md).
 
 ---
@@ -132,7 +137,7 @@ What belongs in the signature:
 
 ## Which events get a line
 
-**Log when a decision is taken, and when something fails.** The person reading the log is trying to follow the path the code took. Decisions are where it branched, and failures are where it stopped.
+**Log when a decision is taken, and when something fails.** The person reading the log is trying to follow the path the code took. Decisions are where it branched, and failures are where it stopped. Developers already tend to log there: a study at Microsoft sorted the places where they log into five kinds, and branches in the logic, returned errors and exceptions are three of them [7].
 
 ### Decisions
 
@@ -200,6 +205,103 @@ An expected *no* is not a warning. The code did its job. If every wrong password
 
 ---
 
+## A line is an event with fields
+
+A log line is not a sentence. It is **an event with a name and values**, and the sentence is only one way to print it. This is called *structured logging*, and one function per event already gives you most of it: the function is the event, and its parameters are the fields.
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+// ❌ One text. Nobody can search by order.
+logger.LogInformation(
+    $"Refund of {amount} approved for {orderId}");
+
+// ✅ A fixed text, with OrderId and Amount as fields
+logger.LogRefundApproved(orderId, amount);
+```
+
+</td>
+<td>
+
+```java
+// ❌ One text. Nobody can search by order.
+logger.info("Refund of " + amount
+    + " approved for " + orderId);
+
+// ✅ A fixed text, with orderId and amount as fields
+RefundLog.logRefundApproved(logger, orderId, amount);
+```
+
+</td>
+</tr>
+</table>
+
+Written as JSON, the ✅ line comes out roughly like this. The exact shape depends on the library:
+
+```json
+{ "level": "Information", "message": "Refund approved", "orderId": "42", "amount": "49.90" }
+```
+
+What is left to take care of:
+
+- **The text never changes.** Only the fields do. That is what lets you count every approved refund, or find the ones of a single order, without a regular expression. In C#, an analyzer warns when the text isn't constant [8].
+- **One name per field, everywhere.** It is always `orderId`, never `order_id` in one line and `id` in the next. It is the name the business uses ([Axiom 0](../chapter2/axiom-00-ubiquitous-language.md)).
+- **The output has to keep the fields.** A plain-text layout can drop them without a warning. In production, write a format that keeps them, such as JSON.
+
+---
+
+## One line that sums up the request
+
+Some teams also write one line at the end of every request, with everything important in it: what was asked, what was decided, how long it took. Stripe calls it a *canonical log line* [9], Amazon a *request log* [10], and others a *wide event* [11]. One line answers questions that would otherwise need several lines joined together, such as *which customers have the slowest refunds?*
+
+The usual way to build it is a shared object per request. Any code can add a field to it, and a middleware writes it out at the end. In C#, Serilog's request logging works like this [12]. For the fields of the business, that is the shared context of [the first example](#one-function-per-event) again: nothing says which fields the line should have.
+
+The entry point doesn't need it. It already holds the values, so the summary is one more event with its own function:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+var startedAt = Stopwatch.GetTimestamp();
+
+var decision = DecideRefund(order, now);
+CarryOut(order, decision);
+
+logger.LogRefundRequestHandled(
+    order.Id, decision,
+    Stopwatch.GetElapsedTime(startedAt));
+```
+
+</td>
+<td>
+
+```java
+var startedAt = System.nanoTime();
+
+var decision = decideRefund(order, now);
+carryOut(order, decision);
+
+RefundLog.logRefundRequestHandled(
+    logger, order.id(), decision,
+    Duration.ofNanos(System.nanoTime() - startedAt));
+```
+
+</td>
+</tr>
+</table>
+
+- **It adds to the decision lines, it doesn't replace them.** It is written last, so if the work throws or the process dies, this line never appears. The decision lines do. Stripe writes it "in addition to their normal log traces" [9]. Others go further, and replace all the other lines with it [11].
+- **Technical counters are different.** The number of database queries isn't known to the entry point, so something has to collect it along the way.
+
+I don't have a settled position on it yet (see *Open questions*).
+
+---
+
 ## What goes in the context
 
 Logging libraries can attach values to every line that follows: a scope in .NET, the MDC in Java. **Only what every line of a unit of work carries goes there,** such as the correlation ID that arrives with a request. No function decides on it, so it is plumbing, not an input ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#when-not-to)). The entry point's plumbing sets it, once, in a form that also removes it:
@@ -248,6 +350,33 @@ public final class CorrelationIdFilter extends OncePerRequestFilter {
 Everything else is a parameter, including values the component creates itself. A duration belongs to the one line that reports it, so it is a parameter of that line's function.
 
 The reason to keep the context this small is that nobody can see it at the call. In Java it is also kept per thread: Logback's own manual warns that "a server that recycles threads might lead to false information contained in the MDC" [2], and a child thread may not get it at all ([Chapter 5](../chapter5/02-deterministic-concurrency.md#what-can-race)).
+
+---
+
+## Sync by default, async on a hot path
+
+When `LogRefundApproved` returns, where is the line? That depends on how the library is configured to write, and it decides what is left after a crash:
+
+| How the line is written | What it survives |
+|---|---|
+| **Async:** it goes into a queue in memory, and another thread writes it. | Nothing, until the other thread has written it. |
+| **Sync:** it is handed to the operating system before the function returns. | A crash of the program, but not of the machine. |
+| **Sync, and forced to disk.** | Both, but it is much slower. |
+
+Sync is often described as "the line is on the disk". It isn't, unless the library also forces it there: a successful write "does not make any guarantee that data has been committed to disk" [13].
+
+**Sync is the default.** The lines you need most are the last ones before a crash, and those are the ones a queue loses. It is also the simplest: Log4j's manual recommends it whenever measurements show no significant difference, "since it is the simplest" [14].
+
+**Async is for a hot path,** where a measurement shows that writing the line is what slows it down. Then:
+
+- **Expect help with bursts, not with volume.** If the program always logs faster than the lines can be written, the queue fills up and the wait is back.
+- **Decide what happens when the queue is full.** Either the code waits, or lines are dropped. Don't leave it to the default, because each library has its own: Serilog's async sink drops lines [15]. Logback's async appender starts dropping `INFO` and below when the queue is 80% full [16], and those are your decisions.
+- **Flush the queue on shutdown,** or a normal stop loses lines too.
+- **Check what you already have.** In .NET, the built-in console logger is async: it has a queue and a thread of its own, and waits when the queue is full [17].
+
+**The code doesn't change.** Async is a setting of the library. The log function keeps its signature, returns nothing to wait for, and no caller knows the difference.
+
+An [audit trail](#an-audit-trail-is-not-a-log-line) is never async. The work may only go on once the record is kept.
 
 ---
 
@@ -326,6 +455,8 @@ This is also the answer to "but this log line really matters, so I have to test 
 - **A log can't be trusted as a complete record.** Nothing here proves that a line was written. Where that proof matters, use an audit trail.
 - **A line per decision is not a line per step.** Between two decisions the log is silent. The input and the decision are enough to follow a pure core, because the same input always gives the same decision ([Axiom 7](../chapter2/axiom-07-pure-functions.md)).
 
+- **Sync logging makes the caller wait.** For most code that is too short to notice. If the disk or whatever reads the output is slow, the program is slow with it.
+
 ## When NOT to
 
 - **A decision taken a million times.** A batch that decides per row gets one line with the totals, plus one for each row that failed.
@@ -336,11 +467,12 @@ This is also the answer to "but this log line really matters, so I have to test 
 
 ## Scope
 
-Logging as code: who logs, what, and through which function. Collecting, storing, searching and alerting are operations, and out of scope for this book. Which logging library to use is a dated choice that belongs in an ADR.
+Logging as code: who logs, what, and through which function. How a line is written is included only where it decides whether the line exists after a crash. Collecting, storing, searching and alerting are operations, and out of scope for this book. Which logging library to use is a dated choice that belongs in an ADR.
 
 ## Open questions
 
 - **Tracing and metrics.** Do they follow the same rules, or does the framework measure most of it already?
+- **The line that sums up the request.** Does every entry point get one? Is it a log line, or is it what a trace already records?
 
 ---
 
@@ -357,6 +489,45 @@ Logging as code: who logs, what, and through which function. Collecting, storing
 
 [4] **Microsoft**, *Compile-time logging source generation*. `[LoggerMessage]`, used in the C# examples; it also avoids boxing and parses the message once.
 <https://learn.microsoft.com/dotnet/core/extensions/logging/source-generation>
+
+[5] **D. Yuan, S. Park, Y. Zhou**, *Characterizing Logging Practices in Open-Source Software*, ICSE 2012. How often log messages are changed after the fact, and why.
+<https://cs.uwaterloo.ca/~m2nagapp/courses/CS846/1171/papers/yuan_icse12.pdf>
+
+[6] **D. Yuan et al.**, *Be Conservative: Enhancing Failure Diagnosis with Proactive Logging*, OSDI 2012. 250 real failures, and what a missing message costs.
+<https://www.eecg.utoronto.ca/~yuan/papers/osdi12-errlog.pdf>
+
+[7] **Q. Fu et al.**, *Where Do Developers Log? An Empirical Study on Logging Practices in Industry*, ICSE 2014. The other two kinds are assertion checks and observing points.
+<https://www.microsoft.com/en-us/research/publication/developers-log-empirical-study-logging-practices-industry-2/>
+
+[8] **Microsoft**, *CA2254: Template should be a static expression*.
+<https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2254>
+
+[9] **B. Leach**, *Fast and flexible observability with canonical log lines*, Stripe, 2019. Where the name comes from.
+<https://stripe.com/blog/canonical-log-lines>
+
+[10] **Amazon**, *Instrumenting distributed systems for operational visibility*. "Emit one request log entry for every unit of work."
+<https://aws.amazon.com/builders-library/instrumenting-distributed-systems-for-operational-visibility/>
+
+[11] **C. Majors**, *Logs vs Structured Events*, 2019. The strong version: "one event per request per service" instead of log lines. For the name *wide event* and a practical guide, see J. Morrell, [*A Practitioner's Guide to Wide Events*](https://jeremymorrell.dev/blog/a-practitioners-guide-to-wide-events/).
+<https://charity.wtf/2019/02/05/logs-vs-structured-events/>
+
+[12] **Serilog**, *Serilog.AspNetCore*, "Request logging". One event per request, to which other code can add fields. For Java I found nothing as established; a filter does the same.
+<https://github.com/serilog/serilog-aspnetcore>
+
+[13] **Linux manual**, *write(2)*, "Notes".
+<https://man7.org/linux/man-pages/man2/write.2.html>
+
+[14] **Log4j**, *Asynchronous loggers*. The benefits and drawbacks of async; it also recommends writing audit messages synchronously.
+<https://logging.apache.org/log4j/2.x/manual/async.html>
+
+[15] **Serilog**, *Serilog.Sinks.Async*. What happens when the buffer is full, and `blockWhenFull`.
+<https://github.com/serilog/serilog-sinks-async>
+
+[16] **Logback**, *Manual, chapter 4: Appenders*, "AsyncAppender".
+<https://logback.qos.ch/manual/appenders.html>
+
+[17] **Microsoft**, *ConsoleLoggerQueueFullMode*. Wait or drop, for the .NET console logger.
+<https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.console.consoleloggerqueuefullmode>
 
 ---
 
