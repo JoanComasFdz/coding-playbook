@@ -37,13 +37,35 @@ Feitelson and his colleagues studied how developers choose names and found three
 
 The first matters most. Ask what the thing holds or does, and what it is used for. When you feel a comment is needed to explain it, the words of that comment probably belong in the name.
 
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
 ```csharp
 // Don't: a limit on what?
 const int Limit = 3;
 
-// Do: what is counted (payment attempts), that it is a maximum, and per what
+// Do: what is counted (payment attempts),
+// that it is a maximum, and per what
 const int MaximumPaymentAttemptsPerOrder = 3;
 ```
+
+</td>
+<td>
+
+```java
+// Don't: a limit on what?
+static final int LIMIT = 3;
+
+// Do: what is counted (payment attempts),
+// that it is a maximum, and per what
+static final int MAXIMUM_PAYMENT_ATTEMPTS_PER_ORDER = 3;
+```
+
+</td>
+</tr>
+</table>
 
 In their experiment, two judges compared names chosen with these three steps to names chosen without them. Where the judges agreed, they preferred the first kind two to one [2]. A later study confirmed it, and found that only telling people "longer names are better" doesn't help [3]. The thinking helps, not the length.
 
@@ -68,6 +90,11 @@ Kent Beck's exercise for functions: imagine a second, very different implementat
 
 **Leave out what the reader can see on the same line, not what they could look up.**
 
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
 ```csharp
 // Fine: the argument says what is added and saved
 employees.Add(newEmployee);
@@ -79,6 +106,25 @@ var result = repository.Get();
 // Do
 var samples = samplesRepository.GetSamples();
 ```
+
+</td>
+<td>
+
+```java
+// Fine: the argument says what is added and saved
+employees.add(newEmployee);
+orderStore.save(order);
+
+// Don't: get what?
+var result = repository.get();
+
+// Do
+var samples = samplesRepository.getSamples();
+```
+
+</td>
+</tr>
+</table>
 
 Some guidelines go further and leave out everything the type or the class already says [6]. `samplesRepository.Get()` follows them, and I still write `GetSamples()`:
 
@@ -99,10 +145,27 @@ A name is as long as it needs to be. What tells you something is how its parts a
 
 - **`For`, `When`, `If` narrow one action.** The function does one thing, in one situation:
 
+  <table>
+  <tr><th>C#</th><th>Java</th></tr>
+  <tr>
+  <td>
+
   ```csharp
   AddPickingJobForABackorderWhenStockArrives(…)
   AddPickingJobForASplitOrderWhenStockIsReserved(…)
   ```
+
+  </td>
+  <td>
+
+  ```java
+  addPickingJobForABackorderWhenStockArrives(…)
+  addPickingJobForASplitOrderWhenStockIsReserved(…)
+  ```
+
+  </td>
+  </tr>
+  </table>
 
   These names are long because the business is. Each may be a few lines, and next to each other the long part is exactly what tells them apart. There is nothing to split. Moving each one to its own class is possible, and gives you classes with long names.
 
@@ -116,9 +179,27 @@ A situation in a name informs the caller; nothing checks it. When the function o
 
 The further a name is used from where it is declared, the more it has to say by itself. The Go team uses this as a rule of thumb [7].
 
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
 ```csharp
 var total = lines.Sum(l => l.Price);
 ```
+
+</td>
+<td>
+
+```java
+var total = lines.stream()
+    .map(l -> l.price())
+    .reduce(BigDecimal.ZERO, BigDecimal::add);
+```
+
+</td>
+</tr>
+</table>
 
 `l` is enough here, because `lines` is right next to it. Sixty lines further down, the reader would have to remember `l` or scroll back. A public function is called from other files, so its name says the most.
 
@@ -130,10 +211,33 @@ var total = lines.Sum(l => l.Price);
 
 The type says what a value *is*. The name says what it is *for here* [8].
 
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
 ```csharp
-void Restock(WidgetFactory widgetFactory)   // repeats the type
-void Restock(WidgetFactory supplier)        // says why it is here
+// Don't: repeats the type
+void Restock(WidgetFactory widgetFactory)
+
+// Do: says why it is here
+void Restock(WidgetFactory supplier)
 ```
+
+</td>
+<td>
+
+```java
+// Don't: repeats the type
+void restock(WidgetFactory widgetFactory)
+
+// Do: says why it is here
+void restock(WidgetFactory supplier)
+```
+
+</td>
+</tr>
+</table>
 
 This matters most when two parameters have the same type: `Transfer(Account from, Account to, Money amount)`, never `account1` and `account2`. When there is only one and its role is obvious, `Cart cart` is fine.
 
