@@ -107,7 +107,7 @@ In scope: which rung a piece of code is on, what can race there, when to step up
 
 Out of scope:
 
-- **Runtimes and libraries.** The models apply to any language. How .NET or the JVM spell them (`Task.WhenAll`, `StructuredTaskScope`, EF concurrency tokens, jOOQ optimistic locking) belongs in the [Plays](../chapter6/README.md) and in ADRs. The examples use only the basics of each language.
+- **Runtimes and libraries.** The models apply to any language. How .NET or the JVM spell them (`Task.WhenAll`, `StructuredTaskScope`, EF concurrency tokens, jOOQ optimistic locking) belongs in the [Plays](../chapter7/README.md) and in ADRs. The examples use only the basics of each language.
 - **Below the models:** memory models and safe publication, lock-free data structures, thread-pool sizing, schedulers.
 - **Above them:** distributed locks, sagas, the outbox, consensus. These are system topology, out of scope for the whole book.
 

@@ -111,7 +111,7 @@ The version check is one of the four ways Kleppmann and Riccomini list [5]:
 - **Automatic detection**: some isolation levels detect the lost update themselves and abort one transaction, which the application then retries. The retry is the same whole-sandwich retry as above.
 - **A conditional write**: the version check shown here.
 
-Between the version check and the explicit lock, the choice is contextual: retries cost little when conflicts are rare, waits cost little when they're common and the lock is short. A pure `Decide` keeps the lock short either way. How EF and jOOQ express both is for the persistence Play in [Chapter 6](../chapter6/README.md), and the choice is an ADR.
+Between the version check and the explicit lock, the choice is contextual: retries cost little when conflicts are rare, waits cost little when they're common and the lock is short. A pure `Decide` keeps the lock short either way. How EF and jOOQ express both is for the persistence Play in [Chapter 7](../chapter7/README.md), and the choice is an ADR.
 
 ---
 
@@ -135,7 +135,7 @@ There is no rung above this one, and it is the hardest to reason about [3]. The 
 
 Where this model reaches its limits:
 
-- **Rules that span several rows.** A version on one row can't protect a rule over many: two timelines can each read the same rows, each change a different one, and together break the rule. Kleppmann and Riccomini call this *write skew*, and note that "Automatically preventing write skew requires true serializable isolation" [5]. Serializable isolation, or a lock on a row that represents the whole group, can protect it. Until the aggregate Play exists, this book has no worked answer ([Chapter 7](../chapter7/README.md#when-to-use-hex-ddd-instead) lists it).
+- **Rules that span several rows.** A version on one row can't protect a rule over many: two timelines can each read the same rows, each change a different one, and together break the rule. Kleppmann and Riccomini call this *write skew*, and note that "Automatically preventing write skew requires true serializable isolation" [5]. Serializable isolation, or a lock on a row that represents the whole group, can protect it. Until the aggregate Play exists, this book has no worked answer ([Chapter 8](../chapter8/README.md#when-to-use-hex-ddd-instead) lists it).
 - **The write and the message.** Saving a row and publishing an event are two effects; a crash between them loses one. The usual answer, the outbox, is system topology and out of scope for this book.
 
 ---
@@ -159,4 +159,4 @@ Where this model reaches its limits:
 
 ---
 
-← Previous: [Model 2 — One owner](03-one-owner.md) · Next: [Chapter 6 — Plays](../chapter6/README.md) →
+← Previous: [Model 2 — One owner](03-one-owner.md) · Next: [Chapter 6 — Logging](../chapter6/README.md) →

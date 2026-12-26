@@ -174,7 +174,7 @@ SOLID as practiced enforces the first kind. This book enforces the second.
 
 Its intent, "open for extension, closed for modification", lives on in Vertical Slice Architecture. In Bogard's words: "New features only add code, you're not changing shared code and worrying about side effects" ([Bogard](https://www.jimmybogard.com/vertical-slice-architecture/)).
 
-The unit that stays closed moved from the *class* to the *slice*, and there it becomes actionable. "Does this change touch one slice or several?" is a question two reviewers answer the same way. The [Vertical slices](../chapter6/02-vertical-slices.md) Play ([Chapter 6](../chapter6/README.md)) builds it from Cohesion and Connascence.
+The unit that stays closed moved from the *class* to the *slice*, and there it becomes actionable. "Does this change touch one slice or several?" is a question two reviewers answer the same way. The [Vertical slices](../chapter7/02-vertical-slices.md) Play ([Chapter 7](../chapter7/README.md)) builds it from Cohesion and Connascence.
 
 ### Refactoring to extract a shared concept is OCP working, not failing
 
@@ -253,7 +253,7 @@ Every property maps to something I already reason with, or to a level above this
 
 | Property | Where it lands | Why |
 |---|---|---|
-| **Composable:** small surface area | The future *Deep modules, small interfaces* Play ([Chapter 6](../chapter6/README.md)) | A module's value is its functionality divided by the cost of its interface |
+| **Composable:** small surface area | The future *Deep modules, small interfaces* Play ([Chapter 7](../chapter7/README.md)) | A module's value is its functionality divided by the cost of its interface |
 | **Composable:** intention-revealing | [Honest signatures](../chapter2/axiom-08-honest-total-signatures.md), [value objects](../chapter2/axiom-20-value-objects.md), [illegal states unrepresentable](../chapter2/axiom-24-illegal-states.md), [discriminated unions](../chapter2/axiom-23-discriminated-unions.md) | The type, not a comment, reveals the intent |
 | **Composable:** minimal dependencies | Above this book (see the note below) | North means external packages, a packaging concern |
 | **Composable:** composing itself | [Higher-order functions](../chapter2/axiom-12-higher-order-functions.md) and `Result` composition (map/bind/traverse) | Composability is built, with combinators |
@@ -261,10 +261,10 @@ Every property maps to something I already reason with, or to a level above this
 | **Unix philosophy:** composes via pipes | [Connascence](../chapter2/axiom-10-connascence.md), plus the combinators above | Pieces connect cleanly only when what couples them is weak and explicit |
 | **Predictable:** behaves as expected | [Honest signatures](../chapter2/axiom-08-honest-total-signatures.md) | What can come back is visible in the signature, not hidden in the body |
 | **Predictable:** deterministic | [Pure functions](../chapter2/axiom-07-pure-functions.md) | A pure function is deterministic by definition |
-| **Predictable:** observable | Above this book | Operational: telemetry, monitoring |
+| **Predictable:** observable | Mostly above this book | Operational: telemetry, monitoring. Writing the log lines is code, and has a place: [Chapter 6](../chapter6/README.md) |
 | **Idiomatic:** language and team idioms | ADRs, as contextual choices (see the note below) | What feels natural depends on the reader, not on the code |
-| **Domain-based:** language | [Value objects](../chapter2/axiom-20-value-objects.md) and the [DDD tactical patterns](../chapter6/01-DDD-tactical-patterns.md) Play | `Surname`, not `string`: close the gap between code and conversation |
-| **Domain-based:** structure | The [Vertical slices](../chapter6/02-vertical-slices.md) Play | Projects and folders mirror the domain, not technical layers. Also where [OCP moved to](#ocp-did-not-die-it-moved-up-the-stack) |
+| **Domain-based:** language | [Value objects](../chapter2/axiom-20-value-objects.md) and the [DDD tactical patterns](../chapter7/01-DDD-tactical-patterns.md) Play | `Surname`, not `string`: close the gap between code and conversation |
+| **Domain-based:** structure | The [Vertical slices](../chapter7/02-vertical-slices.md) Play | Projects and folders mirror the domain, not technical layers. Also where [OCP moved to](#ocp-did-not-die-it-moved-up-the-stack) |
 | **Domain-based:** boundaries | Above this book | Module = deployment unit is architecture |
 
 Two properties need more than a table cell:
@@ -286,9 +286,9 @@ That is the whole point in one line. A heuristic you can *recognize* but not *en
 
 ### What CUPID leaves above this book
 
-This book is stacked by level: Chapter 1 is the motivation, [Chapter 2](../chapter2/README.md) the building blocks, [Chapter 3](../chapter3/README.md) how the code looks and reads, [Chapter 4](../chapter4/README.md) testing, [Chapter 5](../chapter5/README.md) concurrency, [Chapter 6](../chapter6/README.md) the Plays. [Chapter 7](../chapter7/README.md) then sets the result next to hexagonal architecture and DDD. The parts of CUPID that do not map into Chapters 2 to 6 all point the same way: **up**.
+This book is stacked by level: Chapter 1 is the motivation, [Chapter 2](../chapter2/README.md) the building blocks, [Chapter 3](../chapter3/README.md) how the code looks and reads, [Chapter 4](../chapter4/README.md) testing, [Chapter 5](../chapter5/README.md) concurrency, [Chapter 6](../chapter6/README.md) logging, [Chapter 7](../chapter7/README.md) the Plays. [Chapter 8](../chapter8/README.md) then sets the result next to hexagonal architecture and DDD. The parts of CUPID that do not map into Chapters 2 to 7 all point the same way: **up**.
 
-- Observable
+- Observable, except for how a log line is written ([Chapter 6](../chapter6/README.md))
 - Minimal dependencies, in the packaging sense
 - Domain-based boundaries
 

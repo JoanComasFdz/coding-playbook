@@ -1,6 +1,6 @@
 # Coding rules for Java
 
-The axioms of [Coding Playbook, Chapter 2](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/README.md), condensed into rules for Java, plus a few rules from [Chapter 3][C3] and [Chapter 4][C4]. Each rule assumes you know the concept; the link after it is the why. The same rules for C#: [Coding rules for C#](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/coding-rules-csharp.md).
+The axioms of [Coding Playbook, Chapter 2](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/README.md), condensed into rules for Java, plus a few rules from [Chapter 3][C3], [Chapter 4][C4] and [Chapter 6][C6]. Each rule assumes you know the concept; the link after it is the why. The same rules for C#: [Coding rules for C#](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/coding-rules-csharp.md).
 
 These are **requirements, not suggestions**. Copy this file into a repository to adopt the axioms as its baseline. Keep it as is, and add project-specific rules in a separate file.
 
@@ -51,6 +51,11 @@ The first five sections can be checked by reading the code. The last one can't, 
 - **A lifecycle with more than two states is a finite state machine:** a pure `transition(state, command)` returning the event. A repeated command returns `NoChange`, not an error. ([Axiom 26][A26])
 - **A long-running process is a loop around `transition`:** read the state, carry out its effect, wait for the event, transition, repeat. Cancelling it ends the loop normally, with what it has done so far; a one-shot unit of work lets the cancellation exception propagate. ([Axiom 28][A28])
 - **A session's working memory is a context object, passed explicitly.** Owned by the shell, never seen by the core, never static, ambient or `ThreadLocal`. ([Axiom 27][A27])
+- **Every log event has its own function, next to the code that uses it.** Everything the event needs is a typed parameter (`logUserLoggedIn(logger, userId, method)`). Only what every line of a unit of work carries, such as a correlation ID, goes in the logging context, set once by the entry point's plumbing. ([Chapter 6][C6])
+- **Each case of a decision is logged where the shell handles it, before it is carried out.** A returned failure is logged where it is handled; an exception once, where it is caught for good, never logged and thrown again. ([Chapter 6][C6e])
+- **A log line is an event with fields.** The text is constant, never a concatenated string; the values are fields, with the same name in every line. ([Chapter 6][C6s])
+- **Logging is synchronous by default.** Async only on a hot path where writing the line was measured to be the problem, with an explicit choice to wait or drop when the queue is full. An audit trail is never async. ([Chapter 6][C6w])
+- **Log lines are never tested. An audit trail is not a log line:** it has its own API and storage (`recordRefundApproved`, not `logRefundApproved`), it is tested, and if the record can't be written, the work doesn't happen. ([Chapter 6][C6a])
 
 ## Judgment calls
 
@@ -106,3 +111,8 @@ These can't be checked from the code alone. Whoever writes the code, a person or
 ---
 
 ← [Chapter 2 Contents](https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/README.md)
+[C6]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter6/README.md#one-function-per-event
+[C6e]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter6/README.md#which-events-get-a-line
+[C6s]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter6/README.md#a-line-is-an-event-with-fields
+[C6w]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter6/README.md#sync-by-default-async-on-a-hot-path
+[C6a]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter6/README.md#an-audit-trail-is-not-a-log-line

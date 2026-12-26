@@ -1,31 +1,534 @@
-# Chapter 6 — Plays
+# Chapter 6 — Logging: what the code says when nobody is watching
 
-[Chapter 2](../chapter2/README.md) built the **Fundamentals**: the anatomy of a module and its functions, as a sequence of axioms. [Chapter 4](../chapter4/README.md) said how to test code built that way. This chapter is one level up — the **Plays**: how those axioms compose into a *designed, persisted domain*.
+A log line is written long before anyone reads it. The person who finally does is often investigating an incident, in a hurry, with nothing else to go on. If the line is missing a value then, it is too late to add it.
 
-Nothing here is a new principle. Every Play applies and combines [Chapter 2](../chapter2/README.md) axioms; where a pattern is really an axiom wearing different clothes (a DDD value object *is* [Axiom 20](../chapter2/axiom-20-value-objects.md)), it links back rather than re-teaching. The chapter stays on the **tactical** (code-shaped) side of design — not bounded contexts, context maps, or system topology.
+This chapter is about writing the line so that it is complete on that day. It is about the code: who logs, what, and through which function. Which tool collects the lines, how long they are kept and what alerts on them is [out of scope](#scope).
 
-One stance holds the chapter together: **FP-style DDD**. Behaviour is pure functions and deciders over immutable data — invariants in smart constructors, decisions returning action DUs — not methods on mutable entities. The "rich domain model" / Tell-Don't-Ask orthodoxy is the road not taken, presented as a trade-off, never attacked. See [Axiom 3 — Data is not Behaviour](../chapter2/axiom-03-data-is-not-behavior.md).
-
-## What's expected here
-
-- **FP-style DDD tactical patterns.** Aggregates, entities, repositories, domain events — modelled the book's way. An aggregate is a **Decider**: a pure `decide` returning action/event DUs ([Axiom 25](../chapter2/axiom-25-pure-functions-returning-actions.md)), an `evolve` folding them back into state — an entity's lifecycle *is* a [state machine](../chapter2/axiom-26-state-machines.md), a domain event *is* a [discriminated union](../chapter2/axiom-23-discriminated-unions.md), a value object *is* [Axiom 20](../chapter2/axiom-20-value-objects.md). This is where the FP-style domain answers the *"isn't that just an anemic model?"* charge: it looks anemic only by the misreading that equates richness with mutable methods; by the real definition — the domain's logic lives *in* the domain, as pure functions — it is not.
-
-- **Designing errors out of existence.** The design-level face of the fold already in [Axiom 8](../chapter2/axiom-08-honest-total-signatures.md) and [Axiom 18](../chapter2/axiom-18-result.md): how aggregate boundaries, value objects, and invariants-at-construction erase whole *classes* of error before any `Result` is reached for. The recurring instinct of the chapter — make the bad case unrepresentable, don't handle it.
-
-- **Deep modules, small interfaces.** Ousterhout's "module value = functionality ÷ interface cost": designing a module that hides a lot behind a little — and the counterweight to tiny-function enthusiasm, where over-splitting multiplies *shallow* interfaces and adds complexity. [Chapter 2](../chapter2/README.md)'s two evaluative lenses carry up here at module grain: a deep module is high [Cohesion](../chapter2/axiom-09-cohesion.md) behind a thin surface, and a small interface is less [Connascence](../chapter2/axiom-10-connascence.md) crossing the boundary. Its other face is **information hiding**, below — the secret is exactly what the small interface hides. Here "module" is Ousterhout's and Parnas's sense, a unit of any size with an interface and a secret (a class, a module, a whole [component](../chapter2/README.md#components)), not the static class of pure functions that [Axiom 3](../chapter2/axiom-03-data-is-not-behavior.md) calls a module.
-
-- **Vertical slices.** Giving each responsibility one home, a project or a folder, instead of spreading it across technical layers, inside one deployable: [Cohesion](../chapter2/axiom-09-cohesion.md) and [Connascence](../chapter2/axiom-10-connascence.md) applied to projects and folders, with each unit of work one Impureim sandwich. Not service decomposition. See [the Play](02-vertical-slices.md).
-
-- **Immutable-data persistence.** Reading and writing immutable records without an identity-tracking ORM fighting you: EF `AsNoTracking()` (and Dapper) for C#, jOOQ for Java. This is the concrete shell of the Impureim sandwich — the *gather* step materializes immutable records for the pure core, the *act* step maps action DUs back to commands. Mapping boundary↔domain↔persistence representations lives here. The *technique* is the Play; the specific tool pick (`AsNoTracking` by default, jOOQ) is a dated contextual choice that resolves to an ADR, linked from here rather than argued in prose.
-
-- **Information hiding (Parnas).** "A module hides a design decision likely to change," at the in-scope, code-shaping end: the impure shell hiding the stateful secret ([Axiom 28](../chapter2/axiom-28-stateful-shell.md)), not architectural decomposition. The other face of **deep modules** above — same idea read from the secret's side rather than the interface's. See the [draft](03-information-hiding.md).
-
-- **Anatomy of a component.** What one [component](../chapter2/README.md#components) looks like in code: its API (API-first, as [Chapter 4](../chapter4/README.md) requires of component tests), the shell (entry points, and the parts that earned their own home), the core's static modules, and the adapters to systems owned by others. A service adds a composition root and its own dependencies (database, message broker); a library has neither. The inside view of what a component test treats as a black box. How components relate to each other stays out of scope. See the [work in progress](04-anatomy-of-a-component.md).
-
-- **When code becomes a library.** Code shared by several services is its own product, with its own reason to change, its own versioning and its own tests. Only pure business rules and real infrastructure qualify; orchestration never does ([Axiom 9](../chapter2/axiom-09-cohesion.md#what-dry-is-for)).
-
-> This README is a skeleton — the scope and planned Plays, not yet the Plays themselves. Order still to be decided (likely: design the immutable domain first, then persist it).
+> **Draft.** The position and its why are here. Tracing and metrics are still to do (see *Open questions*).
 
 ---
 
-← Previous: [Chapter 5 — Concurrency](../chapter5/README.md) · Next: [Chapter 7 — Next to Hexagonal Architecture and DDD](../chapter7/README.md) →
+## Nobody checks a log line
+
+Other code has a safety net. The compiler checks it, tests check it, a reviewer reads it, and a user complains when it is wrong. A log line has almost none of that:
+
+- **Few developers look at it.** The feature works, so the line is assumed to work too.
+- **Few reviewers run the branch** to see what it logs. They read the call, and the call has to be enough.
+- **No user notices** that a value is missing.
+
+So mistakes in log lines are found in production, by someone who needed the value. That makes the original error harder to understand, and sometimes impossible to reproduce.
+
+Studies of real systems show both halves of the problem:
+
+- **Lines get fixed too late.** In four open-source projects, 36% of the log messages had been modified at least once "as after-thoughts" [5].
+- **Missing lines cost time.** Of 250 real failures in five systems, 57% had no log message about the failure. They took 2.2 times longer to diagnose than the ones that did [6].
+
+**The answer is not to test log lines. I never do.** A test that asserts on a log line tests an implementation detail, and it repairs a symptom. If a test has to check that the caller passed the user id, the function allowed the caller to forget it. That is the cause, and it is where to fix it: [Axiom 2](../chapter2/axiom-02-hard-to-misuse.md).
+
+---
+
+## One function per event
+
+**Every event gets its own function, and everything the event needs is a typed parameter.** It is the example of [Axiom 2](../chapter2/axiom-02-hard-to-misuse.md#example), repeated here in full because this whole chapter rests on it.
+
+Every log line about a login must say who logged in, and how. In this design, the caller first adds the values to a shared context, then logs an event, then clears the context:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+// ❌ The caller has to know the steps.
+AppLog.AddContext("userId", userId);
+AppLog.AddContext("method", method);
+AppLog.Info(LogEvent.UserLoggedIn);
+AppLog.ClearContext();
+```
+
+</td>
+<td>
+
+```java
+// ❌ The caller has to know the steps.
+AppLog.addContext("userId", userId);
+AppLog.addContext("method", method);
+AppLog.info(LogEvent.USER_LOGGED_IN);
+AppLog.clearContext();
+```
+
+</td>
+</tr>
+</table>
+
+What can a caller get wrong, and who tells them?
+
+| Mistake | Who tells them |
+|---|---|
+| Leave out `method`. | Production: the line has no method when someone needs it. |
+| Write `"user_id"` instead of `"userId"`. | Production: a search for the user doesn't find the line. |
+| Add a value that has nothing to do with a login. | A person, if they know the right list by heart. |
+| Forget to clear the context. | Production: the next line carries this user's id. It isn't incomplete, it is *wrong*. |
+
+All four compile, run and look fine in a review, because nothing in the code says which values this event needs. Now one function per event, with everything the event needs as a parameter:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+public static partial class LoginLog
+{
+    [LoggerMessage(Level = LogLevel.Information,
+        Message = "User {UserId} logged in with {Method}")]
+    public static partial void LogUserLoggedIn(
+        this ILogger logger, UserId userId, LoginMethod method);
+}
+
+// ✅ The call
+logger.LogUserLoggedIn(userId, LoginMethod.Password);
+```
+
+</td>
+<td>
+
+```java
+public final class LoginLog {
+    private LoginLog() {}
+
+    public static void logUserLoggedIn(
+            Logger logger, UserId userId, LoginMethod method) {
+        logger.atInfo()
+            .addKeyValue("userId", userId.value())
+            .addKeyValue("method", method)
+            .log("User logged in");
+    }
+}
+
+// ✅ The call
+LoginLog.logUserLoggedIn(logger, userId, LoginMethod.PASSWORD);
+```
+
+</td>
+</tr>
+</table>
+
+| Mistake | Who tells them |
+|---|---|
+| Leave out `method`. | The compiler: an argument is missing. |
+| Swap the two values. | The compiler: a `LoginMethod` is not a `UserId`. |
+| Misspell a key. | The caller doesn't write keys anymore. |
+| Forget to clear the context. | There is no context to clear. |
+| Add a parameter that doesn't belong, such as `cpuCount`. | A person, and now it is easy: it stands out in the signature, next to a name that says *user logged in*. |
+
+One mistake is left, and it isn't the caller's: the body of `logUserLoggedIn` can still forget to write a parameter. It is made and reviewed in one place instead of at every call. In C#, the generator behind `[LoggerMessage]` even warns about it.
+
+One detail in the C# version: `{UserId}` prints whatever `ToString()` returns, and a record's default is `UserId { Value = 42 }`. So `UserId` overrides `ToString()` to return its value.
+
+What belongs in the signature:
+
+- **What the reader will need,** and nothing else. The name of the function is the test: does this value help to understand *user logged in*?
+- **Types, not strings.** Two strings can be swapped, and nobody will see it until the line is read ([Axiom 20](../chapter2/axiom-20-value-objects.md)).
+- **No secrets, and no personal data that isn't needed.** A password or a token never goes into a log [1]. As a parameter it stands out in a review; inside an object that is logged whole, it doesn't.
+- **Few enough to read.** Ten parameters usually mean two events, or a group of values that is missing a name and a type.
+
+---
+
+## Which events get a line
+
+**Log when a decision is taken, and when something fails.** The person reading the log is trying to follow the path the code took. Decisions are where it branched, and failures are where it stopped. Developers already tend to log there: a study at Microsoft sorted the places where they log into five kinds, and branches in the logic, returned errors and exceptions are three of them [7].
+
+### Decisions
+
+In this book's code a decision is already a value: the pure core returns it, and the shell carries it out ([Axiom 25](../chapter2/axiom-25-pure-functions-returning-actions.md)). So the rule is easy to follow, and easy to check in a review: **each case gets its line where the shell handles it.**
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+var decision = DecideRefund(order, now);
+
+decision.Handle(
+    approved: a =>
+    {
+        logger.LogRefundApproved(order.Id, a.Amount);
+        payments.Refund(order.Payment, a.Amount);
+    },
+    rejected: r => logger.LogRefundRejected(order.Id, r.Reason));
+```
+
+</td>
+<td>
+
+```java
+var decision = decideRefund(order, now);
+
+switch (decision) {
+    case Approved a -> {
+        RefundLog.logRefundApproved(logger, order.id(), a.amount());
+        payments.refund(order.payment(), a.amount());
+    }
+    case Rejected r ->
+        RefundLog.logRefundRejected(logger, order.id(), r.reason());
+}
+```
+
+</td>
+</tr>
+</table>
+
+- **The core never logs.** Logging is an effect ([Axiom 5](../chapter2/axiom-05-side-effects.md#when-not-to)). When the line needs a reason that only the core knows, the core returns it, as `Rejected` does here.
+- **The line comes before the action.** If the refund then throws, the log already says what the code was trying to do.
+- **Not every `if` is a decision.** It is one when it changes what the program *does*. An `if` that only changes how a value is calculated is not.
+
+### Failures
+
+[Axiom 18](../chapter2/axiom-18-result.md#the-ladder-eliminate-then-return-then-fail-fast) splits failures in two, and each kind has its own place:
+
+- **A failure that is returned** (`Result`) gets its line where the shell handles it. The functions it passes through on the way say nothing.
+- **A failure that is thrown** gets one line, at the top, where it is caught for good. Logging it and throwing it again gives one error several lines, and the reader has to work out that they are the same.
+
+### Levels
+
+The level says what the reader has to do about it:
+
+| Level | When |
+|---|---|
+| **Information** | A decision, including an expected *no*: a rejected refund, a wrong password. |
+| **Warning** | Something outside misbehaved, and the code recovered: a retry, a fallback. |
+| **Error** | The work couldn't be done, and someone has to look. |
+
+An expected *no* is not a warning. The code did its job. If every wrong password is a warning, nobody looks at warnings anymore.
+
+---
+
+## A line is an event with fields
+
+A log line is not a sentence. It is **an event with a name and values**, and the sentence is only one way to print it. This is called *structured logging*, and one function per event already gives you most of it: the function is the event, and its parameters are the fields.
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+// ❌ One text. Nobody can search by order.
+logger.LogInformation(
+    $"Refund of {amount} approved for {orderId}");
+
+// ✅ A fixed text, with OrderId and Amount as fields
+logger.LogRefundApproved(orderId, amount);
+```
+
+</td>
+<td>
+
+```java
+// ❌ One text. Nobody can search by order.
+logger.info("Refund of " + amount
+    + " approved for " + orderId);
+
+// ✅ A fixed text, with orderId and amount as fields
+RefundLog.logRefundApproved(logger, orderId, amount);
+```
+
+</td>
+</tr>
+</table>
+
+Written as JSON, the ✅ line comes out roughly like this. The exact shape depends on the library:
+
+```json
+{ "level": "Information", "message": "Refund approved", "orderId": "42", "amount": "49.90" }
+```
+
+What is left to take care of:
+
+- **The text never changes.** Only the fields do. That is what lets you count every approved refund, or find the ones of a single order, without a regular expression. In C#, an analyzer warns when the text isn't constant [8].
+- **One name per field, everywhere.** It is always `orderId`, never `order_id` in one line and `id` in the next. It is the name the business uses ([Axiom 0](../chapter2/axiom-00-ubiquitous-language.md)).
+- **The output has to keep the fields.** A plain-text layout can drop them without a warning. In production, write a format that keeps them, such as JSON.
+
+---
+
+## One line that sums up the request
+
+Some teams also write one line at the end of every request, with everything important in it: what was asked, what was decided, how long it took. Stripe calls it a *canonical log line* [9], Amazon a *request log* [10], and others a *wide event* [11]. One line answers questions that would otherwise need several lines joined together, such as *which customers have the slowest refunds?*
+
+The usual way to build it is a shared object per request. Any code can add a field to it, and a middleware writes it out at the end. In C#, Serilog's request logging works like this [12]. For the fields of the business, that is the shared context of [the first example](#one-function-per-event) again: nothing says which fields the line should have.
+
+The entry point doesn't need it. It already holds the values, so the summary is one more event with its own function:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+var startedAt = Stopwatch.GetTimestamp();
+
+var decision = DecideRefund(order, now);
+CarryOut(order, decision);
+
+logger.LogRefundRequestHandled(
+    order.Id, decision,
+    Stopwatch.GetElapsedTime(startedAt));
+```
+
+</td>
+<td>
+
+```java
+var startedAt = System.nanoTime();
+
+var decision = decideRefund(order, now);
+carryOut(order, decision);
+
+RefundLog.logRefundRequestHandled(
+    logger, order.id(), decision,
+    Duration.ofNanos(System.nanoTime() - startedAt));
+```
+
+</td>
+</tr>
+</table>
+
+- **It adds to the decision lines, it doesn't replace them.** It is written last, so if the work throws or the process dies, this line never appears. The decision lines do. Stripe writes it "in addition to their normal log traces" [9]. Others go further, and replace all the other lines with it [11].
+- **Technical counters are different.** The number of database queries isn't known to the entry point, so something has to collect it along the way.
+
+I don't have a settled position on it yet (see *Open questions*).
+
+---
+
+## What goes in the context
+
+Logging libraries can attach values to every line that follows: a scope in .NET, the MDC in Java. **Only what every line of a unit of work carries goes there,** such as the correlation ID that arrives with a request. No function decides on it, so it is plumbing, not an input ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#when-not-to)). The entry point's plumbing sets it, once, in a form that also removes it:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+app.Use(async (context, next) =>
+{
+    var correlationId = ReadCorrelationId(context.Request);
+
+    using (logger.BeginScope(
+        "CorrelationId: {CorrelationId}", correlationId))
+    {
+        await next(context);
+    }
+});
+```
+
+</td>
+<td>
+
+```java
+public final class CorrelationIdFilter extends OncePerRequestFilter {
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
+        var correlationId = readCorrelationId(request);
+
+        try (var _ = MDC.putCloseable("correlationId", correlationId)) {
+            chain.doFilter(request, response);
+        }
+    }
+}
+```
+
+</td>
+</tr>
+</table>
+
+Everything else is a parameter, including values the component creates itself. A duration belongs to the one line that reports it, so it is a parameter of that line's function.
+
+The reason to keep the context this small is that nobody can see it at the call. In Java it is also kept per thread: Logback's own manual warns that "a server that recycles threads might lead to false information contained in the MDC" [2], and a child thread may not get it at all ([Chapter 5](../chapter5/02-deterministic-concurrency.md#what-can-race)).
+
+---
+
+## Sync by default, async on a hot path
+
+When `LogRefundApproved` returns, where is the line? That depends on how the library is configured to write, and it decides what is left after a crash:
+
+| How the line is written | What it survives |
+|---|---|
+| **Async:** it goes into a queue in memory, and another thread writes it. | Nothing, until the other thread has written it. |
+| **Sync:** it is handed to the operating system before the function returns. | A crash of the program, but not of the machine. |
+| **Sync, and forced to disk.** | Both, but it is much slower. |
+
+Sync is often described as "the line is on the disk". It isn't, unless the library also forces it there: a successful write "does not make any guarantee that data has been committed to disk" [13].
+
+**Sync is the default.** The lines you need most are the last ones before a crash, and those are the ones a queue loses. It is also the simplest: Log4j's manual recommends it whenever measurements show no significant difference, "since it is the simplest" [14].
+
+**Async is for a hot path,** where a measurement shows that writing the line is what slows it down. Then:
+
+- **Expect help with bursts, not with volume.** If the program always logs faster than the lines can be written, the queue fills up and the wait is back.
+- **Decide what happens when the queue is full.** Either the code waits, or lines are dropped. Don't leave it to the default, because each library has its own: Serilog's async sink drops lines [15]. Logback's async appender starts dropping `INFO` and below when the queue is 80% full [16], and those are your decisions.
+- **Flush the queue on shutdown,** or a normal stop loses lines too.
+- **Check what you already have.** In .NET, the built-in console logger is async: it has a queue and a thread of its own, and waits when the queue is full [17].
+
+**The code doesn't change.** Async is a setting of the library. The log function keeps its signature, returns nothing to wait for, and no caller knows the difference.
+
+An [audit trail](#an-audit-trail-is-not-a-log-line) is never async. The work may only go on once the record is kept.
+
+---
+
+## Where log functions live
+
+**Next to the code that uses them.** `RefundLog` sits in the folder of the refund slice. The events of a technology sit with that technology: *connection lost* belongs in `RabbitMq/`.
+
+A single `Logs` class for the whole component looks tidy, but every slice would have to change it, which is what a [vertical slice](../chapter7/02-vertical-slices.md) avoids. And a reader who wants to know what a refund logs would have to leave the refund to find out ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#why)).
+
+How to name them is in [Chapter 3](../chapter3/01-naming.md#functions-every-one-gets-a-verb): `Log`, then the event.
+
+---
+
+## An audit trail is not a log line
+
+A log line helps us understand the program. It can be filtered by level, sampled, or deleted after a week, and no promise is broken. An **audit trail** is a record someone is required to keep, often by a regulation: who approved this refund, and when.
+
+**So it gets its own API and its own storage:** a table, a file, a separate system. Never the logger with a special level or a marker. In a regulated environment, anyone reading the code must be able to tell at a glance which of the two a line is:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+// For the auditor: can fail, and then nothing is refunded
+var recorded = auditTrail.RecordRefundApproved(
+    order.Id, approved.Amount, approvedBy);
+
+recorded.Handle(
+    success: _ => payments.Refund(
+                      order.Payment, approved.Amount),
+    // For us
+    failure: error => logger.LogRefundNotRecorded(
+                          order.Id, error));
+```
+
+</td>
+<td>
+
+```java
+// For the auditor: can fail, and then nothing is refunded
+var recorded = auditTrail.recordRefundApproved(
+    order.id(), approved.amount(), approvedBy);
+
+recorded.handle(
+    done  -> payments.refund(
+                 order.payment(), approved.amount()),
+    // For us
+    error -> RefundLog.logRefundNotRecorded(
+                 logger, order.id(), error));
+```
+
+</td>
+</tr>
+</table>
+
+| | Log line | Audit trail |
+|---|---|---|
+| **For** | Whoever runs the program | An auditor, a regulator, a customer |
+| **Function** | `LogRefundApproved(…)` | `RecordRefundApproved(…)` |
+| **If it can't be written** | The work goes on | The work doesn't happen, and the caller is told |
+| **Can be filtered or dropped** | Yes | No |
+| **Tested** | Never | Like any feature |
+
+OWASP recommends the same separation: audit trails and security logs are "usually collected for different purposes", which "often means they should be kept separate" [1].
+
+This is also the answer to "but this log line really matters, so I have to test it". If someone relies on it, it is not a log line. It is a feature, and it deserves its own API.
+
+---
+
+## Trade-offs
+
+- **More functions.** One per event, instead of one for everything. They are trivial, and next to each other they list everything a slice can report.
+- **The signature protects the call, not the body.** The function can still forget to write a parameter. That is one place to review, and in C# the generator warns about it.
+- **A log can't be trusted as a complete record.** Nothing here proves that a line was written. Where that proof matters, use an audit trail.
+- **A line per decision is not a line per step.** Between two decisions the log is silent. The input and the decision are enough to follow a pure core, because the same input always gives the same decision ([Axiom 7](../chapter2/axiom-07-pure-functions.md)).
+
+- **Sync logging makes the caller wait.** For most code that is too short to notice. If the disk or whatever reads the output is slow, the program is slow with it.
+
+## When NOT to
+
+- **A decision taken a million times.** A batch that decides per row gets one line with the totals, plus one for each row that failed.
+- **While you are debugging.** A quick `logger.LogDebug("here")` is fine on your machine. It doesn't get merged.
+- **A small script** you run yourself and watch. You are the safety net.
+
+---
+
+## Scope
+
+Logging as code: who logs, what, and through which function. How a line is written is included only where it decides whether the line exists after a crash. Collecting, storing, searching and alerting are operations, and out of scope for this book. Which logging library to use is a dated choice that belongs in an ADR.
+
+## Open questions
+
+- **Tracing and metrics.** Do they follow the same rules, or does the framework measure most of it already?
+- **The line that sums up the request.** Does every entry point get one? Is it a log line, or is it what a trace already records?
+
+---
+
+## References
+
+[1] **OWASP**, *Logging Cheat Sheet*. What to log, what to keep out of a log (*Data to exclude*), and why audit trails and security logs are often kept apart.
+<https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html>
+
+[2] **Logback**, *Manual, chapter 8: Mapped Diagnostic Context*. How per-thread context works, and why every `put` needs its `remove`.
+<https://logback.qos.ch/manual/mdc.html>
+
+[3] **SLF4J**, *User manual*, "Fluent Logging API". `addKeyValue`, used in the Java examples.
+<https://www.slf4j.org/manual.html#fluent>
+
+[4] **Microsoft**, *Compile-time logging source generation*. `[LoggerMessage]`, used in the C# examples; it also avoids boxing and parses the message once.
+<https://learn.microsoft.com/dotnet/core/extensions/logging/source-generation>
+
+[5] **D. Yuan, S. Park, Y. Zhou**, *Characterizing Logging Practices in Open-Source Software*, ICSE 2012. How often log messages are changed after the fact, and why.
+<https://cs.uwaterloo.ca/~m2nagapp/courses/CS846/1171/papers/yuan_icse12.pdf>
+
+[6] **D. Yuan et al.**, *Be Conservative: Enhancing Failure Diagnosis with Proactive Logging*, OSDI 2012. 250 real failures, and what a missing message costs.
+<https://www.eecg.utoronto.ca/~yuan/papers/osdi12-errlog.pdf>
+
+[7] **Q. Fu et al.**, *Where Do Developers Log? An Empirical Study on Logging Practices in Industry*, ICSE 2014. The other two kinds are assertion checks and observing points.
+<https://www.microsoft.com/en-us/research/publication/developers-log-empirical-study-logging-practices-industry-2/>
+
+[8] **Microsoft**, *CA2254: Template should be a static expression*.
+<https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2254>
+
+[9] **B. Leach**, *Fast and flexible observability with canonical log lines*, Stripe, 2019. Where the name comes from.
+<https://stripe.com/blog/canonical-log-lines>
+
+[10] **Amazon**, *Instrumenting distributed systems for operational visibility*. "Emit one request log entry for every unit of work."
+<https://aws.amazon.com/builders-library/instrumenting-distributed-systems-for-operational-visibility/>
+
+[11] **C. Majors**, *Logs vs Structured Events*, 2019. The strong version: "one event per request per service" instead of log lines. For the name *wide event* and a practical guide, see J. Morrell, [*A Practitioner's Guide to Wide Events*](https://jeremymorrell.dev/blog/a-practitioners-guide-to-wide-events/).
+<https://charity.wtf/2019/02/05/logs-vs-structured-events/>
+
+[12] **Serilog**, *Serilog.AspNetCore*, "Request logging". One event per request, to which other code can add fields. For Java I found nothing as established; a filter does the same.
+<https://github.com/serilog/serilog-aspnetcore>
+
+[13] **Linux manual**, *write(2)*, "Notes".
+<https://man7.org/linux/man-pages/man2/write.2.html>
+
+[14] **Log4j**, *Asynchronous loggers*. The benefits and drawbacks of async; it also recommends writing audit messages synchronously.
+<https://logging.apache.org/log4j/2.x/manual/async.html>
+
+[15] **Serilog**, *Serilog.Sinks.Async*. What happens when the buffer is full, and `blockWhenFull`.
+<https://github.com/serilog/serilog-sinks-async>
+
+[16] **Logback**, *Manual, chapter 4: Appenders*, "AsyncAppender".
+<https://logback.qos.ch/manual/appenders.html>
+
+[17] **Microsoft**, *ConsoleLoggerQueueFullMode*. Wait or drop, for the .NET console logger.
+<https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.console.consoleloggerqueuefullmode>
+
+---
+
+← Previous: [Chapter 5 — Concurrency](../chapter5/README.md) · Next: [Chapter 7 — Plays](../chapter7/README.md) →

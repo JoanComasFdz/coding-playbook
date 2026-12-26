@@ -244,6 +244,7 @@ In practice:
 
 - **The pure core gets function tests.** Decisions over immutable values need no setup and no mocks. Every edge case of a rule is one more test.
 - **The shell gets component tests.** Controllers, event subscriptions, background services, mappers and database access are the shell. They hold no decisions of their own, so they are never tested with their dependencies mocked. A component test runs them for real. The one part of the shell that is also tested on its own is a named query, and only against a real database (see *Persistence tests*).
+- **Log lines are never tested.** A test that a caller logged the right values repairs a function that lets it log the wrong ones ([Chapter 6](../chapter6/README.md#nobody-checks-a-log-line)). An audit trail is a feature, and is tested like one.
 - **Nothing mocked in between.** The jump from a function test to a component test is big on purpose: a test either checks business logic, or it runs real plumbing against real dependencies. A test of one class with mocks around it does neither (see *Why*, point 2).
 - **Component tests run the component in-process, with real dependencies.** For a service, the test hosts it and calls its endpoints. For a library, it calls its public API. Its own dependencies (the database, the message broker) run for real, in containers. Only systems owned by others are replaced, by simulators that behave like them at the protocol level (see *Simulators*).
 - **The component test is a black box, all the way.** It talks to the component only through the component's API. It never bypasses the component: no reading the database to check a result (ask the component), no SQL scripts or side tools to prepare data (create it through the component). And it never bypasses the component's dependencies: the database and the message broker (a real RabbitMQ, for example) run for real; only systems owned by others become simulators. This makes the component API-first: whatever a test needs to set up, the component offers through its own API.
@@ -293,13 +294,13 @@ A simulator is only as good as its likeness. **Contract tests** keep it honest: 
 
 ## Persistence tests
 
-A query that needs a second read to understand gets a name, a function of its own ([Chapter 7, row 9](../chapter7/README.md#objective-by-objective)). A named query gets a **persistence test**: the query, run against a real database, with nothing mocked. That test is also its documentation. Whoever reads it sees which rows go in and what comes out, without decoding the query's DSL.
+A query that needs a second read to understand gets a name, a function of its own ([Chapter 8, row 9](../chapter8/README.md#objective-by-objective)). A named query gets a **persistence test**: the query, run against a real database, with nothing mocked. That test is also its documentation. Whoever reads it sees which rows go in and what comes out, without decoding the query's DSL.
 
 This is not a fifth level next to function, component, product and solution. It tests one part of the shell, and the component tests still cover the same path end to end. It is also not the test *Why*, point 2 rejects: that one replaces the database with a mock, this one runs against the real database.
 
 ### Where a query lives
 
-A query is declared at the deepest scope its users share, like anything else ([Axiom 10](../chapter2/axiom-10-connascence.md#definitions): high locality makes strong connascence tolerable). In a [vertical slice](../chapter6/02-vertical-slices.md), that is inside the function that uses it, or a class next to it in the same slice. Never a central package of one repository per table. Fragments that several queries really share, such as a condition, go in one place of their own, and only when they share knowledge, not just shape ([Axiom 9](../chapter2/axiom-09-cohesion.md#what-dry-is-for)).
+A query is declared at the deepest scope its users share, like anything else ([Axiom 10](../chapter2/axiom-10-connascence.md#definitions): high locality makes strong connascence tolerable). In a [vertical slice](../chapter7/02-vertical-slices.md), that is inside the function that uses it, or a class next to it in the same slice. Never a central package of one repository per table. Fragments that several queries really share, such as a condition, go in one place of their own, and only when they share knowledge, not just shape ([Axiom 9](../chapter2/axiom-09-cohesion.md#what-dry-is-for)).
 
 Which of the two a query lands in depends on how well its DSL reads:
 
