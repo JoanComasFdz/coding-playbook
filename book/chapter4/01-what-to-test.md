@@ -293,13 +293,13 @@ A simulator is only as good as its likeness. **Contract tests** keep it honest: 
 
 ## Persistence tests
 
-A query that needs a second read to understand gets a name, a function of its own ([Chapter 7, row 9](../chapter7/README.md#objective-by-objective)). A named query gets a **persistence test**: the query, run against a real database, with nothing mocked. That test is also its documentation. Whoever reads it sees which rows go in and what comes out, without decoding the query's DSL.
+A query that needs a second read to understand gets a name, a function of its own ([Chapter 8, row 9](../chapter8/README.md#objective-by-objective)). A named query gets a **persistence test**: the query, run against a real database, with nothing mocked. That test is also its documentation. Whoever reads it sees which rows go in and what comes out, without decoding the query's DSL.
 
 This is not a fifth level next to function, component, product and solution. It tests one part of the shell, and the component tests still cover the same path end to end. It is also not the test *Why*, point 2 rejects: that one replaces the database with a mock, this one runs against the real database.
 
 ### Where a query lives
 
-A query is declared at the deepest scope its users share, like anything else ([Axiom 10](../chapter2/axiom-10-connascence.md#definitions): high locality makes strong connascence tolerable). In a [vertical slice](../chapter6/02-vertical-slices.md), that is inside the function that uses it, or a class next to it in the same slice. Never a central package of one repository per table. Fragments that several queries really share, such as a condition, go in one place of their own, and only when they share knowledge, not just shape ([Axiom 9](../chapter2/axiom-09-cohesion.md#what-dry-is-for)).
+A query is declared at the deepest scope its users share, like anything else ([Axiom 10](../chapter2/axiom-10-connascence.md#definitions): high locality makes strong connascence tolerable). In a [vertical slice](../chapter7/02-vertical-slices.md), that is inside the function that uses it, or a class next to it in the same slice. Never a central package of one repository per table. Fragments that several queries really share, such as a condition, go in one place of their own, and only when they share knowledge, not just shape ([Axiom 9](../chapter2/axiom-09-cohesion.md#what-dry-is-for)).
 
 Which of the two a query lands in depends on how well its DSL reads:
 

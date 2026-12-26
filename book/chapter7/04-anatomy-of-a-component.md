@@ -98,7 +98,7 @@ Java has no assembly boundary. Package-private access stops at the package, and 
 
 ## Still to write
 
-From the scope in the [Chapter 6 README](README.md):
+From the scope in the [Chapter 7 README](README.md):
 
 - **How to design the API first,** as [Chapter 4](../chapter4/README.md) requires of component tests.
 - **The entry points** (and use cases, where one is needed) as ordinary classes, and **the core's static modules.**
