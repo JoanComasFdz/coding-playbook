@@ -3,7 +3,7 @@
 **One timeline owns a piece of state. Every other timeline sends it messages and never touches the state. The owner takes the messages one at a time and applies each with a pure function. Only the order in which messages arrive can vary.**
 
 - It is Van Roy's *message-passing concurrency*, which he calls "the correct default for general-purpose concurrent programming instead of shared-state concurrency" [1].
-- In code it is a [Stateful Shell](../chapter2/axiom-27-stateful-shell.md) whose events come from a mailbox: the loop is the owner, and its pure transition is the only thing that changes the state.
+- In code it is a [Stateful Shell](../chapter2/axiom-28-stateful-shell.md) whose events come from a mailbox: the loop is the owner, and its pure transition is the only thing that changes the state.
 - Some databases are built the same way. Kleppmann and Riccomini describe systems that "execute only one transaction at a time, in serial order, on a single thread", which removes the concurrency instead of controlling it [4].
 - Use it for in-memory state that many timelines update: a live board, a running total, a cache that a background job refreshes.
 
@@ -11,10 +11,10 @@
 
 ## Definitions
 
-- **Owner:** the one timeline allowed to change the state. It runs a loop: take the next message, apply it, repeat ([Axiom 27](../chapter2/axiom-27-stateful-shell.md#definitions)).
-- **Message:** an immutable value ([Axiom 3](../chapter2/axiom-03-immutability.md)) that says what happened or what is asked. A closed set of messages is a [discriminated union](../chapter2/axiom-22-discriminated-unions.md).
+- **Owner:** the one timeline allowed to change the state. It runs a loop: take the next message, apply it, repeat ([Axiom 28](../chapter2/axiom-28-stateful-shell.md#definitions)).
+- **Message:** an immutable value ([Axiom 4](../chapter2/axiom-04-immutability.md)) that says what happened or what is asked. A closed set of messages is a [discriminated union](../chapter2/axiom-23-discriminated-unions.md).
 - **Mailbox:** the queue between senders and owner. Any timeline can put a message in; only the owner takes them out.
-- **Transition:** the pure function `Apply(state, message) → state` ([Axiom 25](../chapter2/axiom-25-state-machines.md)). The owner calls it; no one else does.
+- **Transition:** the pure function `Apply(state, message) → state` ([Axiom 26](../chapter2/axiom-26-state-machines.md)). The owner calls it; no one else does.
 - **Snapshot:** the owner can publish its latest state as an immutable value for others to read. Many readers, one writer: a reader holds a value that can't change, even while the owner moves on.
 
 The shape is old: it is the [actor model](https://en.wikipedia.org/wiki/Actor_model) [2], and Erlang builds whole systems out of it [3]. What this book takes from it is the minimum: one owner, a mailbox, a pure transition.
@@ -48,7 +48,7 @@ A live board shows how many boxes are at each depot. Events from many request th
 ```csharp
 public abstract record BoardMessage
 {
-    // Match, as in Axiom 22
+    // Match, as in Axiom 23
 }
 public sealed record BoxArrived(DepotId Depot)
     : BoardMessage;
@@ -190,9 +190,9 @@ Step up to [Model 3](04-shared-state.md) when:
 
 Don't use this model:
 
-- **For state that belongs to one request or one run.** That is a [Session Context](../chapter2/axiom-26-session-context.md), passed explicitly and never shared.
+- **For state that belongs to one request or one run.** That is a [Session Context](../chapter2/axiom-27-session-context.md), passed explicitly and never shared.
 - **When nothing is shared over time.** Work that is split, done and joined is [Model 1](02-deterministic-concurrency.md). An owner adds a loop, a mailbox and a lifetime to manage.
-- **When an actor framework is already the runtime.** If supervision, distribution or durable mailboxes are requirements, a framework that provides them is the owner ([Axiom 27](../chapter2/axiom-27-stateful-shell.md#problem--forces) weighs the same choice).
+- **When an actor framework is already the runtime.** If supervision, distribution or durable mailboxes are requirements, a framework that provides them is the owner ([Axiom 28](../chapter2/axiom-28-stateful-shell.md#problem--forces) weighs the same choice).
 
 ---
 

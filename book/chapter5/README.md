@@ -19,10 +19,10 @@
 
 ## Two dimensions
 
-Chapter 2 already brushed against time twice:
+[Chapter 2](../chapter2/README.md) already brushed against time twice:
 
-- **The pure/impure split is a split in time.** A pure function ([Axiom 6](../chapter2/axiom-06-pure-functions.md)) gives the same result whenever, however often and on whichever thread it runs: it is timeless. An impure one ([Axiom 5](../chapter2/axiom-05-impure-functions.md)) depends on *when* it runs and on what ran before it. Normand calls such a sequence of actions a *timeline* [4].
-- **[Connascence of Timing](../chapter2/axiom-09-connascence.md#definitions)** is the coupling Chapter 2 named and set aside: two units that must agree on how their steps interleave. This chapter is where it lands.
+- **The pure/impure split is a split in time.** A pure function ([Axiom 7](../chapter2/axiom-07-pure-functions.md)) gives the same result whenever, however often and on whichever thread it runs: it is timeless. An impure one ([Axiom 6](../chapter2/axiom-06-impure-functions.md)) depends on *when* it runs and on what ran before it. Normand calls such a sequence of actions a *timeline* [4].
+- **[Connascence of Timing](../chapter2/axiom-10-connascence.md#definitions)** is the coupling [Chapter 2](../chapter2/README.md) named and set aside: two units that must agree on how their steps interleave. This chapter is where it lands.
 
 Two words get mixed up here, and the difference matters:
 
@@ -44,14 +44,14 @@ Parallelism is an execution choice, made for speed. Concurrency is where the bug
 
 Nondeterminism alone is harmless. Two independent timelines can run in any order and still give one answer. It turns into a bug when the order *shows*. Van Roy calls this **observable nondeterminism**, and gives it its everyday name: "Observable nondeterminism is sometimes called a race condition" [3].
 
-A race needs three things at once, as [Axiom 3](../chapter2/axiom-03-immutability.md#why) says: data **shared** between timelines, data that is **mutable**, and at least one timeline **writing** it. Goetz states the same rule for Java: "Whenever more than one thread accesses a given state variable, and one of them might write to it, they all must coordinate their access to it using synchronization" [9]. And he gives the three ways out:
+A race needs three things at once, as [Axiom 4](../chapter2/axiom-04-immutability.md#why) says: data **shared** between timelines, data that is **mutable**, and at least one timeline **writing** it. Goetz states the same rule for Java: "Whenever more than one thread accesses a given state variable, and one of them might write to it, they all must coordinate their access to it using synchronization" [9]. And he gives the three ways out:
 
 > "If multiple threads access the same mutable state variable without appropriate synchronization, your program is broken. There are three ways to fix it:
 > - Don't share the state variable across threads;
 > - Make the state variable immutable; or
 > - Use synchronization whenever accessing the state variable." [9]
 
-Every model in this chapter is one of those fixes, placed where it costs least. [Models 0](01-sequential.md) to [2](03-one-owner.md) don't share mutable state; [Axiom 3](../chapter2/axiom-03-immutability.md) makes it immutable; [Model 3](04-shared-state.md) confines the synchronization to one small, visible place.
+Every model in this chapter is one of those fixes, placed where it costs least. [Models 0](01-sequential.md) to [2](03-one-owner.md) don't share mutable state; [Axiom 4](../chapter2/axiom-04-immutability.md) makes it immutable; [Model 3](04-shared-state.md) confines the synchronization to one small, visible place.
 
 ---
 
@@ -141,7 +141,7 @@ Replication is system topology, so this book stops here. Both techniques are usu
 [3] **Peter Van Roy**, *Programming Paradigms for Dummies: What Every Programmer Should Know*, 2009. Paradigms ordered by whether they can express observable nondeterminism and named state; message passing as the right default over shared state. The full treatment is in Van Roy and Haridi, *Concepts, Techniques, and Models of Computer Programming*, MIT Press, 2004, chapters 4, 5 and 8.
 <https://webperso.info.ucl.ac.be/~pvr/VanRoyChapter.pdf>
 
-[4] **Eric Normand**, *Grokking Simplicity*, Manning Publications, 2021. Also cited in [Axiom 5](../chapter2/axiom-05-impure-functions.md) and [Axiom 6](../chapter2/axiom-06-pure-functions.md). Chapters 15 to 17 draw actions on timelines, and work through isolating them, sharing resources between them and coordinating them.
+[4] **Eric Normand**, *Grokking Simplicity*, Manning Publications, 2021. Also cited in [Axiom 6](../chapter2/axiom-06-impure-functions.md) and [Axiom 7](../chapter2/axiom-07-pure-functions.md). Chapters 15 to 17 draw actions on timelines, and work through isolating them, sharing resources between them and coordinating them.
 <https://www.manning.com/books/grokking-simplicity>
 
 [5] **Marc Shapiro, Nuno Preguiça, Carlos Baquero and Marek Zawirski**, *Conflict-free Replicated Data Types*, SSS 2011, LNCS 6976, pp. 386–400; extended as INRIA research report RR-7687, 2011. Strong Eventual Consistency, and the two sufficient conditions for it: a merge that is a least upper bound in a semilattice (commutative, idempotent, associative), or operations that commute.

@@ -37,12 +37,12 @@ Nothing observable, as long as the children share nothing mutable. Each child de
 These are the ways a child shares something without anyone deciding it should. Each one moves the code to [Model 3](04-shared-state.md):
 
 - **A shared resource.** One database context or connection for all the children. These are built for one unit of work at a time.
-- **A shared collection or counter.** Children that add their results to one list, or increment one total, instead of returning them. That includes a mutable local captured by a lambda ([Axiom 6](../chapter2/axiom-06-pure-functions.md#static-is-not-shared-state)).
-- **A singleton with a field.** A service registered once and used by every child is one instance shared by all of them ([Axiom 6](../chapter2/axiom-06-pure-functions.md#static-is-not-shared-state)).
+- **A shared collection or counter.** Children that add their results to one list, or increment one total, instead of returning them. That includes a mutable local captured by a lambda ([Axiom 7](../chapter2/axiom-07-pure-functions.md#static-is-not-shared-state)).
+- **A singleton with a field.** A service registered once and used by every child is one instance shared by all of them ([Axiom 7](../chapter2/axiom-07-pure-functions.md#static-is-not-shared-state)).
 - **Overlapping data.** Two units that write the same row are not independent, whatever the code looks like.
 - **A child that is never joined.** A task started and not awaited ("fire and forget") outlives the scope. Its effects interleave with whatever comes next, and its failure is lost.
 
-And one that doesn't race but still breaks: **context that doesn't follow.** State kept per thread (a thread-local, a logging context) may not reach the children. Passing context explicitly ([Axiom 26](../chapter2/axiom-26-session-context.md)) avoids the question.
+And one that doesn't race but still breaks: **context that doesn't follow.** State kept per thread (a thread-local, a logging context) may not reach the children. Passing context explicitly ([Axiom 27](../chapter2/axiom-27-session-context.md)) avoids the question.
 
 ---
 
@@ -129,7 +129,7 @@ public ShippingQuote quoteShipping(OrderId id)
 </tr>
 </table>
 
-The sandwich of [Axiom 13](../chapter2/axiom-13-impureim.md) is unchanged: the gather step has become concurrent, and `ChooseQuote` never sees a task. Both versions keep rule 1: every child is joined. The C# version also passes cancellation to every read (rule 3). Neither cancels the siblings when one read fails, and neither sets a deadline: that takes a few more lines, or a library built for structured concurrency. Which one to use is a choice for a Play or an ADR. The shape is what this model is about.
+The sandwich of [Axiom 14](../chapter2/axiom-14-impureim.md) is unchanged: the gather step has become concurrent, and `ChooseQuote` never sees a task. Both versions keep rule 1: every child is joined. The C# version also passes cancellation to every read (rule 3). Neither cancels the siblings when one read fails, and neither sets a deadline: that takes a few more lines, or a library built for structured concurrency. Which one to use is a choice for a Play or an ADR. The shape is what this model is about.
 
 ### Independent units
 
@@ -137,8 +137,8 @@ Each child is a whole sandwich: it gathers, decides and acts on data no other ch
 
 - **its own resources:** its own database context, created inside the child;
 - **disjoint data:** one tracker per plan and box, so no two children write the same row;
-- **an outcome as a value:** each child returns a `Result` ([Axiom 17](../chapter2/axiom-17-result.md)) that the parent collects, instead of writing to a shared list or logging and carrying on;
-- **idempotent transitions:** when one child fails and the event is delivered again, the children that already succeeded run again. Their `Decide` must answer `NoChange` for an event they have already applied ([Axiom 25](../chapter2/axiom-25-state-machines.md)).
+- **an outcome as a value:** each child returns a `Result` ([Axiom 18](../chapter2/axiom-18-result.md)) that the parent collects, instead of writing to a shared list or logging and carrying on;
+- **idempotent transitions:** when one child fails and the event is delivered again, the children that already succeeded run again. Their `Decide` must answer `NoChange` for an event they have already applied ([Axiom 26](../chapter2/axiom-26-state-machines.md)).
 
 [Model 0](01-sequential.md) is usually the better answer for this shape: one gather and one act for all the units, and the four requirements above disappear.
 

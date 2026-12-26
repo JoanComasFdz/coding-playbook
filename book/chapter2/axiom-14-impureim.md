@@ -1,4 +1,4 @@
-# Axiom 13 — Impureim
+# Axiom 14 — Impureim
 
 **Effects at the edges, decisions in the middle: read the world, decide with pure functions, then write the world.**
 
@@ -6,13 +6,13 @@
 - The **core** is the pure part. It *decides*, and touches nothing outside its parameters and its return value.
 - The picture is a sandwich: impure, pure, impure. A request, message or job is one sandwich.
 
-[Axiom 4](axiom-04-side-effects.md) named the effects, [Axiom 5](axiom-05-impure-functions.md) the functions that carry them, [Axiom 6](axiom-06-pure-functions.md) their opposite, and [Axiom 7](axiom-07-honest-total-signatures.md) the signature the core must have. This axiom puts those pieces into one shape. It is a concept, not a construct: it shows the target the rest of this chapter builds toward, so it stays short.
+[Axiom 5](axiom-05-side-effects.md) named the effects, [Axiom 6](axiom-06-impure-functions.md) the functions that carry them, [Axiom 7](axiom-07-pure-functions.md) their opposite, and [Axiom 8](axiom-08-honest-total-signatures.md) the signature the core must have. This axiom puts those pieces into one shape. It is a concept, not a construct: it shows the target the rest of this chapter builds toward, so it stays short.
 
 The name is Mark Seemann's: *impureim* is his contraction of impure/pure/impure [1].
 
 > **A note on the name.** Gary Bernhardt calls the same split *functional core, imperative shell* [2], and that is the name most people know: talks, blog posts and sites like functional-architecture.org use it. This book says *impure* shell instead, on purpose. [*Imperative*](https://en.wikipedia.org/wiki/Imperative_programming) is a style: statements that change state step by step. *Impure* is a property: the code has effects. The two often go together, but not always. A Haskell shell is written functionally and is still impure, and a loop that sums a list into a local variable is imperative and still pure. What matters for the split is the effects, not the style, so this book names the effects and leaves the shell's style to you. Seemann's *impureim* makes the same choice. Eric Normand draws the split as actions around calculations [3], and [Ports and Adapters](https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)) is the same idea seen from the boundary: in Haskell, the type system forces IO to the edges and keeps the core pure [5]. [Chapter 7](../chapter7/README.md) compares the two in full.
 
-Through [Axiom 9](axiom-09-connascence.md)'s lens, the sandwich improves the *locality* of a [Connascence of Execution](axiom-09-connascence.md#connascence-of-execution-coe). The gather → decide → act order, which would otherwise be scattered through a call tree, gets one visible home. A wrong order can still be written, but a reader sees the whole order in one place.
+Through [Axiom 10](axiom-10-connascence.md)'s lens, the sandwich improves the *locality* of a [Connascence of Execution](axiom-10-connascence.md#connascence-of-execution-coe). The gather → decide → act order, which would otherwise be scattered through a call tree, gets one visible home. A wrong order can still be written, but a reader sees the whole order in one place.
 
 ---
 
@@ -23,7 +23,7 @@ Through [Axiom 9](axiom-09-connascence.md)'s lens, the sandwich improves the *lo
 A unit of work that fits the shape runs three steps, in this order:
 
 - **Gather (impure).** Read what the world holds right now: the database row, the queued message, the HTTP request body, the current time, the configuration. Each read returns a value. Nothing is decided yet.
-- **Decide (pure).** Turn those values into a result: validate, apply the rules, work out what should change. No I/O, no clock, no logging, and no `throw` on bad input: every outcome is named in the return type ([Axiom 7](axiom-07-honest-total-signatures.md)).
+- **Decide (pure).** Turn those values into a result: validate, apply the rules, work out what should change. No I/O, no clock, no logging, and no `throw` on bad input: every outcome is named in the return type ([Axiom 8](axiom-08-honest-total-signatures.md)).
 - **Act (impure).** Carry out the decision: save the row, publish the message, write the response, log. Nothing is left to decide.
 
 **The shell is all the code with effects.** The **boundary** is the line where a component meets what it doesn't control: its callers, its framework, the database, the clock. The shell is the code on that line. An **entry point** is a shell method the framework calls: a controller action, an event subscription, a background service, a command-line command.
@@ -40,7 +40,7 @@ Start with the whole shell in the entry point. A controller that receives a `DbC
 
 **Use case.** A shell method that runs one whole unit of work, for one goal of one actor: a user, another system, or time. Entry points call it, and each turns its result into what its framework expects: an HTTP status code, an ACK or a NACK.
 
-- **When it earns its place.** Two entry points run the same unit of work: a user cancels a subscription from the UI, and a nightly job cancels it the same way. Two triggers for the same goal can already justify one. Before you extract it, keep [Axiom 8](axiom-08-cohesion.md#what-dry-is-for) in mind: share the pure decision first, and make sure the two entry points do the same thing for the same reason, not just something that looks alike ([Axiom 8](axiom-08-cohesion.md#wait-before-you-share)).
+- **When it earns its place.** Two entry points run the same unit of work: a user cancels a subscription from the UI, and a nightly job cancels it the same way. Two triggers for the same goal can already justify one. Before you extract it, keep [Axiom 9](axiom-09-cohesion.md#what-dry-is-for) in mind: share the pure decision first, and make sure the two entry points do the same thing for the same reason, not just something that looks alike ([Axiom 9](axiom-09-cohesion.md#wait-before-you-share)).
 - **No interface, no port.** By default, a static method that takes everything it needs as parameters: the dependencies the entry point already received (a `DbContext`, a publisher) and the request turned into values. Never the framework's own types, such as the `HttpContext`, or only that one entry point could call it. `static` doesn't make it pure: every effect still comes in through a parameter, never from a static field or a global ([Axiom 1](axiom-01-explicit-over-implicit.md)), and it lives in the shell, apart from the core's modules. When the dependencies grow too many to pass, a plain class with constructor injection does the same job.
 - **A use case never calls another.** Chaining two whole units of work interleaves their effects (see *Why*, point 4). Two units of work share a pure decision or a query, not a whole use case.
 - **Or it is the whole application.** A command-line tool runs one long process: many steps, many dependencies, one command that starts it. An entry point can't hold that and stay readable, and the framework's types would leak into every step. The process then lives in a use case in a library, and the entry point becomes a thin adapter: it turns what the user typed into values, calls the use case, and turns its result into an exit code. A web server or a desktop GUI added later is one more thin adapter on the same use case. This is the oldest reason for the split: Cockburn's Ports and Adapters lets an application be driven equally by users, programs, tests or batch scripts [9], and Fowler's Service Layer puts an application's operations behind one boundary because each kind of interface would otherwise repeat them [10]. It is still a use case: one unit of work, for one goal, so every rule above holds. One entry point and a long process are the reason, not a guess that more entry points will come.
@@ -60,7 +60,7 @@ Either end of the shell can be empty. A query reads, decides and returns, with n
 
 You recognize the shape by the core's signature: its parameters are the gathered values, and its return value is everything the act step needs. If the core reads the clock, logs, or throws on bad input, the sandwich collapses back into a mixed function.
 
-**The core and the shell use classes differently.** The core is `static` functions over immutable data ([Axiom 6](axiom-06-pure-functions.md)), grouped in static classes that work as modules ([Axiom 2](axiom-02-data-is-not-behavior.md)). The shell is ordinary object-oriented code: a controller is a class, its dependencies (a `DbContext`, an HTTP client) arrive through its constructor, and it holds state where state is needed, such as a cache or a connection. Nothing in this book takes classes, dependency injection or state away from the shell. They just stay out of the core. **The framework shapes the shell's entry points; this book shapes what runs inside them.** A controller, an event subscription, a background worker or a UI callback has the signature, attributes and lifecycle its framework requires ([Axiom 2](axiom-02-data-is-not-behavior.md#when-not-to)). Behind that entry point, the shell's steps and the core's decisions follow these axioms.
+**The core and the shell use classes differently.** The core is `static` functions over immutable data ([Axiom 7](axiom-07-pure-functions.md)), grouped in static classes that work as modules ([Axiom 3](axiom-03-data-is-not-behavior.md)). The shell is ordinary object-oriented code: a controller is a class, its dependencies (a `DbContext`, an HTTP client) arrive through its constructor, and it holds state where state is needed, such as a cache or a connection. Nothing in this book takes classes, dependency injection or state away from the shell. They just stay out of the core. **The framework shapes the shell's entry points; this book shapes what runs inside them.** A controller, an event subscription, a background worker or a UI callback has the signature, attributes and lifecycle its framework requires ([Axiom 3](axiom-03-data-is-not-behavior.md#when-not-to)). Behind that entry point, the shell's steps and the core's decisions follow these axioms.
 
 The shape is an older rule, lifted one level. **[Command–query separation](https://en.wikipedia.org/wiki/Command%E2%80%93query_separation)** (CQS) asks each *method* to either return a value (a query) or change state (a command), never both [4]. Impureim draws the same line around the whole unit of work: gather is all query, act is all command, and the line between them is a step boundary rather than a naming convention per method. The core goes further than CQS asks: a CQS query may still read mutable state, while the core reads nothing outside its parameters.
 
@@ -160,7 +160,7 @@ Impureim removes none of the effects. The program still reads the cart, prices i
 With no hidden inputs and no hidden outputs, the signature says everything the function does. Every richer tool this book builds from here on (types that name every outcome, values that can't be invalid) depends on that, so all of them go into the core. None of them can be applied to a function that mixes effects with logic.
 
 **2. The core is tested with values, and the shell has nothing left to decide.**
-The core gets the plain tests of [Axiom 6](axiom-06-pure-functions.md#why) (point 3): inputs in, output checked. The shell only moves values between the world and the core, so it is covered by component tests against real dependencies ([Chapter 4](../chapter4/README.md)), not by stubbing each call. Case coverage and effect simulation end up in different tests, and each can be done well.
+The core gets the plain tests of [Axiom 7](axiom-07-pure-functions.md#why) (point 3): inputs in, output checked. The shell only moves values between the world and the core, so it is covered by component tests against real dependencies ([Chapter 4](../chapter4/README.md)), not by stubbing each call. Case coverage and effect simulation end up in different tests, and each can be done well.
 
 **3. Each question has one place to look.**
 "Where does this time come from?" The gather. "What happens if this save fails?" The act. "Does this decision handle an empty cart?" The core. In an interleaved body, every question means scanning the whole body.
@@ -169,9 +169,9 @@ The core gets the plain tests of [Axiom 6](axiom-06-pure-functions.md#why) (poin
 Two pure decisions combine into one larger pure decision, and the shell around them is still one gather and one act. Sandwiches don't compose that way: chaining them interleaves effects again. So grow the core and keep the shell thin. A shell may call another shell as one gather or act step, if it owns the order and the step returns every outcome it needs; a read that depends on a decision is a second round inside one shell (see *Definitions*).
 
 **5. A boundary follows a reason to change, not a technical role.**
-A new class, layer or interface costs a name, a signature and a jump for the reader. It pays for that when it has a reason to change that its caller doesn't have ([Axiom 8](axiom-08-cohesion.md)). Drawing it by role instead, because every entry point "needs a service", fails in two opposite ways:
+A new class, layer or interface costs a name, a signature and a jump for the reader. It pays for that when it has a reason to change that its caller doesn't have ([Axiom 9](axiom-09-cohesion.md)). Drawing it by role instead, because every entry point "needs a service", fails in two opposite ways:
 
-- **It splits what changes together.** A service that only forwards to a repository changes whenever its caller does. It repeats the same names and types one step further away ([Axiom 9](axiom-09-connascence.md)) and hides no decision.
+- **It splits what changes together.** A service that only forwards to a repository changes whenever its caller does. It repeats the same names and types one step further away ([Axiom 10](axiom-10-connascence.md)) and hides no decision.
 - **It joins what changes apart.** Ten event handlers that all forward to one service put ten reasons to change in one class, with the dependencies of all ten in its constructor.
 
 The usual remaining reason for the service is a place to put a mock, and a pure core doesn't need one. A class that hides a system owned by others, or serves callers you don't control, does pay. The history shows which case you have: a class that nearly always changes with its caller separates nothing, and a class that changes for every feature joins too much.
@@ -202,7 +202,7 @@ Two cases where the shape would be ceremony (see the [decisions-vs-ceremony test
 [2] **Gary Bernhardt**, *Functional Core, Imperative Shell*, Destroy All Software screencast, 12 July 2012. The same split under the name most people know: "This functional core is surrounded by a shell of imperative code."
 <https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell>
 
-[3] **Eric Normand**, *Grokking Simplicity*, Manning Publications, 2021. Also cited in [Axiom 5](axiom-05-impure-functions.md) and [Axiom 6](axiom-06-pure-functions.md). Its recurring picture of actions at the edges and calculations in the middle, with data flowing between them, is the same shape.
+[3] **Eric Normand**, *Grokking Simplicity*, Manning Publications, 2021. Also cited in [Axiom 6](axiom-06-impure-functions.md) and [Axiom 7](axiom-07-pure-functions.md). Its recurring picture of actions at the edges and calculations in the middle, with data flowing between them, is the same shape.
 <https://www.manning.com/books/grokking-simplicity>
 
 [4] **Bertrand Meyer**, *Object-Oriented Software Construction* (2nd ed.), Prentice Hall, 1997. The source of **command–query separation**: a method either returns a value or changes observable state, never both.
@@ -225,4 +225,4 @@ Two cases where the shape would be ceremony (see the [decisions-vs-ceremony test
 
 ---
 
-← Previous: [Axiom 12 — Pattern matching](axiom-12-pattern-matching.md) · Next: [Axiom 14 — Maybe](axiom-14-maybe.md) →
+← Previous: [Axiom 13 — Pattern matching](axiom-13-pattern-matching.md) · Next: [Axiom 15 — Maybe](axiom-15-maybe.md) →

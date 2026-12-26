@@ -8,95 +8,97 @@ The first five sections can be checked by reading the code. The last one can't, 
 
 ## Data
 
-- **Data is immutable records.** No setters, immutable collections all the way down; a change is a new value (a `withStatus(…)` method that returns a new record). ([Axiom 3][A3])
-- **Business logic never mixes data and behavior.** Records hold data, functions hold behavior. Only two kinds of code mix them: code a framework shapes (controllers, event subscriptions, background workers, UI handlers, ORM entities, DTOs), and shell classes that hold a resource (a connection, a cache). ([Axiom 2][A2])
-- **Name data with nouns, functions with verbs, private helpers included.** `Cart`, `calculateTotal`, never `total`. `is`/`has`/`can` predicates, `toX`/`fromX` conversions and an `of` that always builds its own type (`Cart.of(lines)`) count as verbs. Exceptions: names a language or framework gives you (`hashCode()`), and DSLs (`from`, `where`, `given`). ([Axiom 2][A2])
+- **Data is immutable records.** No setters, immutable collections all the way down; a change is a new value (a `withStatus(…)` method that returns a new record). ([Axiom 4][A4])
+- **Business logic never mixes data and behavior.** Records hold data, functions hold behavior. Only two kinds of code mix them: code a framework shapes (controllers, event subscriptions, background workers, UI handlers, ORM entities, DTOs), and shell classes that hold a resource (a connection, a cache). ([Axiom 3][A3])
+- **Name data with nouns, functions with verbs, private helpers included.** `Cart`, `calculateTotal`, never `total`. `is`/`has`/`can` predicates, `toX`/`fromX` conversions and an `of` that always builds its own type (`Cart.of(lines)`) count as verbs. Exceptions: names a language or framework gives you (`hashCode()`), and DSLs (`from`, `where`, `given`). ([Axiom 3][A3])
 - **A name never mentions logging, tracing or metrics:** `saveOrder`, never `saveOrderAndLog`. A function that only logs starts with `log` and names the event (`logConnectionLost`), JBoss Logging's `@LogMessage` methods included. ([Chapter 3][C3])
 - **A test's name is a fact, not an action:** the situation and its outcome (`paidOrder_insideRefundWindow_isRefunded`). A function's test class is named after the function. ([Chapter 4][C4])
-- **A primitive with rules is a value object, parsed where it enters.** A private constructor and a `parse` that returns a `Result`. Code past the boundary takes the value object and never validates again. ([Axiom 19][A19])
-- **A value object is a `final class`, never a record.** A record's constructor can't be private; write `equals` and `hashCode` by hand. ([Axiom 19][A19])
-- **Code that works with any member of a value-object family takes a `final class` of its own,** which each member converts to explicitly (`toContainerName()`); never the shared base. Code that branches on the member takes a union. ([Axiom 19][A19], [Axiom 22][A22])
-- **Cases with different data are a discriminated union.** A `sealed interface` parent, one `record` per case, each with only its own fields. Never a status enum plus nullable fields. Constants without data stay an `enum`. ([Axiom 22][A22], [Axiom 23][A23])
+- **A primitive with rules is a value object, parsed where it enters.** A private constructor and a `parse` that returns a `Result`. Code past the boundary takes the value object and never validates again. ([Axiom 20][A20])
+- **A value object is a `final class`, never a record.** A record's constructor can't be private; write `equals` and `hashCode` by hand. ([Axiom 20][A20])
+- **Code that works with any member of a value-object family takes a `final class` of its own,** which each member converts to explicitly (`toContainerName()`); never the shared base. Code that branches on the member takes a union. ([Axiom 20][A20], [Axiom 23][A23])
+- **Cases with different data are a discriminated union.** A `sealed interface` parent, one `record` per case, each with only its own fields. Never a status enum plus nullable fields. Constants without data stay an `enum`. ([Axiom 23][A23], [Axiom 24][A24])
 - **A type nests only when it is private and only its file uses it.** Once another file or a test needs it, it gets its own file. Use a `private` record or enum, or a `private static` class. Exceptions: the cases of a union, and one test class per function. ([Chapter 3][C3t])
 
 ## Pure functions
 
-- **A pure function is `static`, in a `final class` of `static` methods that acts as a module,** or a method on an immutable record. Never an instance method on a class with mutable fields or injected services. ([Axiom 6][A6])
-- **It reads only its parameters.** No clock, randomness, static field, global, ambient context or service locator. ([Axiom 1][A1], [Axiom 4][A4])
-- **It acts only through its return value.** No I/O, logging, changed parameters, or exceptions for expected outcomes. ([Axiom 4][A4], [Axiom 5][A5])
-- **Every outcome is in the return type.** Absence is `Optional<T>`, failure is `Result<T, E>`, and nothing to return but the result flows on is `Result<Unit, E>`. No `null` for absence, no sentinel values. ([Axiom 7][A7], [Axiom 14][A14], [Axiom 16][A16], [Axiom 17][A17])
-- **No `boolean` or enum parameter that switches the body.** Write two functions. ([Axiom 8][A8])
-- **Behavior passed in is a function.** A `Function`, `Supplier` or `Consumer` parameter, not a one-method interface or a strategy class. ([Axiom 10][A10], [Axiom 11][A11])
-- **Collections are transformed, not looped over.** `map`, `filter`, `reduce` on a stream; no mutable accumulators. ([Axiom 11][A11])
+- **A pure function is `static`, in a `final class` of `static` methods that acts as a module,** or a method on an immutable record. Never an instance method on a class with mutable fields or injected services. ([Axiom 7][A7])
+- **It reads only its parameters.** No clock, randomness, static field, global, ambient context or service locator. ([Axiom 1][A1], [Axiom 5][A5])
+- **It acts only through its return value.** No I/O, logging, changed parameters, or exceptions for expected outcomes. ([Axiom 5][A5], [Axiom 6][A6])
+- **Every outcome is in the return type.** Absence is `Optional<T>`, failure is `Result<T, E>`, and nothing to return but the result flows on is `Result<Unit, E>`. No `null` for absence, no sentinel values. ([Axiom 8][A8], [Axiom 15][A15], [Axiom 17][A17], [Axiom 18][A18])
+- **No `boolean` or enum parameter that switches the body.** Write two functions. ([Axiom 9][A9])
+- **Behavior passed in is a function.** A `Function`, `Supplier` or `Consumer` parameter, not a one-method interface or a strategy class. ([Axiom 11][A11], [Axiom 12][A12])
+- **Collections are transformed, not looped over.** `map`, `filter`, `reduce` on a stream; no mutable accumulators. ([Axiom 12][A12])
 
 ## Matching
 
-- **A `switch` over a sealed type has no `default`.** The compiler checks every case; a `default` would hide a new one. A `default` stays only over a type that was never closed (`Object`), or where it is a real branch. ([Axiom 12][A12m])
-- **`match` when every branch returns a value, `handle` when every branch only acts.** ([Axiom 12][A12h])
-- **Gather, decide and act never share a line.** A pure call goes into a named value, `var decision = decide(…);`, and the match or the impure call follows on the next line. Never `switch (decide(…))`, `save(decide(…))` or `decide(load(…))`. ([Axiom 12][A12c])
+- **A `switch` over a sealed type has no `default`.** The compiler checks every case; a `default` would hide a new one. A `default` stays only over a type that was never closed (`Object`), or where it is a real branch. ([Axiom 13][A13m])
+- **`match` when every branch returns a value, `handle` when every branch only acts.** ([Axiom 13][A13h])
+- **Gather, decide and act never share a line.** A pure call goes into a named value, `var decision = decide(…);`, and the match or the impure call follows on the next line. Never `switch (decide(…))`, `save(decide(…))` or `decide(load(…))`. ([Axiom 13][A13c])
 
 ## Failures
 
-- **Expected failures are returned, unexpected ones are thrown.** A failure that is a normal outcome is a `Result`; a bug or a broken invariant throws. Where you wrap an API that throws, catch its expected exceptions there, once, and return them as a `Result`. ([Axiom 17][A17l])
-- **`Result`s are composed, not checked.** `map`, `flatMap` and `mapError`, never `if (result instanceof Success)`. Steps that can fail form a railway: the first failure skips the rest. Effects are chained the same way only when nothing is decided between them, every failure ends the process, and stopping halfway does no harm. Otherwise it is a sandwich or a loop. ([Axiom 18][A18], [Axiom 20][A20])
-- **For a single `Result`, use a `switch` that names both cases, or `match`,** also for a yes/no question. `instanceof` on a case stays in the type's own functions (`map`, `combine`) and in a test that asserts the case. ([Axiom 18][A18])
-- **Independent validation errors are accumulated** with `combine`, not stopped at the first. ([Axiom 21][A21])
+- **Expected failures are returned, unexpected ones are thrown.** A failure that is a normal outcome is a `Result`; a bug or a broken invariant throws. Where you wrap an API that throws, catch its expected exceptions there, once, and return them as a `Result`. ([Axiom 18][A18l])
+- **`Result`s are composed, not checked.** `map`, `flatMap` and `mapError`, never `if (result instanceof Success)`. Steps that can fail form a railway: the first failure skips the rest. Effects are chained the same way only when nothing is decided between them, every failure ends the process, and stopping halfway does no harm. Otherwise it is a sandwich or a loop. ([Axiom 19][A19], [Axiom 21][A21])
+- **For a single `Result`, use a `switch` that names both cases, or `match`,** also for a yes/no question. `instanceof` on a case stays in the type's own functions (`map`, `combine`) and in a test that asserts the case. ([Axiom 19][A19])
+- **Independent validation errors are accumulated** with `combine`, not stopped at the first. ([Axiom 22][A22])
 
 ## Core and shell
 
-- **A unit of work is one sandwich: gather, decide, act.** Impure reads, then pure calls, then impure writes, with no effect between the pure calls. The exception is a chain of effects with nothing to decide (see *Failures*). ([Axiom 13][A13])
-- **The framework shapes the shell's entry points; these rules shape what runs inside them.** The shell is ordinary object-oriented code: classes, constructor injection, and state where state is needed. ([Axiom 13][A13])
-- **The shell is all the code with effects; an entry point is only where the framework calls it.** Keep effects in the entry point until a part earns its own home: it holds state between calls, hides a system owned by others, names a query that is hard to read, is a library's API, or is a unit of work that several entry points repeat or that is the whole application behind its entry point (a use case). That home is a static method that takes values and dependencies, never the framework's own types, or a concrete class when it holds state or many dependencies; it has no interface for a single implementation, each call to it is one gather or act step except a use case, which runs a whole unit of work, and a use case never calls another. ([Axiom 13][A13])
-- **A decision about what should happen returns an action union;** the shell carries it out. ([Axiom 24][A24])
-- **A lifecycle with more than two states is a finite state machine:** a pure `transition(state, command)` returning the event. A repeated command returns `NoChange`, not an error. ([Axiom 25][A25])
-- **A long-running process is a loop around `transition`:** read the state, carry out its effect, wait for the event, transition, repeat. Cancelling it ends the loop normally, with what it has done so far; a one-shot unit of work lets the cancellation exception propagate. ([Axiom 27][A27])
-- **A session's working memory is a context object, passed explicitly.** Owned by the shell, never seen by the core, never static, ambient or `ThreadLocal`. ([Axiom 26][A26])
+- **A unit of work is one sandwich: gather, decide, act.** Impure reads, then pure calls, then impure writes, with no effect between the pure calls. The exception is a chain of effects with nothing to decide (see *Failures*). ([Axiom 14][A14])
+- **The framework shapes the shell's entry points; these rules shape what runs inside them.** The shell is ordinary object-oriented code: classes, constructor injection, and state where state is needed. ([Axiom 14][A14])
+- **The shell is all the code with effects; an entry point is only where the framework calls it.** Keep effects in the entry point until a part earns its own home: it holds state between calls, hides a system owned by others, names a query that is hard to read, is a library's API, or is a unit of work that several entry points repeat or that is the whole application behind its entry point (a use case). That home is a static method that takes values and dependencies, never the framework's own types, or a concrete class when it holds state or many dependencies; it has no interface for a single implementation, each call to it is one gather or act step except a use case, which runs a whole unit of work, and a use case never calls another. ([Axiom 14][A14])
+- **A decision about what should happen returns an action union;** the shell carries it out. ([Axiom 25][A25])
+- **A lifecycle with more than two states is a finite state machine:** a pure `transition(state, command)` returning the event. A repeated command returns `NoChange`, not an error. ([Axiom 26][A26])
+- **A long-running process is a loop around `transition`:** read the state, carry out its effect, wait for the event, transition, repeat. Cancelling it ends the loop normally, with what it has done so far; a one-shot unit of work lets the cancellation exception propagate. ([Axiom 28][A28])
+- **A session's working memory is a context object, passed explicitly.** Owned by the shell, never seen by the core, never static, ambient or `ThreadLocal`. ([Axiom 27][A27])
 
 ## Judgment calls
 
 These can't be checked from the code alone. Whoever writes the code, a person or an agent, weighs them and applies them.
 
 - **One name per domain concept,** taken from the domain and used unchanged in code, tests and conversation. ([Axiom 0][A0])
-- **One reason to change per function.** ([Axiom 8][A8])
-- **Share code that must change together, not code that looks alike.** If changing or fixing one copy and forgetting the other would be a mistake, share it at the second copy; wait for a third only while you can't tell. What passes this test is normally a pure rule: shell code stays where it is by default, and a technical helper or a whole unit of work is the exception. Copies that can't share code get a test that fails when one is forgotten, or at least a note at each. ([Axiom 8][A8])
-- **Prefer what the compiler checks** over meanings, positions and call order that only a convention carries. ([Axiom 9][A9])
-- **One round of gather, decide, act per unit of work.** A second round, for a read that depends on a decision, is a smell: try reading everything up front, or splitting the unit of work, before keeping it. ([Axiom 13][A13])
-- **Eliminate an error before you return it.** If a narrower type can make it impossible, it isn't an outcome. ([Axiom 17][A17l])
-- **An error is a `String` until a caller branches on it.** Then it gets a named case. ([Axiom 19][A19])
-- **Use typestate only when a wrong call order does real harm.** ([Axiom 28][A28])
+- **One reason to change per function.** ([Axiom 9][A9])
+- **Share code that must change together, not code that looks alike.** If changing or fixing one copy and forgetting the other would be a mistake, share it at the second copy; wait for a third only while you can't tell. What passes this test is normally a pure rule: shell code stays where it is by default, and a technical helper or a whole unit of work is the exception. Copies that can't share code get a test that fails when one is forgotten, or at least a note at each. ([Axiom 9][A9])
+- **Ask what a caller can get wrong, and who tells them:** the compiler, the first run, a person, or production. Move each mistake as far up that list as it can go, for every function, not only the important ones. Everything a call needs is a typed parameter, never an earlier call the caller must remember (`addContext(…)`). ([Axiom 2][A2])
+- **Prefer what the compiler checks** over meanings, positions and call order that only a convention carries. ([Axiom 10][A10])
+- **One round of gather, decide, act per unit of work.** A second round, for a read that depends on a decision, is a smell: try reading everything up front, or splitting the unit of work, before keeping it. ([Axiom 14][A14])
+- **Eliminate an error before you return it.** If a narrower type can make it impossible, it isn't an outcome. ([Axiom 18][A18l])
+- **An error is a `String` until a caller branches on it.** Then it gets a named case. ([Axiom 20][A20])
+- **Use typestate when each state has its own set of operations.** When most operations are valid in most states, use a state machine. ([Axiom 29][A29])
 - **Hide only a decision likely to change,** behind a small surface in domain words. Never hide inputs, effects or failures. ([Axiom 1][A1])
 
 [A0]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-00-ubiquitous-language.md
 [A1]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-01-explicit-over-implicit.md
-[A2]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-02-data-is-not-behavior.md
-[A3]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-03-immutability.md
-[A4]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-04-side-effects.md
-[A5]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-05-impure-functions.md
-[A6]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-06-pure-functions.md
-[A7]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-07-honest-total-signatures.md
-[A8]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-08-cohesion.md
-[A9]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-09-connascence.md
-[A10]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-10-first-class-functions.md
-[A11]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-11-higher-order-functions.md
-[A12c]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-12-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call
-[A12m]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-12-pattern-matching.md#switch-or-match
-[A12h]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-12-pattern-matching.md#when-the-branches-only-act-handle
-[A13]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-13-impureim.md
-[A14]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-14-maybe.md
-[A16]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-16-unit.md
-[A17]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-17-result.md
-[A17l]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-17-result.md#the-ladder-eliminate-then-return-then-fail-fast
-[A18]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-18-result-combinators.md
-[A19]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-19-value-objects.md
-[A20]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-20-railway.md
-[A21]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-21-validation.md
-[A22]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-22-discriminated-unions.md
-[A23]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-23-illegal-states.md
-[A24]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-24-pure-functions-returning-actions.md
-[A25]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-25-state-machines.md
-[A26]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-26-session-context.md
-[A27]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-27-stateful-shell.md
-[A28]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-28-typestate.md
+[A2]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-02-hard-to-misuse.md
+[A3]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-03-data-is-not-behavior.md
+[A4]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-04-immutability.md
+[A5]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-05-side-effects.md
+[A6]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-06-impure-functions.md
+[A7]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-07-pure-functions.md
+[A8]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-08-honest-total-signatures.md
+[A9]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-09-cohesion.md
+[A10]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-10-connascence.md
+[A11]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-11-first-class-functions.md
+[A12]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-12-higher-order-functions.md
+[A13c]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-13-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call
+[A13m]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-13-pattern-matching.md#switch-or-match
+[A13h]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-13-pattern-matching.md#when-the-branches-only-act-handle
+[A14]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-14-impureim.md
+[A15]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-15-maybe.md
+[A17]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-17-unit.md
+[A18]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-18-result.md
+[A18l]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-18-result.md#the-ladder-eliminate-then-return-then-fail-fast
+[A19]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-19-result-combinators.md
+[A20]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-20-value-objects.md
+[A21]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-21-railway.md
+[A22]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-22-validation.md
+[A23]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-23-discriminated-unions.md
+[A24]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-24-illegal-states.md
+[A25]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-25-pure-functions-returning-actions.md
+[A26]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-26-state-machines.md
+[A27]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-27-session-context.md
+[A28]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-28-stateful-shell.md
+[A29]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-29-typestate.md
 [C3]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter3/01-naming.md#functions-every-one-gets-a-verb
 [C3t]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter3/02-formatting.md#a-nested-type-is-private-to-its-file
 [C4]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter4/02-readable-tests.md#a-test-name-states-a-fact

@@ -18,19 +18,19 @@ Like every Play, it adds no new principle. It is [Axiom 1](../chapter2/axiom-01-
 - **The root of the component is its public API:** the classes callers use, the data they return, the events they report, and the registration, `ServiceCollectionExtensions.cs`, with the `Add{Feature}` method the composition root calls. Every public type lives there, except the value objects (below).
 - **Everything else is `internal`, in a folder named after its concept:** `Sampling/`, `RabbitMq/`, even with one file. Never after visibility or role (`Internal/`, `Models/`). The keyword says who may use a type; the folder says what it is about.
 - **One type per file, named after it.** A union and its cases are one type. Listing the root then shows the whole API, with no `Api.cs` to maintain.
-- **The API is concrete:** a class when it holds state or many dependencies, a static method otherwise ([Axiom 13](../chapter2/axiom-13-impureim.md#definitions)). An interface only when there are several implementations.
-- **Value objects go in `ValueObjects/`,** the one folder named after a role, because the API and several concepts share them. The ones in the API's signatures are public; inside, they are already-validated data ([Axiom 19](../chapter2/axiom-19-value-objects.md)).
-- **Visibility and purity are two different splits.** A concept folder can hold both pure code (static modules) and shell code (an adapter). The layout says who may use a type and what it is about, not whether it has effects. [Axiom 13](../chapter2/axiom-13-impureim.md) still decides that.
+- **The API is concrete:** a class when it holds state or many dependencies, a static method otherwise ([Axiom 14](../chapter2/axiom-14-impureim.md#definitions)). An interface only when there are several implementations.
+- **Value objects go in `ValueObjects/`,** the one folder named after a role, because the API and several concepts share them. The ones in the API's signatures are public; inside, they are already-validated data ([Axiom 20](../chapter2/axiom-20-value-objects.md)).
+- **Visibility and purity are two different splits.** A concept folder can hold both pure code (static modules) and shell code (an adapter). The layout says who may use a type and what it is about, not whether it has effects. [Axiom 14](../chapter2/axiom-14-impureim.md) still decides that.
 - **A project is a slice, and a folder inside it can be one too** ([*Vertical slices*](02-vertical-slices.md#slice-at-every-level)). Each project has this same layout, and the compiler closes everything but its API.
 
 ### Who calls whom
 
 Inside a component:
 
-- **An entry point runs the sandwich.** It gathers, calls the core, and acts, through its own data access and adapters ([Axiom 13](../chapter2/axiom-13-impureim.md#definitions)). Where several entry points repeat the same unit of work, or the unit of work is the whole application, they call one use case instead, which does the same. A use case never calls another. Either may call other shell code as one gather or act step.
+- **An entry point runs the sandwich.** It gathers, calls the core, and acts, through its own data access and adapters ([Axiom 14](../chapter2/axiom-14-impureim.md#definitions)). Where several entry points repeat the same unit of work, or the unit of work is the whole application, they call one use case instead, which does the same. A use case never calls another. Either may call other shell code as one gather or act step.
 - **The core calls only the core.**
 - **Effects go down, never sideways.** Slices can nest: `Sampling/` may hold `Cpu/` and `Memory/`. A slice may cause effects in itself and in the slices nested inside it. It reads a sister slice only through that slice's read-only API, and never writes to it. This is a rule Jeremy Meyer uses, and I adopt it. A write that needs two sister slices is a sign that the boundary is in the wrong place, or that the data belongs together, which is the question an aggregate answers ([*DDD tactical patterns*](01-DDD-tactical-patterns.md#aggregate)).
-- **A feature that spans slices lives in the closest slice that contains them all,** as one sandwich. It gathers through each nested slice's reads, composes their pure decisions, and acts through their writes, in one transaction where they share a database. The logic stays in the nested slices; only the calls move up. It doesn't run their sandwiches: chaining them interleaves effects ([Axiom 13](../chapter2/axiom-13-impureim.md#why)).
+- **A feature that spans slices lives in the closest slice that contains them all,** as one sandwich. It gathers through each nested slice's reads, composes their pure decisions, and acts through their writes, in one transaction where they share a database. The logic stays in the nested slices; only the calls move up. It doesn't run their sandwiches: chaining them interleaves effects ([Axiom 14](../chapter2/axiom-14-impureim.md#why)).
 
 To other components:
 
@@ -42,7 +42,7 @@ To other components:
 - **The surface is visible.** "What does this component offer?" is answered by listing the root folder. That is [Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md) at folder grain: what a caller needs is visible where it looks.
 - **The compiler enforces it, not convention.** In C#, a caller can't reach an `internal` type, whatever its folder.
 - **So the folder's name is free to say something else.** An `Internal/` folder repeats the keyword, and moves every concept one level down, behind a name that says nothing about the component. `Sampling/` tells the reader what the component does.
-- **What changes together sits together.** A concept's state, decision and actions share a folder, so a change to sampling stays in `Sampling/` ([Axiom 8](../chapter2/axiom-08-cohesion.md)). A folder like `Models/` would spread it.
+- **What changes together sits together.** A concept's state, decision and actions share a folder, so a change to sampling stays in `Sampling/` ([Axiom 9](../chapter2/axiom-09-cohesion.md)). A folder like `Models/` would spread it.
 
 ## C# example
 

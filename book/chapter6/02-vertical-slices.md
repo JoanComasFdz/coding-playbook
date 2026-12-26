@@ -6,7 +6,7 @@ The idea is the same at every level. A project is a slice of the product, and a 
 
 This is about how code is organized **inside one deployable**. All the projects here ship together. Splitting a system into services is system topology, and it is out of scope for this book.
 
-Like every Play, this adds no new principle. It is [Cohesion](../chapter2/axiom-08-cohesion.md) and [Connascence](../chapter2/axiom-09-connascence.md) applied to projects and folders.
+Like every Play, this adds no new principle. It is [Cohesion](../chapter2/axiom-09-cohesion.md) and [Connascence](../chapter2/axiom-10-connascence.md) applied to projects and folders.
 
 ## Problem / forces
 
@@ -21,7 +21,7 @@ Like every Play, this adds no new principle. It is [Cohesion](../chapter2/axiom-
 - **A project is a slice of the product:** one of the responsibilities the application is made of. In Java, that is a Maven or Gradle module.
 - **A folder can be a slice of its project,** when that responsibility has parts that stand on their own. Some projects have such parts, and some don't.
 - **The level follows from the responsibility,** not from its size or its age. A project is not a folder that grew up.
-- **Each unit of work in a slice is one [Impureim sandwich](../chapter2/axiom-13-impureim.md).** A slice usually has several: requesting a refund and listing refunds share rules and types, so they live together.
+- **Each unit of work in a slice is one [Impureim sandwich](../chapter2/axiom-14-impureim.md).** A slice usually has several: requesting a refund and listing refunds share rules and types, so they live together.
 
 Not every folder is a slice. A `RabbitMq/` folder that holds the messaging code of one slice is a concept folder ([*Anatomy of a component*](04-anatomy-of-a-component.md#what-i-do-today)). It controls no responsibility of its own.
 
@@ -29,7 +29,7 @@ Not every folder is a slice. A `RabbitMq/` folder that holds the messaging code 
 
 Two questions, at every level:
 
-- **Do they change for the same reason?** Then they belong in the same slice ([Axiom 8](../chapter2/axiom-08-cohesion.md)).
+- **Do they change for the same reason?** Then they belong in the same slice ([Axiom 9](../chapter2/axiom-09-cohesion.md)).
 - **Do they write the same data?** Then they belong in the same slice, or one of them asks the other. Each piece of data is written by one slice.
 
 The second one also settles how a slice and an [aggregate](01-DDD-tactical-patterns.md#aggregate) fit together. The slice organizes code, the aggregate protects consistency, and each aggregate is written by one slice.
@@ -43,14 +43,14 @@ Who may call whom, between slices and inside them, is in [*Anatomy of a componen
 
 ### Share little
 
-- **Code starts in the slice that needs it.** It moves to a shared place when a second slice needs it for the same reason ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)).
+- **Code starts in the slice that needs it.** It moves to a shared place when a second slice needs it for the same reason ([Axiom 9](../chapter2/axiom-09-cohesion.md#what-dry-is-for)).
 - **Shared code depends on no slice.** Between projects it is a project of its own; inside, its folders are named after concepts.
-- **Only stable things go there:** [value objects](../chapter2/axiom-19-value-objects.md), and the technical helpers that must change together. Never a whole workflow.
+- **Only stable things go there:** [value objects](../chapter2/axiom-20-value-objects.md), and the technical helpers that must change together. Never a whole workflow.
 
 ## Why
 
-- **Cohesion.** A responsibility changes together, so it lives together. [Axiom 8](../chapter2/axiom-08-cohesion.md) says it for a function, and the same metric works for a folder and a project. Bogard puts it as coupling "along the axis of change" [1]. [Axiom 13](../chapter2/axiom-13-impureim.md#why), point 5, shows what happens when a boundary follows a technical role instead.
-- **Connascence: locality.** A layered layout spreads one feature's connascence (the names, types and meanings its parts share) across folders that sit far apart. A slice pulls it close. [Axiom 9](../chapter2/axiom-09-connascence.md): "High locality makes strong connascence tolerable."
+- **Cohesion.** A responsibility changes together, so it lives together. [Axiom 9](../chapter2/axiom-09-cohesion.md) says it for a function, and the same metric works for a folder and a project. Bogard puts it as coupling "along the axis of change" [1]. [Axiom 14](../chapter2/axiom-14-impureim.md#why), point 5, shows what happens when a boundary follows a technical role instead.
+- **Connascence: locality.** A layered layout spreads one feature's connascence (the names, types and meanings its parts share) across folders that sit far apart. A slice pulls it close. [Axiom 10](../chapter2/axiom-10-connascence.md): "High locality makes strong connascence tolerable."
 - **Connascence: degree.** Slices share little, so the binding between them stays low. Bogard's rule is both lenses in one line: "Minimize coupling between slices, and maximize coupling in a slice" [1].
 - **The compiler helps at the top.** A project sees only the projects it references, so the largest boundaries can't be crossed by accident. Between folders of one project, only a review or an architecture test can check.
 - **Corrections stay cheap.** A slice already holds everything it needs, so moving it moves one project or folder, not a piece of each layer.

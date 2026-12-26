@@ -3,17 +3,17 @@
 **Several timelines read and write one mutable place. This is the only rung where updates can be lost, so it is the one to keep smallest. In memory, the place is one reference to an immutable value, swapped by a pure function. In the database, it is a row whose write checks that nothing changed since the read.**
 
 - In line-of-business code, this is the rung you are most often on without choosing it: two requests that write the same row (see *Who starts it* in the [chapter introduction](README.md#who-starts-it)).
-- The fix is the same shape in both places. Read a value, decide purely, write only if the value is still the one you read, and otherwise decide again. Purity is what makes deciding again safe ([Axiom 6](../chapter2/axiom-06-pure-functions.md#why)).
+- The fix is the same shape in both places. Read a value, decide purely, write only if the value is still the one you read, and otherwise decide again. Purity is what makes deciding again safe ([Axiom 7](../chapter2/axiom-07-pure-functions.md#why)).
 
 ---
 
 ## Definitions
 
 - **Shared place:** a field, a static or a row that more than one timeline can write.
-- **Lost update:** two timelines read the same value, each decides from it, and each writes. In Kleppmann and Riccomini's words, "one of the modifications can be lost, because the second write does not include the first modification" [5]. It is the race of [Axiom 2](../chapter2/axiom-02-data-is-not-behavior.md#tell-dont-ask-the-road-not-taken)'s "gap between the read and the write".
+- **Lost update:** two timelines read the same value, each decides from it, and each writes. In Kleppmann and Riccomini's words, "one of the modifications can be lost, because the second write does not include the first modification" [5]. It is the race of [Axiom 3](../chapter2/axiom-03-data-is-not-behavior.md#tell-dont-ask-the-road-not-taken)'s "gap between the read and the write".
 - **[Compare-and-swap](https://en.wikipedia.org/wiki/Compare-and-swap):** write a new value only if the place still holds the value you read; otherwise report that it changed. Run in a loop, it never loses an update: on a change, read again and recompute.
 - **[Optimistic concurrency](https://en.wikipedia.org/wiki/Optimistic_concurrency_control):** compare-and-swap for rows. Each row carries a version. The write succeeds only if the version is still the one read, and moves it on.
-- **Conflict:** the answer when the place changed between the read and the write. It is an expected outcome, not a bug, so it is returned as a value ([Axiom 17](../chapter2/axiom-17-result.md)).
+- **Conflict:** the answer when the place changed between the read and the write. It is an expected outcome, not a bug, so it is returned as a value ([Axiom 18](../chapter2/axiom-18-result.md)).
 - **[Idempotent](https://en.wikipedia.org/wiki/Idempotence) transition:** applying the same event twice changes the state once. Retries and redelivered messages depend on it.
 
 ---
@@ -102,7 +102,7 @@ The shell turns "0 rows" into a `Conflict` value. On a conflict it runs the **wh
 Two companions close the other gaps:
 
 - **A unique constraint** on `(plan_id, box_id)`. Two timelines that both find no tracker and both insert: the database refuses the second, and that is a `Conflict` too.
-- **An idempotent `Decide`.** The tracker records the last event it applied. The same event again gives `NoChange` ([Axiom 25](../chapter2/axiom-25-state-machines.md)), so a retry or a redelivered message changes nothing twice.
+- **An idempotent `Decide`.** The tracker records the last event it applied. The same event again gives `NoChange` ([Axiom 26](../chapter2/axiom-26-state-machines.md)), so a retry or a redelivered message changes nothing twice.
 
 The version check is one of the four ways Kleppmann and Riccomini list [5]:
 
