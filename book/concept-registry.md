@@ -135,6 +135,7 @@ Gary Bernhardt's name for the same split. This book says *impure* shell: the spl
 
 - [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md)
 - [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md#trade-offs) — families with the same rule: share the check, never the type; code that works with any member takes a sealed type of its own.
+- [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md#values-that-point-at-something-external) — a path, a URL or a table name: check the text, never that the thing is there (time-of-check to time-of-use).
 - [Axiom 23 — Discriminated unions](chapter2/axiom-23-discriminated-unions.md#when-not-to) — a union only when code branches on the member.
 
 ---

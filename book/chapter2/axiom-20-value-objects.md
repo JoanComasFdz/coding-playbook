@@ -274,6 +274,130 @@ Two `Order` values with the same `Id` are the same order, however their `Total` 
 
 ---
 
+## Values that point at something external
+
+A folder path, a URL or a table name is a value that says *where to look*. It is tempting to let `Parse` look:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+// ❌ The folder can be gone by the time it is read.
+public static Result<InvoiceFolder, string> Parse(string raw)
+{
+    if (!Directory.Exists(raw))
+        return new Failure<InvoiceFolder, string>(
+            "folder not found");
+    return new Success<InvoiceFolder, string>(
+        new InvoiceFolder(raw));
+}
+```
+
+</td>
+<td>
+
+```java
+// ❌ The folder can be gone by the time it is read.
+public static Result<InvoiceFolder, String> parse(String raw) {
+    if (!Files.exists(Path.of(raw)))
+        return new Failure<>("folder not found");
+    return new Success<>(new InvoiceFolder(raw));
+}
+```
+
+</td>
+</tr>
+</table>
+
+Every other `Parse` in this axiom proves something that stays true. This one can't. Between the check and the use, anything can delete the folder. The bug has a name, [time-of-check to time-of-use](https://en.wikipedia.org/wiki/Time-of-check_to_time-of-use) [9], and Java's documentation is blunt about it: the result of `Files.exists` "is immediately outdated" [10]. So the type promises something nobody can keep, and the code that reads the folder has to handle "not found" anyway.
+
+**A value object checks only its own value.** Whether the thing it points at exists, or answers, is found out by the code that uses it, and comes back as that code's expected failure:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+// ✅ Only the text is checked.
+public static Result<InvoiceFolder, string> Parse(string raw)
+{
+    if (string.IsNullOrWhiteSpace(raw))
+        return new Failure<InvoiceFolder, string>(
+            "invoice folder is empty");
+    return new Success<InvoiceFolder, string>(
+        new InvoiceFolder(raw));
+}
+
+// ✅ The read finds out whether the folder is there.
+public static Result<IReadOnlyList<string>, FolderNotFound>
+    ListInvoices(InvoiceFolder folder)
+{
+    try
+    {
+        var files = Directory.GetFiles(folder.Value);
+        return new Success<IReadOnlyList<string>, FolderNotFound>(
+            files);
+    }
+    catch (DirectoryNotFoundException)
+    {
+        return new Failure<IReadOnlyList<string>, FolderNotFound>(
+            new FolderNotFound(folder));
+    }
+}
+```
+
+</td>
+<td>
+
+```java
+// ✅ Only the text is checked.
+public static Result<InvoiceFolder, String> parse(String raw) {
+    if (raw == null || raw.isBlank())
+        return new Failure<>("invoice folder is empty");
+    return new Success<>(new InvoiceFolder(raw));
+}
+
+// ✅ The read finds out whether the folder is there.
+public static Result<List<Path>, FolderNotFound> listInvoices(
+        InvoiceFolder folder) throws IOException {
+    try (var files = Files.list(Path.of(folder.value()))) {
+        return new Success<>(files.toList());
+    } catch (NoSuchFileException e) {
+        return new Failure<>(new FolderNotFound(folder));
+    }
+}
+```
+
+</td>
+</tr>
+</table>
+
+An `Exists` check right before the read doesn't help either. On [the ladder](axiom-18-result.md#the-ladder-eliminate-then-return-then-fail-fast) it looks like rung 1, but it eliminates nothing: the read can still fail. The failure belongs on rung 2, returned by the read. A check up front is only good for telling a person early, such as a form that says "this folder doesn't exist". No code may rely on it.
+
+### What was read can be parsed
+
+A fact from outside *can* be checked once and trusted afterwards, when the value is **what was read**, not where to read it. The shell performs the effect and passes the result to `Parse`, which stays pure ([Axiom 14](axiom-14-impureim.md)):
+
+| Where to look | What was read |
+|---|---|
+| The path of a settings file | The text of the file |
+| A connection string | The version the server reported when connecting |
+| "This machine" | The number of processors it reported at startup |
+| The path of a download | The checksum of the bytes that arrived |
+
+The right column never becomes false, because it records what was seen at one moment. It says nothing about later. The server can be upgraded, and in Java even the number of processors "may change during a particular invocation of the virtual machine" [11]. So when the moment matters, put it in the name: `ServerVersionAtConnect`, not `ServerVersion`.
+
+Three cases look like exceptions and aren't:
+
+- **A path that must stay inside a folder.** Comparing two absolute, normalized paths is a check on text, so `Parse` can do it. Whether a [symbolic link](https://en.wikipedia.org/wiki/Symbolic_link) on that path leads out of the folder is a fact about the disk. If security depends on it, it has to be enforced where the file is opened.
+- **Something that never changes,** such as a commit named by its hash. Its content is fixed, but it can still be missing or out of reach when you ask for it.
+- **"A username that isn't taken".** That rule isn't about the username. It is about all the others, and they change. The insert finds out, through a unique constraint, and returns `UsernameTaken`.
+
+---
+
 ## Trade-offs
 
 - **The Java `final class` is more code.** Hand-written `equals` and `hashCode` for every value object (see *Definitions*). The cheaper alternative, a record whose public constructor only review keeps callers away from, gives up the guarantee this axiom is about.
@@ -396,6 +520,15 @@ Two `Order` values with the same `Id` are the same order, however their `Total` 
 
 [8] **Microsoft**, *Records (C# reference)*, "Equality in inheritance hierarchies": "For two record variables to be equal, the run-time type must be equal."
 <https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record>
+
+[9] **MITRE**, *CWE-367: Time-of-check Time-of-use (TOCTOU) Race Condition*. The state of a resource "can change between the check and the use in a way that invalidates the results of the check."
+<https://cwe.mitre.org/data/definitions/367.html>
+
+[10] **Oracle**, *`java.nio.file.Files.exists`*, Java SE 21 documentation: "If this method indicates the file exists then there is no guarantee that a subsequent access will succeed." The .NET documentation of [`File.Exists`](https://learn.microsoft.com/dotnet/api/system.io.file.exists) warns about the same gap.
+<https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html>
+
+[11] **Oracle**, *`java.lang.Runtime.availableProcessors`*, Java SE 21 documentation. In .NET, [`Environment.ProcessorCount`](https://learn.microsoft.com/dotnet/api/system.environment.processorcount) is fixed when the runtime starts, so it can be the outdated one.
+<https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runtime.html>
 
 ---
 
