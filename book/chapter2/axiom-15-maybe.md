@@ -5,7 +5,7 @@
 - The caller can't read the value without handling the empty case.
 - No `null` hidden behind `User`, no placeholder object, no exception for "not found".
 
-[Axiom 8](axiom-08-honest-total-signatures.md) ruled out silent nulls and sentinels, and replaced them with a `Found | NotFound` type written by hand. A Maybe (also called an [option type](https://en.wikipedia.org/wiki/Option_type)) is that type, ready-made and generic: the standard answer to the most common two-outcome question, "is there a value or not?". It is [Axiom 1](axiom-01-explicit-over-implicit.md)'s explicitness applied to absence. Its examples use the `map` from [Axiom 12](axiom-12-higher-order-functions.md) and the `switch` from [Axiom 13](axiom-13-pattern-matching.md).
+[Axiom 8](axiom-08-honest-total-signatures.md) ruled out silent nulls and sentinels, and replaced them with a `Found | NotFound` type written by hand. A Maybe (also called an [option type](https://en.wikipedia.org/wiki/Option_type)) is that type, ready-made and generic: the standard answer to the most common two-outcome question, "is there a value or not?". It is [Axiom 1](axiom-01-explicit-over-implicit.md)'s explicitness applied to absence, and [Axiom 2](axiom-02-hard-to-misuse.md) applied to the most common mistake of all, forgetting the empty case. Its examples use the `map` from [Axiom 12](axiom-12-higher-order-functions.md) and the `switch` from [Axiom 13](axiom-13-pattern-matching.md).
 
 Through [Axiom 10](axiom-10-connascence.md)'s lens, a Maybe weakens a [Connascence of Meaning](axiom-10-connascence.md#connascence-of-meaning-com) (every caller agreeing, by convention, that `null` means *absent*) into a [Connascence of Type](axiom-10-connascence.md#connascence-of-type-cot).
 

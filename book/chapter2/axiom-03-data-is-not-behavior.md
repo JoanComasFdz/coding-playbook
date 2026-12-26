@@ -227,4 +227,4 @@ Same benefits (one home for the rule, no reaching into objects), different mecha
 
 ---
 
-← Previous: [Axiom 1 — Explicit over implicit](axiom-01-explicit-over-implicit.md) · Next: [Axiom 4 — Immutability](axiom-04-immutability.md) →
+← Previous: [Axiom 2 — Easy to use correctly, hard to misuse](axiom-02-hard-to-misuse.md) · Next: [Axiom 4 — Immutability](axiom-04-immutability.md) →

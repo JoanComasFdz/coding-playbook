@@ -48,7 +48,7 @@ The line this book cares about most is not static versus dynamic, but **enforced
 - **CoN and CoT** are the only forms the compiler enforces. Violate them and the build breaks.
 - **From CoM onward**, the type system is blind (for CoP, only when the swapped values share a type). The agreement is kept by people, comments and memory, and a violation waits for a failing test or a customer.
 
-This is the line [Axiom 1](axiom-01-explicit-over-implicit.md) draws, measured: an explicit dependency is one the compiler can see, so making a dependency explicit is often what moves it from convention to the compiler.
+This is the line [Axiom 1](axiom-01-explicit-over-implicit.md) draws, measured: an explicit dependency is one the compiler can see, so making a dependency explicit is often what moves it from convention to the compiler. In [Axiom 2](axiom-02-hard-to-misuse.md#who-tells-the-caller)'s terms, on one side of it the compiler tells the caller about a mistake; on the other, only the first run, a person or production can.
 
 That is the same line [Axiom 8](axiom-08-honest-total-signatures.md) draws between honest and dishonest signatures, now running *between* units instead of inside one. There are three ways to improve a connascence:
 

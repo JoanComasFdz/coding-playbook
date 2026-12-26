@@ -1,6 +1,6 @@
 # Do the axioms apply to current TypeScript?
 
-*An evaluation of Chapter 2's axioms (3–29; the later-added Axiom 0 — Ubiquitous Language — and Axiom 1 — Explicit over implicit — are not yet evaluated here) against current TypeScript (≈ 5.x, `strict` on). Analysis only — the playbook's named targets remain C# and Java per [CLAUDE.md](CLAUDE.md); nothing in `book/` is changed by this document.*
+*An evaluation of Chapter 2's axioms (3–29; the later-added Axiom 0 — Ubiquitous Language — Axiom 1 — Explicit over implicit — and Axiom 2 — Easy to use correctly, hard to misuse — are not yet evaluated here) against current TypeScript (≈ 5.x, `strict` on). Analysis only — the playbook's named targets remain C# and Java per [CLAUDE.md](CLAUDE.md); nothing in `book/` is changed by this document.*
 
 *Written 2026-06-01.*
 

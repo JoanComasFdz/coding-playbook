@@ -59,6 +59,7 @@ These can't be checked from the code alone. Whoever writes the code, a person or
 - **One name per domain concept,** taken from the domain and used unchanged in code, tests and conversation. ([Axiom 0][A0])
 - **One reason to change per function.** ([Axiom 9][A9])
 - **Share code that must change together, not code that looks alike.** If changing or fixing one copy and forgetting the other would be a mistake, share it at the second copy; wait for a third only while you can't tell. What passes this test is normally a pure rule: shell code stays where it is by default, and a technical helper or a whole unit of work is the exception. Copies that can't share code get a test that fails when one is forgotten, or at least a note at each. ([Axiom 9][A9])
+- **Ask what a caller can get wrong, and who tells them:** the compiler, the first run, a person, or production. Move each mistake up that list as far as its harm is worth. Everything a call needs is a typed parameter, never an earlier call the caller must remember (`AddContext(…)`). ([Axiom 2][A2])
 - **Prefer what the compiler checks** over meanings, positions and call order that only a convention carries. ([Axiom 10][A10])
 - **One round of gather, decide, act per unit of work.** A second round, for a read that depends on a decision, is a smell: try reading everything up front, or splitting the unit of work, before keeping it. ([Axiom 14][A14])
 - **Eliminate an error before you return it.** If a narrower type can make it impossible, it isn't an outcome. ([Axiom 18][A18l])
@@ -68,6 +69,7 @@ These can't be checked from the code alone. Whoever writes the code, a person or
 
 [A0]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-00-ubiquitous-language.md
 [A1]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-01-explicit-over-implicit.md
+[A2]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-02-hard-to-misuse.md
 [A3]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-03-data-is-not-behavior.md
 [A4]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-04-immutability.md
 [A5]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-05-side-effects.md

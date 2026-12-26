@@ -18,7 +18,13 @@ One name per concept, one concept per name. The code speaks the domain's words, 
 
 What code needs and does is visible where it is used: inputs, dependencies, effects, failures. Hide a decision likely to change, never the intent.
 
-***Leads to Data is not Behavior:*** *The first thing to make explicit about a named concept is what it fundamentally is, and the answer is inert data, not behavior hiding state.*
+***Leads to Easy to use correctly, hard to misuse:*** *A reader who can see everything a call needs can still write the call wrong. The next question is what the code lets a caller do.*
+
+### 2. [Easy to use correctly, hard to misuse](axiom-02-hard-to-misuse.md)
+
+What can a caller get wrong, and who tells them: the compiler, the first run, a person, or production? Move each mistake up that list.
+
+***Leads to Data is not Behavior:*** *With the three disciplines in place, the first thing to decide about a named concept is what it fundamentally is, and the answer is inert data, not behavior hiding state.*
 
 ### 3. [Data is not Behavior](axiom-03-data-is-not-behavior.md)
 
@@ -184,10 +190,11 @@ Encode call order in the type system: each state is its own type, and each trans
 
 ## Where the order bends
 
-Most *Leads to* lines are strict dependencies: the next axiom needs the previous one. Five axioms are deliberately placed out of that order:
+Most *Leads to* lines are strict dependencies: the next axiom needs the previous one. Six axioms are deliberately placed out of that order:
 
 - **Ubiquitous Language ([0](axiom-00-ubiquitous-language.md))** opens the chapter because it is the discipline the rest enforce. Nothing structurally depends on it, but every type, signature and case that follows is where one of the domain's names ends up in the code.
 - **Explicit over implicit ([1](axiom-01-explicit-over-implicit.md))** is the second founding discipline. Nothing structurally depends on it either, but most axioms after it make one more thing explicit: state, effects, outcomes, absence, cases, order.
+- **Easy to use correctly, hard to misuse ([2](axiom-02-hard-to-misuse.md))** is the third. It asks of every interface what most later axioms answer for one kind of mistake: a missing case, an invalid value, a wrong order.
 - **Connascence ([10](axiom-10-connascence.md))** is an evaluative lens set beside Cohesion. The tools after it do not depend on it, but it names what each of them is doing.
 - **Impureim ([14](axiom-14-impureim.md))** comes early as the north star, so the tool-building that follows has a clear purpose. It is delivered in [25](axiom-25-pure-functions-returning-actions.md).
 - **Typestate ([29](axiom-29-typestate.md))** is the one item outside the arc. It is a niche tool, placed last so it does not interrupt the everyday material before it.

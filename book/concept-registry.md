@@ -315,6 +315,22 @@ What code needs and does is visible where it is used: inputs, dependencies, effe
 
 ---
 
+## Easy to use correctly, hard to misuse — [✅ AXIOMATIZED]
+
+What can a caller get wrong, and who tells them? A founding discipline, for the caller what Explicit over implicit is for the reader: most later axioms take away one kind of mistake.
+
+- [Axiom 2 — Easy to use correctly, hard to misuse](chapter2/axiom-02-hard-to-misuse.md) — the home: the two questions, and the list from the compiler down to production.
+- [Axiom 8 — Honest, total signatures](chapter2/axiom-08-honest-total-signatures.md) — forgetting an outcome.
+- [Axiom 10 — Connascence](chapter2/axiom-10-connascence.md) — the measure: enforced by the compiler versus carried by convention.
+- [Axiom 15 — Maybe](chapter2/axiom-15-maybe.md) — forgetting the empty case.
+- [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md) — passing an invalid value, or one of the wrong kind.
+- [Axiom 24 — Make illegal states unrepresentable](chapter2/axiom-24-illegal-states.md) — building an illegal combination.
+- [Axiom 29 — Typestate](chapter2/axiom-29-typestate.md) — calling in the wrong order.
+
+**Source:** Scott Meyers, *Make Interfaces Easy to Use Correctly and Hard to Use Incorrectly* (*97 Things Every Programmer Should Know*, 2010); Rusty Russell, *How Do I Make This Hard to Misuse?* (2008); Mark Seemann, *Poka-yoke Design* (2011).
+
+---
+
 ## Classes as modules, static pure functions — [🔁 FOLDED]
 
 In the pure core a class is a named group of `static` functions, like a module in a functional language. In the shell, classes stay ordinary classes.

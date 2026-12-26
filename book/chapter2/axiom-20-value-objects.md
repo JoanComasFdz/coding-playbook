@@ -7,7 +7,7 @@
 
 [Axiom 8](axiom-08-honest-total-signatures.md#why) made functions total by narrowing their input types, with `NonZeroInt` as a placeholder. This axiom is how you build such types: a small immutable record ([Axiom 4](axiom-04-immutability.md)) whose construction *is* the check, and whose factory returns a `Result` ([Axiom 18](axiom-18-result.md)).
 
-It is also where [Axiom 0](axiom-00-ubiquitous-language.md)'s names get teeth. The domain's word (`Username`, `EmailAddress`) becomes a type the compiler enforces, not a bare `string` that any other string can stand in for.
+It is also where [Axiom 0](axiom-00-ubiquitous-language.md)'s names get teeth. The domain's word (`Username`, `EmailAddress`) becomes a type the compiler enforces, not a bare `string` that any other string can stand in for. And it is [Axiom 2](axiom-02-hard-to-misuse.md) applied to values: passing an invalid one, or one of the wrong kind, stops compiling.
 
 Through [Axiom 10](axiom-10-connascence.md)'s lens, a value object turns a [Connascence of Meaning](axiom-10-connascence.md#connascence-of-meaning-com) (every call site re-checking what a bare string means) into a [Connascence of Type](axiom-10-connascence.md#connascence-of-type-cot). It also removes the [Connascence of Position](axiom-10-connascence.md#connascence-of-position-cop) between two parameters of the same type (see *Why*, point 3).
 

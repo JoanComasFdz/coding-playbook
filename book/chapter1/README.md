@@ -392,6 +392,7 @@ This book is about closing those gaps through deliberate choices about what the 
 Every axiom in [Chapter 2](../chapter2/README.md) is chosen with one question: *does it move part of the specification into the compiler?*
 
 - What a function needs and does is in its signature, not in a global or a locator ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md)).
+- What a caller can get wrong is caught by the compiler, not by a person or in production ([Axiom 2](../chapter2/axiom-02-hard-to-misuse.md)).
 - A missing value becomes a type, not a `null` ([Axiom 15](../chapter2/axiom-15-maybe.md)).
 - A failure becomes part of the signature ([Axiom 8](../chapter2/axiom-08-honest-total-signatures.md), [Axiom 18](../chapter2/axiom-18-result.md)).
 - A malformed value can't be built ([Axiom 20](../chapter2/axiom-20-value-objects.md)), nor an illegal combination of fields ([Axiom 24](../chapter2/axiom-24-illegal-states.md)).

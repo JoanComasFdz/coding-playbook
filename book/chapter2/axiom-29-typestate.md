@@ -339,7 +339,7 @@ Both 4 and 5 are state machines. The choice between them is whether operations b
 ## Why
 
 **1. A wrong-order call doesn't compile.**
-There is no path to `HasRole` except through the success branch of `Authenticate`. The guard every method used to repeat is gone, because the call it guarded against can't be written.
+This is the best answer [Axiom 2](axiom-02-hard-to-misuse.md#who-tells-the-caller) has to "who tells the caller?", given to the mistake that is hardest to see in a signature: order. There is no path to `HasRole` except through the success branch of `Authenticate`. The guard every method used to repeat is gone, because the call it guarded against can't be written.
 
 **2. The signature states the precondition.**
 A function that takes an `AuthenticatedSession` says, in its signature, that it needs an authenticated user. A function that takes an `AuthenticationService` can't. This is the [Design by Contract](https://en.wikipedia.org/wiki/Design_by_contract) precondition that [Axiom 20](axiom-20-value-objects.md) carried in a type, now applied to call order: checked by the compiler instead of asserted at runtime.

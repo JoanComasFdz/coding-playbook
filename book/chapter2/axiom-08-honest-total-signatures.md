@@ -5,7 +5,7 @@
 - Honesty rules out hidden outcomes: sentinel values, silent nulls, magic strings, exceptions used as control flow.
 - Totality rules out forbidden inputs: values the function is "undefined" for, where the caller is just expected to know.
 
-[Axiom 7](axiom-07-pure-functions.md) named purity, which closes the back door between a function and the world: no hidden inputs or outputs. This axiom closes the front door. Both are [Axiom 1](axiom-01-explicit-over-implicit.md)'s explicitness, applied: purity to inputs and effects, this axiom to outcomes. A pure function can still lie through its signature:
+[Axiom 7](axiom-07-pure-functions.md) named purity, which closes the back door between a function and the world: no hidden inputs or outputs. This axiom closes the front door. Both are [Axiom 1](axiom-01-explicit-over-implicit.md)'s explicitness, applied: purity to inputs and effects, this axiom to outcomes. It is [Axiom 2](axiom-02-hard-to-misuse.md) applied to them too: an outcome in the return type is one the caller can't forget. A pure function can still lie through its signature:
 
 - by returning a sentinel the type system can't help the caller see;
 - by being silently undefined on inputs the type accepts but the body refuses.
