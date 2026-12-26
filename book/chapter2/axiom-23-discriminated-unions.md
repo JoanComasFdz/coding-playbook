@@ -146,6 +146,14 @@ All three share one dishonesty: which fields belong to which outcome is a runtim
 **2. The set of outcomes is closed, and the consumer can't miss one.**
 Sealing declares every case in one place, and an exhaustive match makes the compiler point at every consumer when a case is added, the guarantee of [Axiom 13](axiom-13-pattern-matching.md#why) (point 3), now for outcomes of any number. No new language feature is needed beyond what `Either` and `Result` already used: one more case record.
 
+**3. A caller is told about mistakes that didn't exist when they wrote the call.**
+Ask [Axiom 2](axiom-02-hard-to-misuse.md#who-tells-the-caller)'s questions of `PaymentOutcome`: what can a caller get wrong, and who tells them?
+
+- **Read the authorization code of a declined payment.** With a flat record, production tells them, with a `null`. Here `Declined` has no such field, so the compiler does.
+- **Not handle a case that is added next year.** With a status string, the old code still compiles, and production tells them. Here the call was correct when it was written, and the compiler still comes back to it the day it stops being correct.
+
+The second one holds only while the caller names every case. A `default` or `_` branch says "treat anything new like this", and the compiler takes the caller at their word.
+
 ---
 
 ## Trade-offs

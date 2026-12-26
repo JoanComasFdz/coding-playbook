@@ -325,6 +325,7 @@ What can a caller get wrong, and who tells them? A founding discipline, for the 
 - [Axiom 15 — Maybe](chapter2/axiom-15-maybe.md) — forgetting the empty case.
 - [Axiom 18 — Result](chapter2/axiom-18-result.md#why) — forgetting that a call can fail.
 - [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md) — passing an invalid value, or one of the wrong kind.
+- [Axiom 23 — Discriminated unions](chapter2/axiom-23-discriminated-unions.md#why) — missing a case, including one added after the call was written.
 - [Axiom 24 — Make illegal states unrepresentable](chapter2/axiom-24-illegal-states.md) — building an illegal combination.
 - [Axiom 29 — Typestate](chapter2/axiom-29-typestate.md) — calling in the wrong order.
 
