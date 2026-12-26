@@ -32,6 +32,11 @@ A blank line says "a new thought starts here". Lines without one between them be
 - **No blank line inside a step.** A value named for the next line sits right above that line.
 - **What is read together sits together.** A private helper goes below the function that calls it, so the file reads from top to bottom.
 
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
 ```csharp
 public async Task PriceOrderAsync(OrderId id)
 {
@@ -41,15 +46,39 @@ public async Task PriceOrderAsync(OrderId id)
     var priced = CalculatePrice(cart, rules);
 
     await orderStore.SaveAsync(priced);
-    logger.LogInformation("Priced order {Id}", priced.Id);
+    logger.LogOrderPriced(priced.Id);
 }
 ```
+
+</td>
+<td>
+
+```java
+public void priceOrder(OrderId id) {
+    var cart = cartStore.get(id);
+    var rules = rulesStore.get(cart.customerId());
+
+    var priced = calculatePrice(cart, rules);
+
+    orderStore.save(priced);
+    OrderLog.logOrderPriced(logger, priced.id());
+}
+```
+
+</td>
+</tr>
+</table>
 
 With a blank line after every statement, the three steps disappear. With none at all, the reader has to find them.
 
 ### No function calls as arguments
 
 Code reads from top to bottom. A call inside an argument list has to be read from the inside out.
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
 
 ```csharp
 // Don't
@@ -62,15 +91,38 @@ var total = CalculateTotal(order.Lines, taxRate);
 SendInvoice(customer, total);
 ```
 
+</td>
+<td>
+
+```java
+// Don't
+sendInvoice(findCustomer(order.customerId()), calculateTotal(order.lines(), findTaxRate(order.country())));
+
+// Do
+var customer = findCustomer(order.customerId());
+var taxRate = findTaxRate(order.country());
+var total = calculateTotal(order.lines(), taxRate);
+sendInvoice(customer, total);
+```
+
+</td>
+</tr>
+</table>
+
 Each value gets a name, the order of the calls is the order of the lines, and a debugger can stop between them.
 
 When one of the calls has an effect, this is more than formatting: the nested call hides the effect. That part is a rule of its own ([Axiom 13](../chapter2/axiom-13-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call)). Here the reason is only the reading order.
 
-Variables, literals, member access (`order.Lines`) and lambdas are fine as arguments: there is nothing to read from the inside out.
+Variables, literals, member access (`order.Lines`, or a record's `order.lines()` in Java) and lambdas are fine as arguments: there is nothing to read from the inside out.
 
 ### Parameters: all on one line, or one per line
 
 This holds for signatures and for calls. Either everything fits on the line of the function's name, or every parameter gets its own line. Never a mix.
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
 
 ```csharp
 // Don't: some up, some down
@@ -94,6 +146,35 @@ var quote = ChooseQuote(
     maximumPrice);
 ```
 
+</td>
+<td>
+
+```java
+// Don't: some up, some down
+var quote = chooseQuote(order, quotes,
+    today, maximumPrice);
+
+// Don't: the first one up, the rest below
+var quote = chooseQuote(order,
+                        quotes,
+                        today,
+                        maximumPrice);
+
+// Do
+var quote = chooseQuote(order, quotes, today, maximumPrice);
+
+// Do, when it doesn't fit
+var quote = chooseQuote(
+    order,
+    quotes,
+    today,
+    maximumPrice);
+```
+
+</td>
+</tr>
+</table>
+
 One per line is a list, and the eye counts a list without reading it. In a mix, a parameter is easy to miss. The second "don't" also ties every line to the length of the function's name: rename the function, and all of them move.
 
 ### One indentation distance
@@ -102,7 +183,26 @@ Every level is indented by the same distance, whether it is a block or the rest 
 
 Some styles use two distances. Google's Java style indents a block by two spaces and a continuation line by "at least +4" [2]. Android's uses four for blocks and eight for line wraps [3], and `google-java-format` offers both pairs [4]. Microsoft's C# conventions use one: four for both [5].
 
-The second distance has a purpose: it keeps wrapped parameters apart from the body below them. But then depth no longer means nesting, and the reader has to work out which kind of step each one is. The closing parenthesis can do the same job:
+The second distance has a purpose: it keeps wrapped parameters apart from the body below them. But then depth no longer means nesting, and the reader has to work out which kind of step each one is. A brace or a parenthesis on its own line can do the same job:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+public static Quote ChooseQuote(
+    Order order,
+    IReadOnlyList<Quote> quotes,
+    DateOnly today)
+{
+    var valid = FindValidQuotes(quotes, today);
+    return FindCheapest(valid, order);
+}
+```
+
+</td>
+<td>
 
 ```java
 public static Quote chooseQuote(
@@ -115,11 +215,20 @@ public static Quote chooseQuote(
 }
 ```
 
-In C#, the opening brace on its own line already separates them.
+</td>
+</tr>
+</table>
+
+In C#, the opening brace is already on its own line. In Java, the closing parenthesis has to go there.
 
 ### One link of a chain per line
 
 From the second call on, each link of a fluent chain gets its own line, starting with the dot.
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
 
 ```csharp
 // Don't
@@ -133,6 +242,25 @@ var names = orders
     .ToList();
 ```
 
+</td>
+<td>
+
+```java
+// Don't
+var names = orders.stream().filter(o -> o.isOpen()).sorted(comparing(Order::dueDate)).map(o -> o.customerName()).toList();
+
+// Do
+var names = orders.stream()
+    .filter(o -> o.isOpen())
+    .sorted(comparing(Order::dueDate))
+    .map(o -> o.customerName())
+    .toList();
+```
+
+</td>
+</tr>
+</table>
+
 A chain is a list of steps ([Axiom 12](../chapter2/axiom-12-higher-order-functions.md)), so it is laid out as one. Adding, removing or reordering a step changes only its line. A single call, `name.Trim()`, stays where it is.
 
 ### Similar lines start the same way
@@ -140,6 +268,11 @@ A chain is a list of steps ([Axiom 12](../chapter2/axiom-12-higher-order-functio
 When several lines do the same kind of thing, start them the same way, at the same indentation. They form a column, and the eye runs down it without reading every word.
 
 `var` does this for a group of values:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
 
 ```csharp
 // Don't
@@ -153,7 +286,26 @@ var rules = LoadRules(cart.CustomerId);
 var deliveryDate = ChooseDeliveryDate(cart);
 ```
 
-With `var`, every name starts in the same place, so the three lines read as a list of names. With explicit types, each name starts somewhere else, and the longest type draws the most attention. Java's `var` works the same way for local variables.
+</td>
+<td>
+
+```java
+// Don't
+ShoppingCart cart = loadCart(id);
+List<PricingRule> rules = loadRules(cart.customerId());
+LocalDate deliveryDate = chooseDeliveryDate(cart);
+
+// Do
+var cart = loadCart(id);
+var rules = loadRules(cart.customerId());
+var deliveryDate = chooseDeliveryDate(cart);
+```
+
+</td>
+</tr>
+</table>
+
+With `var`, every name starts in the same place, so the three lines read as a list of names. With explicit types, each name starts somewhere else, and the longest type draws the most attention.
 
 One parameter per line and one link per line, above, make the same pattern: a straight left edge, with one thing on each line. There is less noise because the only thing that changes from line to line is what matters.
 
@@ -161,11 +313,17 @@ One parameter per line and one link per line, above, make the same pattern: a st
 
 A type may nest inside another only when it is private and only its file uses it. Once another file or a test needs it, it gets a file of its own.
 
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
 ```csharp
 // Don't: nested, but not private
 public static class EventTracking
 {
-    internal sealed record Window(DateTimeOffset StartedAt, int CountAtStart);
+    internal sealed record Window(
+        DateTimeOffset StartedAt, int CountAtStart);
 }
 
 // Report.cs
@@ -174,9 +332,34 @@ static double CalculateRate(EventTracking.Window window, …)
 // Do: only EventTracking opens and closes a window
 public static class EventTracking
 {
-    private sealed record Window(DateTimeOffset StartedAt, int CountAtStart);
+    private sealed record Window(
+        DateTimeOffset StartedAt, int CountAtStart);
 }
 ```
+
+</td>
+<td>
+
+```java
+// Don't: nested, but not private
+public final class EventTracking {
+    record Window(
+        Instant startedAt, int countAtStart) {}
+}
+
+// Report.java
+static double calculateRate(EventTracking.Window window, …)
+
+// Do: only EventTracking opens and closes a window
+public final class EventTracking {
+    private record Window(
+        Instant startedAt, int countAtStart) {}
+}
+```
+
+</td>
+</tr>
+</table>
 
 The place says who uses the type. A private nested one sits next to the only code that reads it: changing it can't break anything outside the file, and the compiler guarantees it. A type with a file of its own says the opposite, that others may depend on it. Giving a private detail its own file sends the reader looking for users that don't exist. Nesting a shared type hides it inside a file whose name doesn't mention it.
 

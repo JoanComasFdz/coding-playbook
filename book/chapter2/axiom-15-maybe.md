@@ -307,13 +307,31 @@ The force pulling the other way is brevity (see *Trade-offs*).
 **3. Absence travels without checks in between.**
 A chain of steps that may each find nothing needs no `if` between them:
 
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+string? email = FindUser(id)
+    ?.FindManager()     // a lookup that may find nothing
+    ?.Email;
+```
+
+</td>
+<td>
+
 ```java
 Optional<String> email = findUser(id)
     .flatMap(this::findManagerOf)   // a lookup that may find nothing
     .map(Manager::email);
 ```
 
-`map` transforms a present value; `flatMap` is the same for a function that itself returns an `Optional`. If any step comes back empty, the rest are skipped and the result is empty. C#'s `?.` does the same along nullable properties: `FindUser(id)?.Manager?.Email`. The empty case is handled once, at the end of the chain.
+</td>
+</tr>
+</table>
+
+`map` transforms a present value; `flatMap` is the same for a function that itself returns an `Optional`. In C#, `?.` does the work of both. If any step comes back empty, the rest are skipped and the result is empty. The empty case is handled once, at the end of the chain.
 
 ---
 

@@ -10,13 +10,39 @@ The name answers it first, then the body.
 
 [Chapter 3](../chapter3/01-naming.md) names a function for its caller. A test has no caller. Its name is read in a failure report, or by someone scanning the class to learn what the code does. So the name is not an order, it is a fact: **a situation and its outcome** [1].
 
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
 ```csharp
 public class DecideRefundTests
 {
-    [Fact] public void PaidOrder_InsideRefundWindow_IsRefunded() { … }
-    [Fact] public void PaidOrder_AfterRefundWindow_IsRejected() { … }
+    [Fact]
+    public void PaidOrder_InsideRefundWindow_IsRefunded() { … }
+
+    [Fact]
+    public void PaidOrder_AfterRefundWindow_IsRejected() { … }
 }
 ```
+
+</td>
+<td>
+
+```java
+class DecideRefundTests {
+
+    @Test
+    void paidOrder_insideRefundWindow_isRefunded() { … }
+
+    @Test
+    void paidOrder_afterRefundWindow_isRejected() { … }
+}
+```
+
+</td>
+</tr>
+</table>
 
 - **Name the situation and the outcome.** When the test fails, the report already says which rule broke. When a situation is missing from the list, so is its test.
 - **The function goes in the class name.** Repeated in every test, it says nothing new, and renaming the function means renaming them all [2]. When one file tests several functions, nest one class per function.
@@ -61,6 +87,55 @@ Grouping the helpers after the tests keeps the specification but loses locality,
 
 So I move the how into a class of its own, next to the test class. The test class becomes the specification: scenario data, the call to the query, the assertions. The file boundary matches the abstraction boundary. In that class, a method with one caller is not a smell. It is part of the class's API.
 
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+public class OverdueOrdersQueryTests
+{
+    [Fact]
+    public void ReturnsOpenOrderPastItsDueDate_AndSkipsCancelledOne()
+    {
+        var dueDate = new DateOnly(2026, 11, 1);
+        var customerId = OrderRows.InsertCustomer(db);
+        var overdueId = OrderRows.InsertOpenOrder(
+            db, customerId, dueDate);
+        OrderRows.InsertCancelledOrder(db, customerId, dueDate);
+
+        var orders = OverdueOrdersQuery.Find(
+            db, new DateOnly(2026, 12, 1));
+
+        Assert.Equal([overdueId], orders.Select(o => o.Id));
+    }
+}
+
+internal static class OrderRows
+{
+    public static long InsertOpenOrder(
+        OrdersDbContext db, long customerId, DateOnly dueDate)
+    {
+        var row = new OrderRow
+        {
+            CustomerId = customerId,
+            Status = "OPEN",
+            DueDate = dueDate,
+            // no test's outcome depends on it
+            Total = 10.00m
+        };
+        db.Orders.Add(row);
+        db.SaveChanges();
+        return row.Id;
+    }
+
+    // InsertCustomer, InsertCancelledOrder, …
+}
+```
+
+</td>
+<td>
+
 ```java
 class OverdueOrdersQueryTests {
 
@@ -68,31 +143,41 @@ class OverdueOrdersQueryTests {
     void returnsOpenOrderPastItsDueDate_andSkipsCancelledOne() {
         var dueDate = LocalDate.of(2026, 11, 1);
         var customerId = OrderRows.insertCustomer(db);
-        var overdueId = OrderRows.insertOpenOrder(db, customerId, dueDate);
+        var overdueId = OrderRows.insertOpenOrder(
+            db, customerId, dueDate);
         OrderRows.insertCancelledOrder(db, customerId, dueDate);
 
-        var orders = OverdueOrdersQuery.find(db, LocalDate.of(2026, 12, 1));
+        var orders = OverdueOrdersQuery.find(
+            db, LocalDate.of(2026, 12, 1));
 
-        assertThat(orders).extracting(Order::id).containsExactly(overdueId);
+        assertThat(orders)
+            .extracting(Order::id)
+            .containsExactly(overdueId);
     }
 }
 
 final class OrderRows {
 
-    static long insertOpenOrder(DSLContext db, long customerId, LocalDate dueDate) {
+    static long insertOpenOrder(
+            DSLContext db, long customerId, LocalDate dueDate) {
         return db.insertInto(ORDERS)
-                 .set(ORDERS.CUSTOMER_ID, customerId)
-                 .set(ORDERS.STATUS, "OPEN")
-                 .set(ORDERS.DUE_DATE, dueDate)
-                 .set(ORDERS.TOTAL, new BigDecimal("10.00")) // no test's outcome depends on it
-                 .returning(ORDERS.ID)
-                 .fetchOne()
-                 .getId();
+            .set(ORDERS.CUSTOMER_ID, customerId)
+            .set(ORDERS.STATUS, "OPEN")
+            .set(ORDERS.DUE_DATE, dueDate)
+            // no test's outcome depends on it
+            .set(ORDERS.TOTAL, new BigDecimal("10.00"))
+            .returning(ORDERS.ID)
+            .fetchOne()
+            .getId();
     }
 
     // insertCustomer, insertCancelledOrder, …
 }
 ```
+
+</td>
+</tr>
+</table>
 
 Four conditions keep the boundary honest:
 
@@ -109,6 +194,11 @@ What I don't use instead: a base test class hides the setup by inheritance ([Axi
 
 A test doesn't need `Match` to look at a [`Result`](../chapter2/axiom-18-result.md) or a [union](../chapter2/axiom-23-discriminated-unions.md): the branch for the other case could only throw, and the assertion already fails there. Compare the whole value when you know it. Assert only the case when the rest doesn't matter.
 
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
 ```csharp
 // Know the value: compare all of it
 Assert.Equal(new Success<int, string>(42), result);
@@ -116,6 +206,21 @@ Assert.Equal(new Success<int, string>(42), result);
 // Only the case matters
 Assert.IsType<Success<int, string>>(result);
 ```
+
+</td>
+<td>
+
+```java
+// Know the value: compare all of it
+assertEquals(new Success<Integer, String>(42), result);
+
+// Only the case matters
+assertInstanceOf(Success.class, result);
+```
+
+</td>
+</tr>
+</table>
 
 In production code the same type check is a problem, because the other case disappears without a word ([Axiom 13](../chapter2/axiom-13-pattern-matching.md#switch-or-match)). In a test, it fails the test.
 

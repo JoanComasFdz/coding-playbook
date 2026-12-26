@@ -198,41 +198,112 @@ These [fluent interfaces](https://en.wikipedia.org/wiki/Fluent_interface) are [D
 
 A SQL builder whose row type is fixed at the first step and travels through every step to the final query:
 
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
 ```csharp
 public static class Sql
 {
-    public static SelectStep<TRow> Select<TRow>(params string[] columns) =>
-        new(columns);
+    public static SelectStep<TRow> Select<TRow>(
+        params string[] columns) => new(columns);
 }
 
-public sealed record SelectStep<TRow>(IReadOnlyList<string> Columns)
+public sealed record SelectStep<TRow>(
+    IReadOnlyList<string> Columns)
 {
-    public FromStep<TRow> From(string table) => new(Columns, table);
+    public FromStep<TRow> From(string table) =>
+        new(Columns, table);
 }
 
-public sealed record FromStep<TRow>(IReadOnlyList<string> Columns, string Table)
+public sealed record FromStep<TRow>(
+    IReadOnlyList<string> Columns, string Table)
 {
     public WhereStep<TRow> Where(string predicate) =>
         new(Columns, Table, predicate);
-    public Query<TRow> Build() => new(Columns, Table, Predicate: null);
+    public Query<TRow> Build() =>
+        new(Columns, Table, Predicate: null);
 }
 
 public sealed record WhereStep<TRow>(
-    IReadOnlyList<string> Columns, string Table, string Predicate)
+    IReadOnlyList<string> Columns,
+    string Table,
+    string Predicate)
 {
-    public Query<TRow> Build() => new(Columns, Table, Predicate);
+    public Query<TRow> Build() =>
+        new(Columns, Table, Predicate);
 }
 
 public sealed record Query<TRow>(
-    IReadOnlyList<string> Columns, string Table, string? Predicate);
+    IReadOnlyList<string> Columns,
+    string Table,
+    string? Predicate);
 
-var query = Sql.Select<(int Id, string Name)>("Id", "Name")
+public sealed record UserRow(int Id, string Name);
+
+var query = Sql.Select<UserRow>("Id", "Name")
     .From("Users")
     .Where("Active = 1")
     .Build();
-// query is a Query<(int Id, string Name)>
+// query is a Query<UserRow>
 // Where() before From() doesn't compile.
 ```
+
+</td>
+<td>
+
+```java
+public final class Sql {
+    public static <TRow> SelectStep<TRow> select(
+            String... columns) {
+        return new SelectStep<>(List.of(columns));
+    }
+}
+
+public record SelectStep<TRow>(List<String> columns) {
+    public FromStep<TRow> from(String table) {
+        return new FromStep<>(columns, table);
+    }
+}
+
+public record FromStep<TRow>(
+        List<String> columns, String table) {
+    public WhereStep<TRow> where(String predicate) {
+        return new WhereStep<>(columns, table, predicate);
+    }
+    public Query<TRow> build() {
+        return new Query<>(columns, table, null);
+    }
+}
+
+public record WhereStep<TRow>(
+        List<String> columns,
+        String table,
+        String predicate) {
+    public Query<TRow> build() {
+        return new Query<>(columns, table, predicate);
+    }
+}
+
+public record Query<TRow>(
+        List<String> columns,
+        String table,
+        @Nullable String predicate) {}
+
+public record UserRow(int id, String name) {}
+
+var query = Sql.<UserRow>select("Id", "Name")
+    .from("Users")
+    .where("Active = 1")
+    .build();
+// query is a Query<UserRow>
+// where() before from() doesn't compile.
+```
+
+</td>
+</tr>
+</table>
 
 In this sketch nothing checks `TRow` against the column names. jOOQ [6] closes that gap by giving each column its own type: `select(A, B).from(T).fetch()` returns a jOOQ `Result<Record2<A, B>>`, so the columns you selected are in the type you get back.
 
