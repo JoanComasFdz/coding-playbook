@@ -19,10 +19,10 @@
 
 ## Two dimensions
 
-Chapter 2 already brushed against time twice:
+[Chapter 2](../chapter2/README.md) already brushed against time twice:
 
 - **The pure/impure split is a split in time.** A pure function ([Axiom 7](../chapter2/axiom-07-pure-functions.md)) gives the same result whenever, however often and on whichever thread it runs: it is timeless. An impure one ([Axiom 6](../chapter2/axiom-06-impure-functions.md)) depends on *when* it runs and on what ran before it. Normand calls such a sequence of actions a *timeline* [4].
-- **[Connascence of Timing](../chapter2/axiom-10-connascence.md#definitions)** is the coupling Chapter 2 named and set aside: two units that must agree on how their steps interleave. This chapter is where it lands.
+- **[Connascence of Timing](../chapter2/axiom-10-connascence.md#definitions)** is the coupling [Chapter 2](../chapter2/README.md) named and set aside: two units that must agree on how their steps interleave. This chapter is where it lands.
 
 Two words get mixed up here, and the difference matters:
 

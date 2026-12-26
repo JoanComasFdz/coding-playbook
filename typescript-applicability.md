@@ -166,7 +166,7 @@ So the "environment config" intuition is real — but it is one preamble, and it
 
 ### Tier 2 — in-code technique (NOT config, NOT a comment)
 
-The correction that matters: **no `tsconfig` flag makes TypeScript nominal.** There is no `"nominalTypes": true`. So the deepest divergences — **Axiom 11 (CoT), 20 (value objects), 29 (construction control)** — are *unreachable by configuration*. They need code that lives inside the example:
+The correction that matters: **no `tsconfig` flag makes TypeScript nominal.** There is no `"nominalTypes": true`. So the deepest divergences — **Axiom 10 (CoT), 20 (value objects), 29 (construction control)** — are *unreachable by configuration*. They need code that lives inside the example:
 
 - **branded types** (`string & { readonly __brand: 'Email' }`), or
 - the **`#private`-field class** trick (a class with a private member is nominally distinct — a plain object of the same shape won't assign to it), or

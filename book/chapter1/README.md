@@ -174,7 +174,7 @@ SOLID as practiced enforces the first kind. This book enforces the second.
 
 Its intent, "open for extension, closed for modification", lives on in Vertical Slice Architecture. In Bogard's words: "New features only add code, you're not changing shared code and worrying about side effects" ([Bogard](https://www.jimmybogard.com/vertical-slice-architecture/)).
 
-The unit that stays closed moved from the *class* to the *slice*, and there it becomes actionable. "Does this change touch one slice or several?" is a question two reviewers answer the same way. The [Vertical slices](../chapter6/02-vertical-slices.md) Play (Chapter 6) builds it from Cohesion and Connascence.
+The unit that stays closed moved from the *class* to the *slice*, and there it becomes actionable. "Does this change touch one slice or several?" is a question two reviewers answer the same way. The [Vertical slices](../chapter6/02-vertical-slices.md) Play ([Chapter 6](../chapter6/README.md)) builds it from Cohesion and Connascence.
 
 ### Refactoring to extract a shared concept is OCP working, not failing
 
@@ -253,7 +253,7 @@ Every property maps to something I already reason with, or to a level above this
 
 | Property | Where it lands | Why |
 |---|---|---|
-| **Composable:** small surface area | The future *Deep modules, small interfaces* Play (Chapter 6) | A module's value is its functionality divided by the cost of its interface |
+| **Composable:** small surface area | The future *Deep modules, small interfaces* Play ([Chapter 6](../chapter6/README.md)) | A module's value is its functionality divided by the cost of its interface |
 | **Composable:** intention-revealing | [Honest signatures](../chapter2/axiom-08-honest-total-signatures.md), [value objects](../chapter2/axiom-20-value-objects.md), [illegal states unrepresentable](../chapter2/axiom-24-illegal-states.md), [discriminated unions](../chapter2/axiom-23-discriminated-unions.md) | The type, not a comment, reveals the intent |
 | **Composable:** minimal dependencies | Above this book (see the note below) | North means external packages, a packaging concern |
 | **Composable:** composing itself | [Higher-order functions](../chapter2/axiom-12-higher-order-functions.md) and `Result` composition (map/bind/traverse) | Composability is built, with combinators |
@@ -286,7 +286,7 @@ That is the whole point in one line. A heuristic you can *recognize* but not *en
 
 ### What CUPID leaves above this book
 
-This book is stacked by level: Chapter 1 is the motivation, Chapter 2 the building blocks, [Chapter 3](../chapter3/README.md) how the code looks and reads, Chapter 4 testing, [Chapter 5](../chapter5/README.md) concurrency, Chapter 6 the Plays. [Chapter 7](../chapter7/README.md) then sets the result next to hexagonal architecture and DDD. The parts of CUPID that do not map into Chapters 2 to 6 all point the same way: **up**.
+This book is stacked by level: Chapter 1 is the motivation, [Chapter 2](../chapter2/README.md) the building blocks, [Chapter 3](../chapter3/README.md) how the code looks and reads, [Chapter 4](../chapter4/README.md) testing, [Chapter 5](../chapter5/README.md) concurrency, [Chapter 6](../chapter6/README.md) the Plays. [Chapter 7](../chapter7/README.md) then sets the result next to hexagonal architecture and DDD. The parts of CUPID that do not map into Chapters 2 to 6 all point the same way: **up**.
 
 - Observable
 - Minimal dependencies, in the packaging sense

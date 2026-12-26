@@ -143,7 +143,7 @@ Gary Bernhardt's name for the same split. This book says *impure* shell: the spl
 
 The complement of the value object's equality-by-value: a type identified by a key field, and the typed ID that carries it.
 
-- [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md#identity-and-typed-ids) — the home: the typed ID as the smallest value object, equality-by-key as the mirror of equality-by-value, and why identity must live in a field once immutable values dissolve [Connascence of Identity](chapter2/axiom-10-connascence.md#connascence-of-identity-coi). The full DDD *Entity* pattern — identity lifecycle, reconstitution — composes this in the Chapter 6 Plays.
+- [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md#identity-and-typed-ids) — the home: the typed ID as the smallest value object, equality-by-key as the mirror of equality-by-value, and why identity must live in a field once immutable values dissolve [Connascence of Identity](chapter2/axiom-10-connascence.md#connascence-of-identity-coi). The full DDD *Entity* pattern — identity lifecycle, reconstitution — composes this in the [Chapter 6](chapter6/README.md) Plays.
 
 ---
 
@@ -220,7 +220,7 @@ Redesign so the error case cannot arise, instead of reporting it (`substring` cl
 - [Axiom 18 — Result](chapter2/axiom-18-result.md) — the ordering: the explicit ladder *eliminate, then return, then fail fast* positions Result as rung 2, not rung 1, completing the north star (*simple → honest → robust*) for error handling.
 - Structural eliminators — the same move at larger grain, each making the bad case unconstructable rather than handled: a value ([Axiom 20](chapter2/axiom-20-value-objects.md)), a record's shape ([Axiom 24](chapter2/axiom-24-illegal-states.md)), a call sequence ([Axiom 29](chapter2/axiom-29-typestate.md)).
 - Honest-return rung — [Axiom 15](chapter2/axiom-15-maybe.md) / [Axiom 16](chapter2/axiom-16-either.md): when the case is a real outcome that cannot be erased, it becomes a value.
-- **Surfaces in Chapter 6** as the Play *"Designing errors out of existence"* — the same move at design grain (aggregate boundaries, value-object invariants-at-construction); see the [Chapter 6 README](chapter6/README.md). Its home stays the folded axioms above; the Play composes them, adding no new principle.
+- **Surfaces in [Chapter 6](chapter6/README.md)** as the Play *"Designing errors out of existence"* — the same move at design grain (aggregate boundaries, value-object invariants-at-construction); see the [Chapter 6 README](chapter6/README.md). Its home stays the folded axioms above; the Play composes them, adding no new principle.
 
 **Not carried:** Ousterhout's other ch. 10 techniques — *exception masking* and *exception aggregation* are handler-placement / topology concerns (out of scope); *just crash* is already the fail-fast rung folded into [Axiom 18](chapter2/axiom-18-result.md).
 
@@ -253,7 +253,7 @@ Sum types (one-of) and product types (all-of); a type's reachable states = the c
 Operations carry preconditions, postconditions, and invariants as part of their contract.
 
 - [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md) — the home: a smart constructor enforces the type's invariant once, at construction.
-- [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md) — postconditions: Axiom 20 reads the honest return type of [Axiom 8](chapter2/axiom-08-honest-total-signatures.md) as the postcondition, checkable by the compiler.
+- [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md) — postconditions: [Axiom 20](chapter2/axiom-20-value-objects.md) reads the honest return type of [Axiom 8](chapter2/axiom-08-honest-total-signatures.md) as the postcondition, checkable by the compiler.
 - [Axiom 29 — Typestate](chapter2/axiom-29-typestate.md) — preconditions-as-sequence: a parameter of the state's type carries the precondition, checked at compile time.
 
 ---
@@ -350,7 +350,7 @@ Often taught as "make everything private". Read precisely, it bundles three jobs
 - [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md) — invariants, kept: protected where the value is built, not by hiding fields.
 - [Axiom 28 — Stateful Shell](chapter2/axiom-28-stateful-shell.md) — secrets, kept: the shell holds the socket; decisions stay visible.
 - [Axiom 3 — Data is not Behavior](chapter2/axiom-03-data-is-not-behavior.md) — state hidden behind behavior, dropped: an immutable value has nothing to hide.
-- [*Information hiding*](chapter6/03-information-hiding.md), the Chapter 6 Play — secrets at module grain.
+- [*Information hiding*](chapter6/03-information-hiding.md), the [Chapter 6](chapter6/README.md) Play — secrets at module grain.
 
 **Source:** Mark Seemann, *Poka-yoke Design* (2011) and *Code That Fits in Your Head* (2021); D.L. Parnas (1972).
 
@@ -466,7 +466,7 @@ The OO maxim: don't pull an object's data out to decide for it — push the deci
 
 - [Axiom 3 — Data is not Behavior](chapter2/axiom-03-data-is-not-behavior.md) — the behavioural half: LoD governs which *methods* a unit may call; inert immutable data has no behaviour to reach through, so walking `person.Address.Street` is not what the law targets.
 - [Axiom 4 — Immutability](chapter2/axiom-04-immutability.md) — the action-at-a-distance half: immutable *all the way down* (the `Person → Address → Street` setter quiz) means no deep node can mutate underneath a holder, so deep reads are safe to pass around.
-- [Axiom 10 — Connascence](chapter2/axiom-10-connascence.md) — the residual: a field chain still binds the reader to the path, but in a typed value world that is Connascence of Name/Type — the weakest, compiler-enforced forms, where a rename or reshape breaks the build at every site. It is Axiom 10's *weak-and-local* case to leave alone, not a train-wreck to fear.
+- [Axiom 10 — Connascence](chapter2/axiom-10-connascence.md) — the residual: a field chain still binds the reader to the path, but in a typed value world that is Connascence of Name/Type — the weakest, compiler-enforced forms, where a rename or reshape breaks the build at every site. It is [Axiom 10](chapter2/axiom-10-connascence.md)'s *weak-and-local* case to leave alone, not a train-wreck to fear.
 - [Axiom 9 — Cohesion](chapter2/axiom-09-cohesion.md) — the look-alike: reaching deep to *recompute* a rule at the call site is a decide-in-one-place concern, not LoD.
 
 Sibling of [Tell, Don't Ask](#tell-dont-ask---folded): the two "don't reach through" maxims — TDA the *behavioural* reach (folded, as the opposite bet), LoD the *structural* reach (a corollary of the value-core, hence skipped).
@@ -592,7 +592,7 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ## DDD Tactical Patterns
 
-🔍 **Open** — the chapter's headline area: a **Chapter 6 Play**, *DDD Tactical Patterns* ([draft](chapter6/01-DDD-tactical-patterns.md), its Repository section under review).
+🔍 **Open** — the chapter's headline area: a **[Chapter 6](chapter6/README.md) Play**, *DDD Tactical Patterns* ([draft](chapter6/01-DDD-tactical-patterns.md), its Repository section under review).
 
 - Anemic models real definition, not "put methods in domain objects" — the rebuttal the FP-style domain owes, since pure-functions-over-immutable-data looks anemic only by the naive reading.
 - Aggregate as a [Decider](chapter2/axiom-26-state-machines.md#definitions); domain event as a [discriminated union](chapter2/axiom-23-discriminated-unions.md); entity lifecycle as a [state machine](chapter2/axiom-26-state-machines.md); value object as [Axiom 20](chapter2/axiom-20-value-objects.md).
@@ -601,7 +601,7 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ## Vertical Slice Architecture
 
-🔍 **Open** — a **Chapter 6 Play**, [*Vertical slices*](chapter6/02-vertical-slices.md) (drafted).
+🔍 **Open** — a **[Chapter 6](chapter6/README.md) Play**, [*Vertical slices*](chapter6/02-vertical-slices.md) (drafted).
 
 **What:** a slice takes full control of one responsibility, instead of spreading it across technical layers. A project is a slice, and a folder inside it can be one too; all inside one deployable.
 
@@ -618,11 +618,11 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ## Deep vs. shallow modules (Ousterhout)
 
-🔍 **Open** — splits across both altitudes; the positive half is a planned **Chapter 6 Play**, *"Deep modules, small interfaces"* (scoped in the [Chapter 6 README](chapter6/README.md), not yet drafted).
+🔍 **Open** — splits across both altitudes; the positive half is a planned **[Chapter 6](chapter6/README.md) Play**, *"Deep modules, small interfaces"* (scoped in the [Chapter 6 README](chapter6/README.md), not yet drafted).
 
 **What:** module value = functionality ÷ interface cost; **deep** = small interface over lots of implementation. The counterweight: over-splitting into many tiny functions multiplies *shallow* interfaces and can *increase* complexity.
 
-**Verdict:** splits by altitude. The **counterweight** half — don't over-split functions into shallow one-line helpers — stays folded at function grain in [Axiom 9](chapter2/axiom-09-cohesion.md)'s *When NOT to* (shred-locality) and [Axiom 12](chapter2/axiom-12-higher-order-functions.md)'s *Trade-offs* (deep chains of wrappers). The **positive** half — functionality ÷ interface cost — is the Chapter 6 Play, paired there with [Information Hiding](#information-hiding-parnas) as its other face and read through [Cohesion](chapter2/axiom-09-cohesion.md) / [Connascence](chapter2/axiom-10-connascence.md) at module grain.
+**Verdict:** splits by altitude. The **counterweight** half — don't over-split functions into shallow one-line helpers — stays folded at function grain in [Axiom 9](chapter2/axiom-09-cohesion.md)'s *When NOT to* (shred-locality) and [Axiom 12](chapter2/axiom-12-higher-order-functions.md)'s *Trade-offs* (deep chains of wrappers). The **positive** half — functionality ÷ interface cost — is the [Chapter 6](chapter6/README.md) Play, paired there with [Information Hiding](#information-hiding-parnas) as its other face and read through [Cohesion](chapter2/axiom-09-cohesion.md) / [Connascence](chapter2/axiom-10-connascence.md) at module grain.
 
 **Source:** Ousterhout, *A Philosophy of Software Design* (2018).
 
@@ -630,7 +630,7 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ## Information Hiding (Parnas)
 
-🔍 **Open** — its code-shaping end is a **Chapter 6 Play**, [*Information hiding*](chapter6/03-information-hiding.md) (drafted; the database is not treated as a secret), paired with [Deep vs. shallow modules](#deep-vs-shallow-modules-ousterhout).
+🔍 **Open** — its code-shaping end is a **[Chapter 6](chapter6/README.md) Play**, [*Information hiding*](chapter6/03-information-hiding.md) (drafted; the database is not treated as a secret), paired with [Deep vs. shallow modules](#deep-vs-shallow-modules-ousterhout).
 
 A module hides a *secret* — a design decision likely to change. The root of encapsulation and of Ousterhout's deep modules; the same idea read from the secret's side rather than the interface's.
 
@@ -646,7 +646,7 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 ## Anatomy of a component
 
-🔍 **Open** — a **Chapter 6 Play**, [*Anatomy of a component*](chapter6/04-anatomy-of-a-component.md) (work in progress: the layout by visibility is drafted, the rest is to do).
+🔍 **Open** — a **[Chapter 6](chapter6/README.md) Play**, [*Anatomy of a component*](chapter6/04-anatomy-of-a-component.md) (work in progress: the layout by visibility is drafted, the rest is to do).
 
 **What:** how the code inside one component is laid out: the public API at the root, everything else `internal`, in folders named after their concept.
 
@@ -695,9 +695,9 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 ## Leaky abstraction — [🔁 FOLDED]
 
-An abstraction whose underlying detail shows through — the caller must know what it claims to hide (Spolsky: "all non-trivial abstractions are, to some degree, leaky"). The *failure mode* of the two open Chapter 6 module Plays, with a function-grain echo.
+An abstraction whose underlying detail shows through — the caller must know what it claims to hide (Spolsky: "all non-trivial abstractions are, to some degree, leaky"). The *failure mode* of the two open [Chapter 6](chapter6/README.md) module Plays, with a function-grain echo.
 
-- Chapter 6 *Deep modules, small interfaces* & *Information hiding* Plays — a leak is the secret escaping: a shallow module, or a small interface that doesn't truly cover its implementation. The named anti-pattern those Plays design against (scoped in the [Chapter 6 README](chapter6/README.md)).
+- [Chapter 6](chapter6/README.md) *Deep modules, small interfaces* & *Information hiding* Plays — a leak is the secret escaping: a shallow module, or a small interface that doesn't truly cover its implementation. The named anti-pattern those Plays design against (scoped in the [Chapter 6 README](chapter6/README.md)).
 - [Axiom 8 — Honest, total signatures](chapter2/axiom-08-honest-total-signatures.md) — at function grain a leaky signature is a *dishonest* one: it hides a failure or precondition the caller still has to know.
 
 **Source:** Joel Spolsky, *The Law of Leaky Abstractions* (2002).
@@ -781,7 +781,7 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 
 **What:** what "use descriptive names" means, and how to do it.
 
-**Verdict:** a file of its own in Chapter 3, a work in progress. A name is descriptive when the reader can use the thing without opening it.
+**Verdict:** a file of its own in [Chapter 3](chapter3/README.md), a work in progress. A name is descriptive when the reader can use the thing without opening it.
 
 - [Chapter 3 — Naming](chapter3/01-naming.md) — the test, how to choose the words, what to leave out, long names, names by kind.
 - [Axiom 0 — Ubiquitous Language](chapter2/axiom-00-ubiquitous-language.md) — where the words come from: one per concept.
@@ -796,7 +796,7 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 
 **What:** how code sits on the page: blank lines, indentation, line breaks, similar lines that start the same way.
 
-**Verdict:** a file of its own in Chapter 3, a work in progress. A choice matters when the layout shows the structure, or when one change touches one line; the rest is left to a tool.
+**Verdict:** a file of its own in [Chapter 3](chapter3/README.md), a work in progress. A choice matters when the layout shows the structure, or when one change touches one line; the rest is left to a tool.
 
 - [Chapter 3 — Formatting](chapter3/02-formatting.md) — the two tests, the rules that pass them, and what doesn't matter.
 - [Axiom 13 — Pattern matching](chapter2/axiom-13-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call) — a pure call on its own line, so the layout shows where pure code ends and effects begin.

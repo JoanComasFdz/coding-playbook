@@ -5,7 +5,7 @@
 - Read a call site and its signature, and you should know what the call depends on and what it can do. Nothing important arrives through a back door: a global, a static, the clock, a locator.
 - Hiding is still allowed, for one thing: a *decision likely to change*, kept behind a boundary so its callers don't have to change with it.
 
-This axiom builds nothing on its own, like [Axiom 0](axiom-00-ubiquitous-language.md). Axiom 0 gives each concept one name. This one makes sure that what the code does with those concepts can be seen. Most of the axioms that follow make one more thing explicit. The [search oracle](../chapter1/README.md#the-goal-a-codebase-that-is-a-search-oracle) of Chapter 1 depends on it: a compiler can only check what the code states.
+This axiom builds nothing on its own, like [Axiom 0](axiom-00-ubiquitous-language.md). [Axiom 0](axiom-00-ubiquitous-language.md) gives each concept one name. This one makes sure that what the code does with those concepts can be seen. Most of the axioms that follow make one more thing explicit. The [search oracle](../chapter1/README.md#the-goal-a-codebase-that-is-a-search-oracle) of [Chapter 1](../chapter1/README.md) depends on it: a compiler can only check what the code states.
 
 ---
 
@@ -178,7 +178,7 @@ Practitioners working with coding agents report the same pattern: agents do well
 
 ## When NOT to
 
-- **A real secret.** Which external feed, which vendor's protocol, which caching strategy: these are decisions likely to change, and callers should not depend on them [2]. Hide them behind a small surface. That is the deep module Ousterhout argues for [5], and the subject of the [*Information hiding*](../chapter6/03-information-hiding.md) Play in Chapter 6. Hiding *how* is fine; hiding *what the call needs and does* is not.
+- **A real secret.** Which external feed, which vendor's protocol, which caching strategy: these are decisions likely to change, and callers should not depend on them [2]. Hide them behind a small surface. That is the deep module Ousterhout argues for [5], and the subject of the [*Information hiding*](../chapter6/03-information-hiding.md) Play in [Chapter 6](../chapter6/README.md). Hiding *how* is fine; hiding *what the call needs and does* is not.
 - **Plumbing nobody decides per call.** A logging scope or a correlation ID that every call carries the same way can live in infrastructure. If a function's behavior depends on it, it is an input, not plumbing.
 - **When the explicit form only adds noise.** Inside a small private function whose context the reader already has in view, passing everything again can repeat what is on screen. The rule is about what a reader can't see, not about spelling out what they can.
 

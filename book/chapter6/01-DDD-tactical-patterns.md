@@ -2,11 +2,11 @@
 
 The tactical patterns of Domain-Driven Design were designed for mutable, object-oriented code. In that world an object protects its own state. It hides its fields and exposes methods that guard the rules.
 
-Chapter 2 makes a different bet. Data is immutable. Behaviour lives in pure functions, not in methods on the data. Bad states are removed by the shape of the type, not by checks at runtime. So the patterns do not disappear, but the way they work changes. The goal of each pattern stays the same. The mechanism is new.
+[Chapter 2](../chapter2/README.md) makes a different bet. Data is immutable. Behaviour lives in pure functions, not in methods on the data. Bad states are removed by the shape of the type, not by checks at runtime. So the patterns do not disappear, but the way they work changes. The goal of each pattern stays the same. The mechanism is new.
 
 This chapter shows the immutable version and where it fits.
 
-Each pattern below is one of two things. Some are already a Chapter 2 axiom with a DDD name on top. For those we link and move on. Some need new material that lives above a single function. For those we write it here.
+Each pattern below is one of two things. Some are already a [Chapter 2](../chapter2/README.md) axiom with a DDD name on top. For those we link and move on. Some need new material that lives above a single function. For those we write it here.
 
 ## Value Object
 
@@ -112,7 +112,7 @@ public static Result<Order, String> addLine(Order order, OrderLine line) {
 
 For a richer lifecycle, the function returns events instead of the new value, and a second function folds those events back into the next state. That is the Decider and state machine from [Axiom 25](../chapter2/axiom-25-pure-functions-returning-actions.md) and [Axiom 26](../chapter2/axiom-26-state-machines.md).
 
-The boundary rules complete the picture. They are the part Chapter 2 does not give you:
+The boundary rules complete the picture. They are the part [Chapter 2](../chapter2/README.md) does not give you:
 
 - **Change the whole value, never a child alone.** You do not build a changed `OrderLine` and slot it back into the `Order` yourself, because that skips the function where the group's rules live. You call the aggregate's function, which takes the whole `Order` and returns the whole new `Order`. This is what "go through the root" means once there are no methods: the root is the top record, plus the functions that own its changes.
 - **The aggregate is the consistency boundary.** The function sees the whole value at once, so it can check rules that span several children before it returns. The shell loads the whole `Order`, calls one function, and saves the whole result as one transaction. The aggregate boundary is the transaction boundary.
