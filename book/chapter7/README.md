@@ -28,4 +28,4 @@ One stance holds the chapter together: **FP-style DDD**. Behaviour is pure funct
 
 ---
 
-← Previous: [Chapter 5 — Concurrency](../chapter5/README.md) · Next: [Chapter 8 — Next to Hexagonal Architecture and DDD](../chapter8/README.md) →
+← Previous: [Chapter 6 — Logging](../chapter6/README.md) · Next: [Chapter 8 — Next to Hexagonal Architecture and DDD](../chapter8/README.md) →

@@ -153,7 +153,7 @@ A noun that says what one instance is. If the only name that fits ends in `Manag
 
 **Logging, tracing and metrics stay out of the name.** No caller relies on them, and they change whenever production needs them to, while the function's purpose stays the same. It is `SaveOrder`, never `SaveOrderAndLog`. They still make the function impure ([Axiom 5](../chapter2/axiom-05-side-effects.md#when-not-to)), so they belong in the shell.
 
-The exception is a function whose whole job is to log. It starts with `Log` and names the event: `LogConnectionLost`. That includes log messages declared ahead of time, such as C#'s `[LoggerMessage]` methods and JBoss Logging's `@LogMessage` in Java. Their own documentation often leaves the prefix out (`PriorityItemProcessed`), but then the call reads like an event, not like a log line.
+The exception is a function whose whole job is to log. It starts with `Log` and names the event: `LogConnectionLost`. That includes log messages declared ahead of time, such as C#'s `[LoggerMessage]` methods and JBoss Logging's `@LogMessage` in Java. Their own documentation often leaves the prefix out (`PriorityItemProcessed`), but then the call reads like an event, not like a log line. What such a function takes, and when to call it, is in [Chapter 6](../chapter6/README.md).
 
 **Some idioms count as verbs:**
 

@@ -807,6 +807,23 @@ Ways to write code that runs on several timelines at once, ordered by how much o
 
 ---
 
+## Logging — [🔍 OPEN]
+
+**What:** who writes a log line, about what, and through which function.
+
+**Verdict:** a chapter of its own, [Chapter 6](chapter6/README.md), a draft. Every event has its own function with typed parameters, because nobody checks a log line before it is needed. Tracing and metrics are not decided yet.
+
+- [Chapter 6 — Logging](chapter6/README.md) — one function per event, which events get a line, what goes in the context, and why an audit trail is not a log line.
+- [Axiom 2 — Easy to use correctly, hard to misuse](chapter2/axiom-02-hard-to-misuse.md#steps-the-caller-must-remember) — the login example.
+- [Axiom 5 — Side effects](chapter2/axiom-05-side-effects.md#when-not-to) — logging is an effect, so the core never does it.
+- [Axiom 1 — Explicit over implicit](chapter2/axiom-01-explicit-over-implicit.md#when-not-to) — a correlation ID is plumbing, not an input.
+- [Chapter 3 — Naming](chapter3/01-naming.md#functions-every-one-gets-a-verb) — `Log`, then the event; logging stays out of every other name.
+- [Chapter 4 — What to test](chapter4/01-what-to-test.md#what-i-do-today) — log lines are never tested.
+
+**Source:** OWASP, *Logging Cheat Sheet*; Logback, *Mapped Diagnostic Context*.
+
+---
+
 ## CRDTs and operational transformation — [❌ DISCARDED]
 
 **What:** ways to keep several copies of the same data, each changed on its own, converging to one state: conflict-free replicated data types merge copies with an order-independent function; operational transformation adjusts each operation against the concurrent ones.

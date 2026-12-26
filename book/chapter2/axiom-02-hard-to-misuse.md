@@ -35,6 +35,93 @@ Improving an interface means moving a mistake up this list. Rusty Russell scores
 
 ## Example
 
+A hotel reservation, and a log line. The first is one call with confusing arguments, the second a call that only works after others.
+
+### Arguments the caller can confuse
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+// ❌ Which one is the room? April 3 or March 4? What is true?
+Reserve("204", "1187", "03/04/2026", "06/04/2026", true);
+
+// ✅
+ReserveRoom(roomId, guestId, Stay.StartingOn(arrival, nights: 3));
+```
+
+</td>
+<td>
+
+```java
+// ❌ Which one is the room? April 3 or March 4? What is true?
+reserve("204", "1187", "03/04/2026", "06/04/2026", true);
+
+// ✅
+reserveRoom(roomId, guestId, Stay.startingOn(arrival, 3));
+```
+
+</td>
+</tr>
+</table>
+
+| Mistake | Who told them before | Who tells them now |
+|---|---|---|
+| Swap the room and the guest. | Production. | The compiler: a `GuestId` is not a `RoomId`. |
+| Read the date the wrong way round. | Production: the guest finds no room. | The compiler: `arrival` is a date, not a text. |
+| Leave before arriving. | Production. | Nobody has to: there is no departure date to get wrong. |
+| Pass `true` without knowing that it means *only hold the room*. | A person, if they look it up. | Nobody has to: holding a room is another function, `HoldRoom`. |
+| Ask for 0 nights. | Production. | The first run: `Stay` refuses it, and says why. |
+
+The last one is the second step of the list. The compiler can't tell 0 from 3, so `Stay` does, when it is built:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+public sealed record Stay
+{
+    public DateOnly Arrival { get; }
+    public int Nights { get; }
+
+    private Stay(DateOnly arrival, int nights) =>
+        (Arrival, Nights) = (arrival, nights);
+
+    public static Stay StartingOn(DateOnly arrival, int nights) =>
+        nights > 0
+            ? new Stay(arrival, nights)
+            : throw new ArgumentOutOfRangeException(
+                nameof(nights), "A stay has at least one night.");
+}
+```
+
+</td>
+<td>
+
+```java
+public record Stay(LocalDate arrival, int nights) {
+    public Stay {
+        if (nights < 1)
+            throw new IllegalArgumentException(
+                "A stay has at least one night.");
+    }
+
+    public static Stay startingOn(LocalDate arrival, int nights) {
+        return new Stay(arrival, nights);
+    }
+}
+```
+
+</td>
+</tr>
+</table>
+
+### Steps the caller must remember
+
 Every log line about a login must say who logged in, and how. In this design, the caller first adds the values to a shared context, then logs an event, then clears the context:
 
 <table>
@@ -127,6 +214,8 @@ LoginLog.logUserLoggedIn(logger, userId, LoginMethod.PASSWORD);
 | Add a parameter that doesn't belong, such as `cpuCount`. | A person, and now it is easy: it stands out in the signature, next to a name that says *user logged in*. |
 
 One mistake is left, and it isn't the caller's: the body of `logUserLoggedIn` can still forget to write a parameter. It is made and reviewed in one place instead of at every call. In C#, the generator behind `[LoggerMessage]` even warns about it.
+
+One detail in the C# version: `{UserId}` prints whatever `ToString()` returns, and a record's default is `UserId { Value = 42 }`. So `UserId` overrides `ToString()` to return its value.
 
 ---
 

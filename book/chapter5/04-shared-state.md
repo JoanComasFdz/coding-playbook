@@ -159,4 +159,4 @@ Where this model reaches its limits:
 
 ---
 
-← Previous: [Model 2 — One owner](03-one-owner.md) · Next: [Chapter 7 — Plays](../chapter7/README.md) →
+← Previous: [Model 2 — One owner](03-one-owner.md) · Next: [Chapter 6 — Logging](../chapter6/README.md) →

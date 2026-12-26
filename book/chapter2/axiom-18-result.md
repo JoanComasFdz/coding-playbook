@@ -230,7 +230,7 @@ void Login(Credentials credentials)
 
     decision.Handle(                              // act
         success: user  => sessions.Start(user),
-        failure: error => audit.LoginFailed(
+        failure: error => audit.RecordLoginFailed(
                               credentials.Username, error));
 }
 ```
@@ -270,7 +270,7 @@ void login(Credentials credentials) {
 
     decision.handle(                              // act
         user  -> sessions.start(user),
-        error -> audit.loginFailed(
+        error -> audit.recordLoginFailed(
                      credentials.username(), error));
 }
 ```
