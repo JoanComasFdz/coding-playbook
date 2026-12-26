@@ -14,6 +14,7 @@ The first five sections can be checked by reading the code. The last one can't, 
 - **A name never mentions logging, tracing or metrics:** `SaveOrder`, never `SaveOrderAndLog`. A function that only logs starts with `Log` and names the event (`LogConnectionLost`), `[LoggerMessage]` methods included. ([Chapter 3][C3])
 - **A test's name is a fact, not an action:** the situation and its outcome (`PaidOrder_InsideRefundWindow_IsRefunded`). A function's test class is named after the function. ([Chapter 4][C4])
 - **A primitive with rules is a value object, parsed where it enters.** A private constructor and a `Parse` that returns a `Result`. Code past the boundary takes the value object and never validates again. ([Axiom 20][A20])
+- **A value object checks only its own value.** One that points at something external (a path, a URL, a table) never checks that it is there, and neither does an `Exists` call before the use: the code that uses it finds out, and returns that as an expected failure. A fact read through an effect is parsed from what was read; `Parse` itself has no effects. ([Axiom 20][A20e])
 - **A value object is a `sealed record` with a private constructor.** Declare it without a positional parameter list, whose constructor would be public. ([Axiom 20][A20])
 - **Code that works with any member of a value-object family takes a `sealed record` of its own,** which each member converts to explicitly (`ToContainerName()`); never the shared base. Code that branches on the member takes a union. ([Axiom 20][A20], [Axiom 23][A23])
 - **Cases with different data are a discriminated union.** An `abstract record` parent, one `sealed record` per case, each with only its own fields. Never a status enum plus nullable fields. Constants without data stay an `enum`. ([Axiom 23][A23], [Axiom 24][A24])
@@ -95,6 +96,7 @@ These can't be checked from the code alone. Whoever writes the code, a person or
 [A18l]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-18-result.md#the-ladder-eliminate-then-return-then-fail-fast
 [A19]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-19-result-combinators.md
 [A20]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-20-value-objects.md
+[A20e]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-20-value-objects.md#values-that-point-at-something-external
 [A21]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-21-railway.md
 [A22]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-22-validation.md
 [A23]: https://github.com/JoanComasFdz/coding-playbook/blob/main/book/chapter2/axiom-23-discriminated-unions.md
