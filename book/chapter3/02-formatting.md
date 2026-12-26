@@ -28,7 +28,7 @@ When a choice passes neither, it doesn't matter which way it goes (see *What doe
 
 A blank line says "a new thought starts here". Lines without one between them belong together.
 
-- **One blank line between steps,** never two. In an [Impureim sandwich](../chapter2/axiom-13-impureim.md), the gather, decide and act steps are three paragraphs.
+- **One blank line between steps,** never two. In an [Impureim sandwich](../chapter2/axiom-14-impureim.md), the gather, decide and act steps are three paragraphs.
 - **No blank line inside a step.** A value named for the next line sits right above that line.
 - **What is read together sits together.** A private helper goes below the function that calls it, so the file reads from top to bottom.
 
@@ -64,7 +64,7 @@ SendInvoice(customer, total);
 
 Each value gets a name, the order of the calls is the order of the lines, and a debugger can stop between them.
 
-When one of the calls has an effect, this is more than formatting: the nested call hides the effect. That part is a rule of its own ([Axiom 12](../chapter2/axiom-12-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call)). Here the reason is only the reading order.
+When one of the calls has an effect, this is more than formatting: the nested call hides the effect. That part is a rule of its own ([Axiom 13](../chapter2/axiom-13-pattern-matching.md#convention-match-on-a-named-value-never-on-an-inline-call)). Here the reason is only the reading order.
 
 Variables, literals, member access (`order.Lines`) and lambdas are fine as arguments: there is nothing to read from the inside out.
 
@@ -133,7 +133,7 @@ var names = orders
     .ToList();
 ```
 
-A chain is a list of steps ([Axiom 11](../chapter2/axiom-11-higher-order-functions.md)), so it is laid out as one. Adding, removing or reordering a step changes only its line. A single call, `name.Trim()`, stays where it is.
+A chain is a list of steps ([Axiom 12](../chapter2/axiom-12-higher-order-functions.md)), so it is laid out as one. Adding, removing or reordering a step changes only its line. A single call, `name.Trim()`, stays where it is.
 
 ### Similar lines start the same way
 
@@ -184,7 +184,7 @@ In Java, a nested type is a `private` record or enum, or a `private static` clas
 
 Two kinds of nested types are not private, and are fine:
 
-- **The cases of a [discriminated union](../chapter2/axiom-22-discriminated-unions.md).** The parent and its cases are read as one type, so the cases may nest in the parent: `ClearDatabaseError.DatabaseNotFound`.
+- **The cases of a [discriminated union](../chapter2/axiom-23-discriminated-unions.md).** The parent and its cases are read as one type, so the cases may nest in the parent: `ClearDatabaseError.DatabaseNotFound`.
 - **Test classes,** one per function ([Chapter 4](../chapter4/02-readable-tests.md#a-test-name-states-a-fact)). The test runner has to see them. In JUnit they are `@Nested` classes, which can't be `static`.
 
 ---

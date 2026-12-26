@@ -99,7 +99,7 @@ Four conditions keep the boundary honest:
 - **Every value the outcome depends on is a parameter, passed from the test.** A helper may default only what no assertion depends on. This is the deepest-scope rule applied to a helper's signature: the dates above live in the test, the total lives in the helper.
 - **Helpers are named for the row they write.** `insertCancelledOrder`, not `insertOrder(…, "CANCELLED")` hidden behind a generic name. The test's premise stays readable without opening the class.
 - **Helpers don't assert and don't branch.** The expected outcome is part of the what. A custom assertion is fine only when its name states the expectation. A helper with an `if` hides part of the scenario.
-- **One helper class per test class, by default.** A shared `TestUtils` couples tests to each other. Share a helper only when the knowledge is shared ([Axiom 8](../chapter2/axiom-08-cohesion.md#what-dry-is-for)).
+- **One helper class per test class, by default.** A shared `TestUtils` couples tests to each other. Share a helper only when the knowledge is shared ([Axiom 9](../chapter2/axiom-09-cohesion.md#what-dry-is-for)).
 
 What I don't use instead: a base test class hides the setup by inheritance ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md)); a `#region` or IDE folding hides the how without naming the boundary; a C# `partial class` gives the file boundary but stays one class, so the boundary has no name. And when a helper is two lines and its name adds nothing to the call, I keep it in the test.
 
@@ -107,7 +107,7 @@ What I don't use instead: a base test class hides the setup by inheritance ([Axi
 
 ## Assert the case directly
 
-A test doesn't need `Match` to look at a [`Result`](../chapter2/axiom-17-result.md) or a [union](../chapter2/axiom-22-discriminated-unions.md): the branch for the other case could only throw, and the assertion already fails there. Compare the whole value when you know it. Assert only the case when the rest doesn't matter.
+A test doesn't need `Match` to look at a [`Result`](../chapter2/axiom-18-result.md) or a [union](../chapter2/axiom-23-discriminated-unions.md): the branch for the other case could only throw, and the assertion already fails there. Compare the whole value when you know it. Assert only the case when the rest doesn't matter.
 
 ```csharp
 // Know the value: compare all of it
@@ -117,7 +117,7 @@ Assert.Equal(new Success<int, string>(42), result);
 Assert.IsType<Success<int, string>>(result);
 ```
 
-In production code the same type check is a problem, because the other case disappears without a word ([Axiom 12](../chapter2/axiom-12-pattern-matching.md#switch-or-match)). In a test, it fails the test.
+In production code the same type check is a problem, because the other case disappears without a word ([Axiom 13](../chapter2/axiom-13-pattern-matching.md#switch-or-match)). In a test, it fails the test.
 
 ---
 

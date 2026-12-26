@@ -2,14 +2,14 @@
 
 **One timeline per unit of work. Its steps run one after the other, so nothing inside it can race. This is the default, and the rung to come back to before climbing.**
 
-- Most handlers belong here: gather, decide, act ([Axiom 13](../chapter2/axiom-13-impureim.md)), each step finished before the next starts.
+- Most handlers belong here: gather, decide, act ([Axiom 14](../chapter2/axiom-14-impureim.md)), each step finished before the next starts.
 - A loop over many items is still sequential. Move the loop into the pure core and the shell does each kind of I/O once: **gather once, decide for all, act once**.
 
 ---
 
 ## Definitions
 
-- **Unit of work:** what one call of a handler does, from the first read to the last write. In [Axiom 13](../chapter2/axiom-13-impureim.md)'s terms, one sandwich [1].
+- **Unit of work:** what one call of a handler does, from the first read to the last write. In [Axiom 14](../chapter2/axiom-14-impureim.md)'s terms, one sandwich [1].
 - **Sequential:** each step of the unit starts after the previous one has finished. The order of effects is the order of the lines.
 - **Gather once, decide for all, act once:** when a unit has many items to handle (several plans for one event, several lines for one order), the shell reads all their data in one gather, calls one pure function that decides for every item, and writes every outcome in one act. The loop over the items lives in the pure core, where it costs nothing.
 
@@ -106,7 +106,7 @@ public static class BoxTracking
                  boxEvent))
              .ToList();
 
-    // One plan's state machine (Axiom 25):
+    // One plan's state machine (Axiom 26):
     // Start | Advance | Stop | NoChange
     public static TrackerDecision Decide(
         TrackingPlan plan,
@@ -142,7 +142,7 @@ public final class BoxTracking {
             .toList();
     }
 
-    // One plan's state machine (Axiom 25):
+    // One plan's state machine (Axiom 26):
     // Start | Advance | Stop | NoChange
     public static TrackerDecision decide(
         TrackingPlan plan,
@@ -157,7 +157,7 @@ public final class BoxTracking {
 
 What moved, and what it bought:
 
-- **The loop over the plans moved into the core.** `DecideAll` is a pure map over `Decide`, the state machine of [Axiom 25](../chapter2/axiom-25-state-machines.md). Its decisions are actions ([Axiom 24](../chapter2/axiom-24-pure-functions-returning-actions.md)): start a tracker, advance it, stop it, or leave it.
+- **The loop over the plans moved into the core.** `DecideAll` is a pure map over `Decide`, the state machine of [Axiom 26](../chapter2/axiom-26-state-machines.md). Its decisions are actions ([Axiom 25](../chapter2/axiom-25-pure-functions-returning-actions.md)): start a tracker, advance it, stop it, or leave it.
 - **No threads, so nothing to control.** No child to join, cancel or bound, and no database context shared between threads.
 - **Two reads and one write instead of N of each.** The trackers for every triggered plan arrive in one query; every decision is applied in one transaction.
 - **All or nothing.** If the transaction fails, no tracker changed. In the threaded version, plans 1 to 4 could save while plan 5 failed, and a redelivered event would run 1 to 4 again.
@@ -186,13 +186,13 @@ Stay here by default. Climb only when you measure a cost this rung can't fix:
 And when this rung is not enough even without a measurement:
 
 - **One transaction is too large.** Thousands of items in one write hold locks for a long time. Split them into chunks, still sequential, before reaching for threads.
-- **One item's failure must not block the others.** Return a `Result` per item from the core ([Axiom 17](../chapter2/axiom-17-result.md)) and write the ones that succeeded. That is still sequential.
+- **One item's failure must not block the others.** Return a `Result` per item from the core ([Axiom 18](../chapter2/axiom-18-result.md)) and write the ones that succeeded. That is still sequential.
 
 ---
 
 ## References
 
-[1] **Mark Seemann**, *Impureim Sandwich*, ploeh blog, 2020. Also cited in [Axiom 13](../chapter2/axiom-13-impureim.md). The sandwich this model keeps whole: impure gather, pure decision, impure act.
+[1] **Mark Seemann**, *Impureim Sandwich*, ploeh blog, 2020. Also cited in [Axiom 14](../chapter2/axiom-14-impureim.md). The sandwich this model keeps whole: impure gather, pure decision, impure act.
 <https://blog.ploeh.dk/2020/03/02/impureim-sandwich/>
 
 ---
