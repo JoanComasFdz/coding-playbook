@@ -321,13 +321,21 @@ Throwing is the shortest path to working code. `throw` is one keyword. The succe
 
 ## Why
 
-**1. The names carry the meaning.**
+**1. The compiler tells the caller about the failure.**
+[Axiom 2](axiom-02-hard-to-misuse.md#who-tells-the-caller) asks what a caller can get wrong, and who tells them. Here the mistake is to forget that `ParseAge` can fail:
+
+- **When it throws,** the signature says it returns an `int`. A person tells the caller, if they read the documentation. Otherwise production does, the first time someone types "abc".
+- **When it returns a `Result<int, string>`,** the caller doesn't have an `int` yet. Using it as if the parsing had worked doesn't compile, and `Match` gives the age only to a caller who also says what happens on a failure.
+
+One mistake is left: a caller can still ignore the whole `Result`, and that compiles.
+
+**2. The names carry the meaning.**
 `Result<Token, AuthFailure>` reads as "a `Token`, or an `AuthFailure`". The same type written as an `Either` makes every reader remember which side is which. Naming the cases moves that knowledge from the reader's head into the type.
 
-**2. The error is information the caller can use.**
+**3. The error is information the caller can use.**
 A typed error lets the caller branch on `UserNotFound`, `WrongPassword` or `AccountLocked` as values, with the same pattern matching it uses for everything else [2]. The thrown alternative either puts all three into one `AuthenticationException` (and callers branch on its message) or invents one exception type per case (and every caller writes three `catch` blocks).
 
-**3. It composes like any value.**
+**4. It composes like any value.**
 A function that returns a `Result` can be stored, passed, put in a list and chained, like the `Either` in [Axiom 16](axiom-16-either.md) (see its *Why*, point 3). A throwing function behaves differently depending on which `try`/`catch` surrounds it.
 
 ---
