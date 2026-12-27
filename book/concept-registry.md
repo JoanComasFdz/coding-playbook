@@ -619,13 +619,17 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ---
 
-## Deep vs. shallow modules (Ousterhout)
+## Deep vs. shallow modules (Ousterhout) — [🔁 FOLDED]
 
-🔍 **Open** — splits across both altitudes; the positive half is a planned **[Chapter 7](chapter7/README.md) Play**, *"Deep modules, small interfaces"* (scoped in the [Chapter 7 README](chapter7/README.md), not yet drafted).
+**What:** a **deep** module offers a lot behind a simple interface; a **shallow** one costs almost as much to learn as it gives back.
 
-**What:** module value = functionality ÷ interface cost; **deep** = small interface over lots of implementation. The counterweight: over-splitting into many tiny functions multiplies *shallow* interfaces and can *increase* complexity.
+**Verdict:** a goal, not a rule: I know no measure for it, and two reviewers can disagree about it. The steps toward it already live in the axioms.
 
-**Verdict:** splits by altitude. The **counterweight** half — don't over-split functions into shallow one-line helpers — stays folded at function grain in [Axiom 9](chapter2/axiom-09-cohesion.md)'s *When NOT to* (shred-locality) and [Axiom 12](chapter2/axiom-12-higher-order-functions.md)'s *Trade-offs* (deep chains of wrappers). The **positive** half — functionality ÷ interface cost — is the [Chapter 7](chapter7/README.md) Play, paired there with [Information Hiding](#information-hiding-parnas) as its other face and read through [Cohesion](chapter2/axiom-09-cohesion.md) / [Connascence](chapter2/axiom-10-connascence.md) at module grain.
+- [Chapter 1](chapter1/README.md#deep-modules--a-goal-worth-knowing) — where the idea comes from, the valid criticism, and why it is worth knowing.
+- [Axiom 2](chapter2/axiom-02-hard-to-misuse.md#steps-the-caller-must-remember) — less for the caller to know: one function instead of steps, a type instead of a rule.
+- [Axiom 8](chapter2/axiom-08-honest-total-signatures.md) — what the caller does have to know stays visible.
+- [Axiom 9](chapter2/axiom-09-cohesion.md#when-not-to) — the counterweight to splitting: don't scatter one thought, and the deletion test.
+- [Axiom 12](chapter2/axiom-12-higher-order-functions.md#trade-offs) — deep chains of unnamed steps become opaque.
 
 **Source:** Ousterhout, *A Philosophy of Software Design* (2018).
 
@@ -633,9 +637,9 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ## Information Hiding (Parnas)
 
-🔍 **Open** — its code-shaping end is a **[Chapter 7](chapter7/README.md) Play**, [*Information hiding*](chapter7/03-information-hiding.md) (drafted; the database is not treated as a secret), paired with [Deep vs. shallow modules](#deep-vs-shallow-modules-ousterhout).
+🔍 **Open** — its code-shaping end is a **[Chapter 7](chapter7/README.md) Play**, [*Information hiding*](chapter7/03-information-hiding.md) (drafted; the database is not treated as a secret).
 
-A module hides a *secret* — a design decision likely to change. The root of encapsulation and of Ousterhout's deep modules; the same idea read from the secret's side rather than the interface's.
+A module hides a *secret* — a design decision likely to change. The root of encapsulation and of Ousterhout's [deep modules](#deep-vs-shallow-modules-ousterhout---folded).
 
 The *strategic* half — decomposition at architectural altitude — stays out of scope. In scope:
 
@@ -698,9 +702,9 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 ## Leaky abstraction — [🔁 FOLDED]
 
-An abstraction whose underlying detail shows through — the caller must know what it claims to hide (Spolsky: "all non-trivial abstractions are, to some degree, leaky"). The *failure mode* of the two open [Chapter 7](chapter7/README.md) module Plays, with a function-grain echo.
+An abstraction whose underlying detail shows through — the caller must know what it claims to hide (Spolsky: "all non-trivial abstractions are, to some degree, leaky"). The *failure mode* of information hiding, with a function-grain echo.
 
-- [Chapter 7](chapter7/README.md) *Deep modules, small interfaces* & *Information hiding* Plays — a leak is the secret escaping: a shallow module, or a small interface that doesn't truly cover its implementation. The named anti-pattern those Plays design against (scoped in the [Chapter 7 README](chapter7/README.md)).
+- [*Information hiding*](chapter7/03-information-hiding.md) — a leak is the secret escaping: a small interface that doesn't truly cover its implementation.
 - [Axiom 8 — Honest, total signatures](chapter2/axiom-08-honest-total-signatures.md) — at function grain a leaky signature is a *dishonest* one: it hides a failure or precondition the caller still has to know.
 
 **Source:** Joel Spolsky, *The Law of Leaky Abstractions* (2002).

@@ -22,7 +22,7 @@ This chapter explains why. I criticize SOLID on two levels:
 - **In practice.** In most codebases I have worked on or reviewed, and in most of the write-ups below, SOLID means one way of working, and it is not what its authors intended. That is the only SOLID most people ever meet. When that version is criticized, the usual reply is "you're doing it wrong". Maybe. But it is not one critic doing it wrong, it is a large part of the industry, for decades. At that point the misreading *is* the principle as it exists, so that is what I judge.
 - **In theory.** Even read charitably, SOLID wraps universal concerns (cohesion, coupling) in OOP-specific mechanisms. It helps you name a problem after the fact. It does not help you design.
 
-Then I look at CUPID, the best alternative I know, and why it stops short too. Last, I set the goal the rest of this book aims at: a codebase that is a search oracle.
+Then I look at CUPID, the best alternative I know, and why it stops short too, and at Ousterhout's deep modules, which stop at the same place. Last, I set the goal the rest of this book aims at: a codebase that is a search oracle.
 
 ## The evidence: what others have said
 
@@ -253,7 +253,7 @@ Every property maps to something I already reason with, or to a level above this
 
 | Property | Where it lands | Why |
 |---|---|---|
-| **Composable:** small surface area | The future *Deep modules, small interfaces* Play ([Chapter 7](../chapter7/README.md)) | A module's value is its functionality divided by the cost of its interface |
+| **Composable:** small surface area | [Hard to misuse](../chapter2/axiom-02-hard-to-misuse.md) | The surface is everything the caller has to know; a type or a single function makes it smaller |
 | **Composable:** intention-revealing | [Honest signatures](../chapter2/axiom-08-honest-total-signatures.md), [value objects](../chapter2/axiom-20-value-objects.md), [illegal states unrepresentable](../chapter2/axiom-24-illegal-states.md), [discriminated unions](../chapter2/axiom-23-discriminated-unions.md) | The type, not a comment, reveals the intent |
 | **Composable:** minimal dependencies | Above this book (see the note below) | North means external packages, a packaging concern |
 | **Composable:** composing itself | [Higher-order functions](../chapter2/axiom-12-higher-order-functions.md) and `Result` composition (map/bind/traverse) | Composability is built, with combinators |
@@ -293,6 +293,24 @@ This book is stacked by level: Chapter 1 is the motivation, [Chapter 2](../chapt
 - Domain-based boundaries
 
 They are not unmapped because they do not matter. They are unmapped because they live above the level of code. Everything that *is* at the level of code already has a place in the rest of this book.
+
+## Deep modules — a goal worth knowing
+
+John Ousterhout's **deep modules** are his answer to the advice that classes should be small: a good module offers a lot of functionality behind a simple interface; a *shallow* one costs almost as much to learn as it gives back (*A Philosophy of Software Design*, 2018).
+
+The idea is older than its name. In 1972 Parnas chose each module's interface "to reveal as little as possible about its inner workings" ([Parnas](https://www.win.tue.nl/~wstomv/edu/2ip30/references/criteria_for_modularization.pdf)). In 1983 Lampson wrote that an interface "should capture the minimum essentials of an abstraction" ([Lampson](https://bwlampson.site/33-Hints/Acrobat.pdf)).
+
+It also gets criticism, and part of it is right:
+
+- **"Simple" is never defined.** Lebedev says so directly ([*Not My Philosophy of Software Design*](https://andremoniy.medium.com/not-my-philosophy-of-software-design-13d9f1e09451)). Koppel asks how you would test it, and finds that "intuition and experience are the sole arbiters here" ([Koppel's review](https://www.pathsensitive.com/2018/10/book-review-philosophy-of-software.html)).
+- **A short signature can hide a big interface.** Ousterhout's own example is the Unix file API, with five basic calls. Koppel answers that `open` alone may return 20 error codes. Ousterhout replies that most people can do most of their work without such details, "even though they sometimes matter" ([their discussion](https://groups.google.com/g/software-design-book/c/DvnQ1Bvqy30)).
+- **Some good modules aren't deep.** Koppel's specification of a stack is longer than his implementation, and a stack is still a good abstraction.
+
+Most of this comes from blog posts and a mailing list, and I found no study that measures depth itself.
+
+By this chapter's test, *deep* is not actionable. Two reviewers can agree that modules should be deep, and still disagree about the one in front of them. Ousterhout himself calls depth "an objective" in that discussion. Like CUPID, it names the destination.
+
+It is still worth knowing, because it asks a question that is easy to forget: **what does this piece cost the people who call it?** Every split adds one more interface to learn. Deep modules give you the question. The steps toward an answer are in [Chapter 2](../chapter2/README.md).
 
 ## So what do I reason with instead?
 

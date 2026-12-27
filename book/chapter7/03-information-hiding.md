@@ -155,7 +155,6 @@ The shell gathers the rate and passes it in ([Axiom 14](../chapter2/axiom-14-imp
 
 - A product that must genuinely run on several databases, because each customer picks their own, makes the database a real secret. If that ever becomes the common case, this Play applies to it.
 - Language support for small surfaces. C#'s `file`-scoped types and `internal`, and Java's module system and package-private access, already let a module hide more without an interface. If they get easier to use, the "concrete class, small surface" advice gets cheaper still.
-- The pairing with the *Deep modules* Play, once that is written: a deep module is the shape a well-hidden secret usually takes.
 
 ## References
 
