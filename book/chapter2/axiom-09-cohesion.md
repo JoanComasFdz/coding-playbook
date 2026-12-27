@@ -195,6 +195,49 @@ The same metric, pointed at a folder instead of a function, says that code that 
 - **When splitting would scatter one thought.** Breaking a function into a swarm of one-line helpers, each with technically "one reason to change", can leave the reader jumping around a file to piece one thought back together. Cohesion is about reasons to change, not line count. A function that does one job is allowed to be several statements long, and keeping those statements together, readable in one place, is the same instinct, not its opposite.
 
   The smell that *does* call for extraction is different: a high-level step sitting next to a fiddly mechanical detail, forcing the reader to work through the detail to follow the main thread. That detail wants a name. But extract it because it is a concept with its own reason to change, not to make every statement sit at the same level of detail. (This is where the idea of *locality of behavior* lives, "the behaviour of a unit of code should be as obvious as possible by looking only at that unit of code" [8]. It is cohesion at reading distance, not a separate rule.)
+- **When the new function would only pass the call through.** Every function is one more thing its callers have to learn, so it has to save them something. To check, imagine it is gone: would its callers have to know anything they don't know now? This is known as the *deletion test* [9], and it asks about a function what [Chapter 1](../chapter1/README.md#enforce-decisions-not-ceremony) asks about any structure: remove it, and see what was lost.
+
+  <table>
+  <tr><th>C#</th><th>Java</th></tr>
+  <tr>
+  <td>
+
+  ```csharp
+  // ❌ remove it: callers call FindOrder,
+  // and need to know nothing new
+  public static Option<Order> GetOrder(
+      OrderId id, OrdersDb db) =>
+      FindOrder(id, db);
+
+  // ✅ remove it: every caller has to know
+  // the limit for free shipping
+  public static bool HasFreeShipping(Order order) =>
+      order.Total.Cents >= 50_00;
+  ```
+
+  </td>
+  <td>
+
+  ```java
+  // ❌ remove it: callers call findOrder,
+  // and need to know nothing new
+  public static Optional<Order> getOrder(
+          OrderId id, OrdersDb db) {
+      return findOrder(id, db);
+  }
+
+  // ✅ remove it: every caller has to know
+  // the limit for free shipping
+  public static boolean hasFreeShipping(Order order) {
+      return order.total().cents() >= 50_00;
+  }
+  ```
+
+  </td>
+  </tr>
+  </table>
+
+  Both have one line, so size doesn't decide. The first is a second name for the same thing. The second keeps a rule in one place.
 
 ---
 
@@ -215,6 +258,8 @@ The same metric, pointed at a folder instead of a function, says that code that 
 [7] **Kent Beck**, *Implementation Patterns*, Addison-Wesley, 2007, ch. 3 ("A Theory of Programming"). The first of its six principles, *Local Consequences*: structure the code so that changes have local consequences.
 
 [8] **Carson Gross**, *Locality of Behaviour (LoB)*, htmx.org, 29 May 2020. Also cited in [Axiom 1](axiom-01-explicit-over-implicit.md). <https://htmx.org/essays/locality-of-behaviour/>
+
+[9] *The /codebase-design Skill*, documentation of Matt Pocock's skills repository, aihero.dev, 2026. If the complexity disappears together with the module, it was a pass-through; if it comes back in every caller, the module was earning its place. <https://www.aihero.dev/skills-codebase-design>
 
 ---
 

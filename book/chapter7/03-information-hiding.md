@@ -2,7 +2,7 @@
 
 [Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md) says to make everything a reader needs visible, and to hide only one thing: a decision likely to change. This Play is about that one thing. Which decisions deserve hiding, where the boundary goes, and what stays explicit on both sides of it.
 
-Like every Play, it adds no new principle. It is the "secrets" job of encapsulation from [Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#encapsulation-read-precisely), applied at the size of a module. Its neighbor is [*Deep modules, small interfaces*](05-deep-modules.md), which starts from the caller instead of the secret. I read this one through [Cohesion](../chapter2/axiom-09-cohesion.md) and [Connascence](../chapter2/axiom-10-connascence.md).
+Like every Play, it adds no new principle. It is the "secrets" job of encapsulation from [Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#encapsulation-read-precisely), applied at the size of a module, and read through [Cohesion](../chapter2/axiom-09-cohesion.md) and [Connascence](../chapter2/axiom-10-connascence.md).
 
 ## Problem / forces
 
