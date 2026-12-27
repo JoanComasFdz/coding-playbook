@@ -61,7 +61,7 @@ public void priceOrder(OrderId id) {
     var priced = calculatePrice(cart, rules);
 
     orderStore.save(priced);
-    OrderLog.logOrderPriced(logger, priced.id());
+    OrderLogs.logOrderPriced(logger, priced.id());
 }
 ```
 

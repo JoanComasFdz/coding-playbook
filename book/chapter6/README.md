@@ -78,7 +78,7 @@ All four compile, run and look fine in a review, because nothing in the code say
 <td>
 
 ```csharp
-public static partial class LoginLog
+public static partial class LoginLogs
 {
     [LoggerMessage(Level = LogLevel.Information,
         Message = "User {UserId} logged in with {Method}")]
@@ -94,8 +94,8 @@ logger.LogUserLoggedIn(userId, LoginMethod.Password);
 <td>
 
 ```java
-public final class LoginLog {
-    private LoginLog() {}
+public final class LoginLogs {
+    private LoginLogs() {}
 
     public static void logUserLoggedIn(
             Logger logger, UserId userId, LoginMethod method) {
@@ -107,7 +107,7 @@ public final class LoginLog {
 }
 
 // ✅ The call
-LoginLog.logUserLoggedIn(logger, userId, LoginMethod.PASSWORD);
+LoginLogs.logUserLoggedIn(logger, userId, LoginMethod.PASSWORD);
 ```
 
 </td>
@@ -168,7 +168,7 @@ var refunded = await RetryAsync(
 var refunded = retry(
     () -> payments.refund(order.payment(), amount),
     (attempt, error) ->
-        RefundLog.logRefundAttemptFailed(
+        RefundLogs.logRefundAttemptFailed(
             logger, order.id(), attempt, error));
 ```
 
@@ -213,11 +213,11 @@ var decision = decideRefund(order, now);
 
 switch (decision) {
     case Approved a -> {
-        RefundLog.logRefundApproved(logger, order.id(), a.amount());
+        RefundLogs.logRefundApproved(logger, order.id(), a.amount());
         payments.refund(order.payment(), a.amount());
     }
     case Rejected r ->
-        RefundLog.logRefundRejected(logger, order.id(), r.reason());
+        RefundLogs.logRefundRejected(logger, order.id(), r.reason());
 }
 ```
 
@@ -306,7 +306,7 @@ catch (OperationCanceledException)
 try {
     return importRows(file);
 } catch (InterruptedException e) {
-    ImportLog.logImportCancelled(logger, importId);
+    ImportLogs.logImportCancelled(logger, importId);
     throw e;
 }
 ```
@@ -360,7 +360,7 @@ logger.info("Refund of " + amount
     + " approved for " + orderId);
 
 // ✅ A fixed text, with orderId and amount as fields
-RefundLog.logRefundApproved(logger, orderId, amount);
+RefundLogs.logRefundApproved(logger, orderId, amount);
 ```
 
 </td>
@@ -417,7 +417,7 @@ var startedAt = System.nanoTime();
 var decision = decideRefund(order, now);
 carryOut(order, decision);
 
-RefundLog.logRefundRequestHandled(
+RefundLogs.logRefundRequestHandled(
     logger, order.id(), decision,
     Duration.ofNanos(System.nanoTime() - startedAt));
 ```
@@ -529,11 +529,11 @@ An [audit trail](#an-audit-trail-is-not-a-log-line) is never async. The work may
 
 ## Where log functions live
 
-**Next to the code that uses them.** `RefundLog` sits in the folder of the refund slice. The events of a technology sit with that technology: *connection lost* belongs in `RabbitMq/`.
+**Next to the code that uses them.** `RefundLogs` sits in the folder of the refund slice. The events of a technology sit with that technology: *connection lost* belongs in `RabbitMq/`.
 
 **The closest place is the class that logs,** as a private method. It adds no type and no file, and the compiler guarantees that nobody outside the class calls it. In C# that is a `private partial void LogRefundApproved(…)` with `[LoggerMessage]`, in Java a `private static` method.
 
-When there are so many that they get in the way of the class's own code, they move together to a class of their own, such as `RefundLog`, in a file next to it. The examples in this chapter use that form, because it shows where each call goes. It is not a reason for a `Logging/` folder.
+**If you feel that a class has too many log functions, you can move them to a class of their own,** with the same name and the suffix `Logs`: the log functions of `Refund` go to `RefundLogs`, in a file next to it. I don't give a number, because none has a reason behind it. The rules stay the same: each function still has one caller, and only `Refund` uses `RefundLogs`. The examples in this chapter use this form, because it shows where each call goes.
 
 A single `Logs` class for the whole component looks tidy, but every slice would have to change it, which is what a [vertical slice](../chapter7/02-vertical-slices.md) avoids. And a reader who wants to know what a refund logs would have to leave the refund to find out ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#why)).
 
@@ -577,7 +577,7 @@ recorded.handle(
     done  -> payments.refund(
                  order.payment(), approved.amount()),
     // For us
-    error -> RefundLog.logRefundNotRecorded(
+    error -> RefundLogs.logRefundNotRecorded(
                  logger, order.id(), error));
 ```
 
