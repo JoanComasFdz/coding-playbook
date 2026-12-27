@@ -191,7 +191,7 @@ You don't find a naming problem after the design is done, the way you find a sme
 
 ## References
 
-[1] **Eric Evans**, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, Addison-Wesley (2003). Coined *Ubiquitous Language*: a language built around the domain model and used by the whole team, in speech and in code, to connect the model to the implementation. This axiom keeps only the half that shapes code. The strategic parts (bounded contexts, context maps) are out of scope (see the [playbook scope](../../README.md#scope)).
+[1] **Eric Evans**, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, Addison-Wesley (2003). Coined *Ubiquitous Language*: a language built around the domain model and used by the whole team, in speech and in code, to connect the model to the implementation. This axiom keeps only the half that shapes code. The strategic parts (bounded contexts, context maps) are out of scope for this book.
 
 [2] **Phil Karlton**, widely attributed: *"There are only two hard things in Computer Science: cache invalidation and naming things."* The folklore admission that naming is a first-order problem, not a finishing touch.
 
