@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- The website of this book. docsify reads the Markdown files in book/ directly: no build, no copy. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Coding Playbook</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Building blocks for simple, honest and robust code in C# and Java.">
+  <link rel="stylesheet" href="site/core.min.css">
+  <link rel="stylesheet" href="site/core-dark.min.css" media="(prefers-color-scheme: dark)">
+  <style>
+    :root { --content-max-width: 1100px; }
+
+    /* On a phone, show the C# and Java code one below the other. */
+    @media (max-width: 768px) {
+      .markdown-section table:has(pre),
+      .markdown-section table:has(pre) tbody,
+      .markdown-section table:has(pre) tr,
+      .markdown-section table:has(pre) td { display: block; width: auto; border: 0; padding: 0; }
+      .markdown-section table:has(pre) tr:first-child { display: none; }
+      .markdown-section table:has(pre) td { margin-bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    // docsify puts "_" before the id of a heading that starts with a number; GitHub doesn't.
+    function adaptLinksToNumberedHeadings(markdown) {
+      return markdown.replace(/(\]\([^)\s]*#)(\d)/g, '$1_$2');
+    }
+
+    window.$docsify = {
+      name: 'Coding Playbook',
+      nameLink: '#/',
+      basePath: 'book/',
+      loadSidebar: true,
+      alias: { '/.*/_sidebar.md': '/_sidebar.md' },
+      relativePath: true,
+      subMaxLevel: 2,
+      auto2top: true,
+      search: { paths: 'auto', depth: 3 },
+      plugins: [hook => hook.beforeEach(adaptLinksToNumberedHeadings)],
+    };
+  </script>
+  <script src="site/docsify.min.js"></script>
+  <script src="site/search.min.js"></script>
+  <script src="site/prism-csharp.min.js"></script>
+  <script src="site/prism-java.min.js"></script>
+  <script src="site/prism-json.min.js"></script>
+  <script src="site/prism-sql.min.js"></script>
+</body>
+</html>
