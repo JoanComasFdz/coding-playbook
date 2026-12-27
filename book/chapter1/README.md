@@ -253,7 +253,7 @@ Every property maps to something I already reason with, or to a level above this
 
 | Property | Where it lands | Why |
 |---|---|---|
-| **Composable:** small surface area | The future *Deep modules, small interfaces* Play ([Chapter 7](../chapter7/README.md)) | A module's value is its functionality divided by the cost of its interface |
+| **Composable:** small surface area | The [Deep modules, small interfaces](../chapter7/05-deep-modules.md) Play | The surface is everything the caller has to know, so remove what it doesn't need |
 | **Composable:** intention-revealing | [Honest signatures](../chapter2/axiom-08-honest-total-signatures.md), [value objects](../chapter2/axiom-20-value-objects.md), [illegal states unrepresentable](../chapter2/axiom-24-illegal-states.md), [discriminated unions](../chapter2/axiom-23-discriminated-unions.md) | The type, not a comment, reveals the intent |
 | **Composable:** minimal dependencies | Above this book (see the note below) | North means external packages, a packaging concern |
 | **Composable:** composing itself | [Higher-order functions](../chapter2/axiom-12-higher-order-functions.md) and `Result` composition (map/bind/traverse) | Composability is built, with combinators |
