@@ -68,7 +68,8 @@ One file. The position: nobody checks a log line before it is needed, so the fun
 
 - **The full login example stays,** although [Axiom 2](book/chapter2/axiom-02-hard-to-misuse.md#steps-the-caller-must-remember) has it too. The repetition is deliberate; change both together.
 - **Log lines are never tested,** without exceptions. Something that must be tested is not a log line but a feature, such as an audit trail.
-- **A log function has one caller.** A second caller is a different event or duplicated work; say which, never "usually".
+- **A log function has one caller, and no two share a text.** A second caller is a different event or duplicated work; say which, never "usually". A shared helper doesn't log.
+- **Output for the user is not a log line either.** It has its own API and is tested.
 - **An audit trail is always kept apart from logging,** in its API, its storage and its name (`Record…`, not `Log…`).
 - **Sync is the default, async is for a measured hot path.** It is a setting of the library, never a change to a log function or its callers. Never write that sync means "on the disk". A slow destination is never written to directly.
 - **Say where others disagree.** *Where others disagree* states what respected sources recommend instead, fairly and with the source, and why this book chooses otherwise. Keep it in step with the rules above it.
@@ -156,7 +157,7 @@ Prose density runs in three tiers: a **how-to** file is near-zero prose (mechani
 - **Chapter 3 (Readability):** the naming file runs The test → Choosing the words → What to leave out → Long names are fine → The further away, the longer → By kind → When no name comes → What the research says → Trade-offs & when NOT to → Open questions → References. The formatting file runs The two tests → What matters (one section per rule: the rule, a ❌/✅ example, the why) → What doesn't matter → Trade-offs & when NOT to → Open questions → References.
 - **Chapter 4 (Testing):** no fixed template yet. Each file states a position (what to test, at which level), its why, an example, and when not to. Tool picks go to ADRs.
 - **Chapter 5 (Concurrency):** the README introduces the dimension and the ladder; each model file runs Definitions → What can race → Example → Testing → When to step up, when NOT to → References.
-- **Chapter 6 (Logging):** Nobody checks a log line → One function per event → Which events get a line → A line is an event with fields → One line that sums up the request → What goes in the context → Sync by default, async on a hot path → Where log functions live → An audit trail is not a log line → Trade-offs → Where others disagree → When NOT to → Scope → Open questions → References.
+- **Chapter 6 (Logging):** Nobody checks a log line → One function per event → Which events get a line → A line is an event with fields → One line that sums up the request → What goes in the context → Sync by default, async on a hot path → Where log functions live → An audit trail is not a log line → Output for the user is not a log line → Trade-offs → Where others disagree → When NOT to → Scope → Open questions → References.
 - **Chapter 7 Plays:** Problem / forces → What I do today → Why → C#/Java example → Trade-offs & when NOT to → What might change tomorrow. Plays are compositions and tactical choices that can change, so the last two sections are their non-dogmatism. Don't skip them.
 - **Chapter 8 (the comparison):** What I am comparing against → The evidence → What the sources say about their limits → Objective by objective → What "simpler" means → What hex DDD gets right → When to use hex DDD instead → What this comparison does not show.
 

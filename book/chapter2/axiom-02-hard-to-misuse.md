@@ -169,7 +169,7 @@ All four compile, run and look fine in a review, because nothing in the code say
 <td>
 
 ```csharp
-public static partial class LoginLog
+public static partial class LoginLogs
 {
     [LoggerMessage(Level = LogLevel.Information,
         Message = "User {UserId} logged in with {Method}")]
@@ -185,8 +185,8 @@ logger.LogUserLoggedIn(userId, LoginMethod.Password);
 <td>
 
 ```java
-public final class LoginLog {
-    private LoginLog() {}
+public final class LoginLogs {
+    private LoginLogs() {}
 
     public static void logUserLoggedIn(
             Logger logger, UserId userId, LoginMethod method) {
@@ -198,7 +198,7 @@ public final class LoginLog {
 }
 
 // ✅ The call
-LoginLog.logUserLoggedIn(logger, userId, LoginMethod.PASSWORD);
+LoginLogs.logUserLoggedIn(logger, userId, LoginMethod.PASSWORD);
 ```
 
 </td>

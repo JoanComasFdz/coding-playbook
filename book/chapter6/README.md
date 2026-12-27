@@ -78,7 +78,7 @@ All four compile, run and look fine in a review, because nothing in the code say
 <td>
 
 ```csharp
-public static partial class LoginLog
+public static partial class LoginLogs
 {
     [LoggerMessage(Level = LogLevel.Information,
         Message = "User {UserId} logged in with {Method}")]
@@ -94,8 +94,8 @@ logger.LogUserLoggedIn(userId, LoginMethod.Password);
 <td>
 
 ```java
-public final class LoginLog {
-    private LoginLog() {}
+public final class LoginLogs {
+    private LoginLogs() {}
 
     public static void logUserLoggedIn(
             Logger logger, UserId userId, LoginMethod method) {
@@ -107,7 +107,7 @@ public final class LoginLog {
 }
 
 // ✅ The call
-LoginLog.logUserLoggedIn(logger, userId, LoginMethod.PASSWORD);
+LoginLogs.logUserLoggedIn(logger, userId, LoginMethod.PASSWORD);
 ```
 
 </td>
@@ -133,16 +133,48 @@ What belongs in the signature:
 - **What the reader will need,** and nothing else. The name of the function is the test: does this value help to understand *user logged in*?
 - **Types, not strings.** Two strings can be swapped, and nobody will see it until the line is read ([Axiom 20](../chapter2/axiom-20-value-objects.md)).
 - **No secrets, and no personal data that isn't needed.** A password or a token never goes into a log [1]. As a parameter it stands out in a review; inside an object that is logged whole, it doesn't.
-- **Few enough to read.** Ten parameters usually mean two events, or a group of values that is missing a name and a type.
+- **Few enough to read.** Ten parameters usually mean two events, or a group of values that is missing a name and a type. The [start line](#start-and-stop) is the exception.
 
 ### One function, one caller
 
-A log line answers two questions: what happened, and where in the code. For the second one, I search the code for the text of the line. That finds the log function, and its only caller is the place. With two callers, I have to guess.
+A log line answers two questions: what happened, and where in the code. For the second one, I search the code for the text of the line. That finds the log function, and its only caller is the place. With two callers, I have to guess, and with two functions that write the same text, I have to guess again.
 
-**So a log function is called from one place.** A second caller tells me one of two things:
+**So no two log functions share a text, and a log function is called from one place.** When a publisher and a consumer both find their connection already closed, each text says whose connection it was. Both rules can be checked by reading the source, without running anything.
+
+A second caller tells me one of two things:
 
 - **Something different happened there.** Then it is another event, with its own function. A customer's refund is rejected; a nightly check finds an order that can't be refunded. Both may call the same pure rule, but the lines mean different things.
-- **The same work is written twice.** Then the work moves into a [use case](../chapter2/axiom-14-impureim.md#definitions), and one call is left. Whether a web request or a command line started it goes in the [context](#what-goes-in-the-context), not in another function.
+- **The same work is written twice.** Then the work moves into a [use case](../chapter2/axiom-14-impureim.md#definitions), and one call is left. Whether a web request or a command line started it goes in the [context](#what-goes-in-the-context), not in another function. If only a part of the work is repeated, that part moves into one gather or act step, which both call and which writes the line. A use case still never calls another.
+
+**A helper that many callers share doesn't log.** A `Retry` that writes *attempt 2 failed* has one log call, but the line doesn't say what was being retried. Only the caller knows, so the caller passes in what to do after a failed attempt ([Axiom 12](../chapter2/axiom-12-higher-order-functions.md)):
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+var refunded = await RetryAsync(
+    () => payments.RefundAsync(order.Payment, amount),
+    onFailedAttempt: (attempt, error) =>
+        logger.LogRefundAttemptFailed(
+            order.Id, attempt, error));
+```
+
+</td>
+<td>
+
+```java
+var refunded = retry(
+    () -> payments.refund(order.payment(), amount),
+    (attempt, error) ->
+        RefundLogs.logRefundAttemptFailed(
+            logger, order.id(), attempt, error));
+```
+
+</td>
+</tr>
+</table>
 
 The advice is not new. Microsoft's early guidelines wanted an event id to identify the one place that logs it [23], and Henrik Warne makes every text "unique and easy to grep for" [30]. A study of over 4,000 log statements that share their text found where copies go wrong: in one pattern, the code was copied and the message still described the old place. It also found copies that the developers considered fine [31].
 
@@ -181,11 +213,11 @@ var decision = decideRefund(order, now);
 
 switch (decision) {
     case Approved a -> {
-        RefundLog.logRefundApproved(logger, order.id(), a.amount());
+        RefundLogs.logRefundApproved(logger, order.id(), a.amount());
         payments.refund(order.payment(), a.amount());
     }
     case Rejected r ->
-        RefundLog.logRefundRejected(logger, order.id(), r.reason());
+        RefundLogs.logRefundRejected(logger, order.id(), r.reason());
 }
 ```
 
@@ -201,7 +233,7 @@ switch (decision) {
 
 [Axiom 18](../chapter2/axiom-18-result.md#the-ladder-eliminate-then-return-then-fail-fast) splits failures in two, and each kind has its own place:
 
-- **A failure that is returned** (`Result`) gets its line where the shell handles it. The functions it passes through on the way say nothing.
+- **A failure that is returned** (`Result`) gets its line where the shell handles it. The functions it passes through on the way say nothing. That includes the wrapper that caught an exception and turned it into a `Result`: it returns the failure, so it doesn't log it. The error carries what the line will need: the exception's message, or the exception itself when the reader will need its stack trace.
 - **A failure that is thrown** gets one line, at the top, where it is caught for good. Logging it and throwing it again gives one error several lines, and the reader has to work out that they are the same.
 
 The exception gets a parameter of its own and stays out of the text [19]. The library then writes its type, message and stack trace as fields:
@@ -243,8 +275,45 @@ public static void logRefundFailed(
 
 Two events are neither a decision nor a failure, and still get a line:
 
-- **The program started:** which version, in which environment, with which settings that change what it does. Never the secrets among them. Many investigations begin with "what was running?".
+- **The program started:** which version, in which environment, with which settings that change what it does. Never the secrets among them. Many investigations begin with "what was running?". This line may have many parameters, because it is one event with many values. Each setting stays a parameter of its own, so a secret among them stands out.
 - **The program stopped on purpose.** Without this line, a log that just ends could be a crash or a deployment.
+
+Both lines go to the log that will be read later. A line written before that log is configured may only reach the console. If one process runs several pieces of work, each with its own settings, each gets its own start and stop line.
+
+**A cancellation is the one exception that is logged and thrown again.** It is a stop, not a failure. The code that knows which piece of work was cancelled writes the line and lets the exception continue. Whoever catches it above doesn't log it, so there is still only one line:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+try
+{
+    return await ImportAsync(file, cancellation);
+}
+catch (OperationCanceledException)
+{
+    logger.LogImportCancelled(importId);
+    throw;
+}
+```
+
+</td>
+<td>
+
+```java
+try {
+    return importRows(file);
+} catch (InterruptedException e) {
+    ImportLogs.logImportCancelled(logger, importId);
+    throw e;
+}
+```
+
+</td>
+</tr>
+</table>
 
 ### Levels
 
@@ -257,6 +326,8 @@ The level says what the reader has to do about it:
 | **Warning** | Something outside misbehaved, and the code recovered: a retry, a fallback. |
 | **Error** | The work couldn't be done, and someone has to look. |
 | **Critical** | The whole program can't go on, and someone has to act now. SLF4J has no such level, so in Java it is an error. |
+
+*Recovered* means that whoever asked still gets everything they asked for. If a part is missing, that part is an error, even when the rest of the work goes on.
 
 An expected *no* is not a warning. The code did its job. If every wrong password is a warning, nobody looks at warnings anymore.
 
@@ -289,7 +360,7 @@ logger.info("Refund of " + amount
     + " approved for " + orderId);
 
 // ✅ A fixed text, with orderId and amount as fields
-RefundLog.logRefundApproved(logger, orderId, amount);
+RefundLogs.logRefundApproved(logger, orderId, amount);
 ```
 
 </td>
@@ -306,8 +377,10 @@ What is left to take care of:
 
 - **The text never changes.** Only the fields do. That is what lets you count every approved refund, or find the ones of a single order, without a regular expression. In C#, an analyzer warns when the text isn't constant [8].
 - **One name per field, everywhere.** It is always `orderId`, never `order_id` in one line and `id` in the next. It is the name the business uses ([Axiom 0](../chapter2/axiom-00-ubiquitous-language.md)). The examples in this chapter follow each language's habit, `OrderId` in C# and `orderId` in Java. If services in both languages write to the same place, choose one spelling, or a search can miss half the lines.
-- **The output has to keep the fields.** A plain-text layout can drop them without a warning. In production, write a format that keeps them, such as JSON.
-- **The output has to escape the values.** In a plain-text log, a user name with a line break in it can fake a whole line. This is [log injection](https://owasp.org/www-community/attacks/Log_Injection), and it is why OWASP advises against unstructured text formats [1]. A JSON writer escapes the line break.
+- **A number's field says its unit:** `DurationSeconds`, not `Duration`. A bare `90` could be anything, and a duration type prints in a format of its own: `00:01:30` in .NET, `PT1M30S` in Java. In Java the log function takes the `Duration` and converts it inside. A `[LoggerMessage]` method has no body to do that in, so in C# the caller passes the number, and the parameter's name says the unit.
+- **The format follows the reader.** When a system searches the lines by field, write JSON. When a person reads them in an editor, as with a tool that runs on their own machine, text is easier to read.
+- **The output has to keep the fields.** JSON keeps them all. A text layout shows only what its template names, so a value in the context that the template leaves out is lost without a warning.
+- **The output has to escape the values.** In a plain-text log, a user name with a line break in it can fake a whole line. This is [log injection](https://owasp.org/www-community/attacks/Log_Injection), and it is why OWASP advises against unstructured text formats [1]. A JSON writer escapes the line break. With a text layout, that is your job: clean text from outside where it comes in.
 
 ---
 
@@ -332,7 +405,7 @@ CarryOut(order, decision);
 
 logger.LogRefundRequestHandled(
     order.Id, decision,
-    Stopwatch.GetElapsedTime(startedAt));
+    Stopwatch.GetElapsedTime(startedAt).TotalSeconds);
 ```
 
 </td>
@@ -344,7 +417,7 @@ var startedAt = System.nanoTime();
 var decision = decideRefund(order, now);
 carryOut(order, decision);
 
-RefundLog.logRefundRequestHandled(
+RefundLogs.logRefundRequestHandled(
     logger, order.id(), decision,
     Duration.ofNanos(System.nanoTime() - startedAt));
 ```
@@ -362,7 +435,7 @@ I don't have a settled position on it yet (see *Open questions*).
 
 ## What goes in the context
 
-Logging libraries can attach values to every line that follows: a scope in .NET, the MDC in Java. **Only what every line of a unit of work carries goes there,** such as the correlation ID that arrives with a request. No function decides on it, so it is plumbing, not an input ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#when-not-to)). The entry point's plumbing sets it, once, in a form that also removes it:
+Logging libraries can attach values to every line that follows: a scope in .NET, the MDC in Java. **Only what every line of a unit of work carries goes there,** such as the correlation ID that arrives with a request. No function decides on it, so it is plumbing, not an input ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#when-not-to)). It is set once, where the unit of work starts, in a form that also removes it. For a web request, that is the entry point's plumbing:
 
 <table>
 <tr><th>C#</th><th>Java</th></tr>
@@ -405,7 +478,9 @@ public final class CorrelationIdFilter extends OncePerRequestFilter {
 </tr>
 </table>
 
-Everything else is a parameter, including values the component creates itself. A duration belongs to the one line that reports it, so it is a parameter of that line's function.
+Without a middleware, as in a command-line tool, the code that starts the work sets it: it creates the id of the run and puts it in the context. A part of the work can do the same for its own lines, such as the phase a long run is in.
+
+Everything else is a parameter. A duration belongs to the one line that reports it, so it is a parameter of that line's function.
 
 The reason to keep the context this small is that nobody can see it at the call. In Java it is also kept per thread: Logback's own manual warns that "a server that recycles threads might lead to false information contained in the MDC" [2], and a child thread may not get it at all ([Chapter 5](../chapter5/02-deterministic-concurrency.md#what-can-race)).
 
@@ -436,7 +511,17 @@ Sync is often described as "the line is on the disk". It isn't, unless the libra
 
 **The code doesn't change.** Async is a setting of the library. The log function keeps its signature, returns nothing to wait for, and no caller knows the difference.
 
-**Logging never breaks the work.** If a line can't be written, because the disk is full for example, the program goes on without it. Don't assume the library sees to that. When I made the output throw, Logback kept the exception to itself, but .NET's logger passed it on to the caller. So in .NET, whatever writes the lines has to catch its own errors.
+**Logging never breaks the work.** If a line can't be written, because the disk is full for example, the program goes on without it. Don't assume the library sees to that. I made the output fail in two moments:
+
+| | Writing a line | Closing the log |
+|---|---|---|
+| **.NET's own logger,** with a provider that throws | **The caller gets the exception.** | The error is kept inside. |
+| **Serilog,** writing to a file on a full disk | The line is dropped. | **The caller gets the exception.** |
+| **Logback,** writing to a file on a full disk | The line is dropped. | The error is kept inside. |
+
+- **Writing is the library's job,** so check that yours does it.
+- **Closing is yours.** It happens in one place, at the end of the program. Catch its error there, or a program that did all its work ends as a failure.
+- **Say once that the log is incomplete,** and not through the log that failed: one line to standard error is enough. Otherwise nobody finds out until they need it. The libraries know: Serilog reports it to its `SelfLog`, Logback to its list of status messages.
 
 An [audit trail](#an-audit-trail-is-not-a-log-line) is never async. The work may only go on once the record is kept.
 
@@ -444,7 +529,11 @@ An [audit trail](#an-audit-trail-is-not-a-log-line) is never async. The work may
 
 ## Where log functions live
 
-**Next to the code that uses them.** `RefundLog` sits in the folder of the refund slice. The events of a technology sit with that technology: *connection lost* belongs in `RabbitMq/`.
+**Next to the code that uses them.** `RefundLogs` sits in the folder of the refund slice. The events of a technology sit with that technology: *connection lost* belongs in `RabbitMq/`.
+
+**The closest place is the class that logs,** as a private method. It adds no type and no file, and the compiler guarantees that nobody outside the class calls it. In C# that is a `private partial void LogRefundApproved(…)` with `[LoggerMessage]`, in Java a `private static` method.
+
+**If you feel that a class has too many log functions, you can move them to a class of their own,** with the same name and the suffix `Logs`: the log functions of `Refund` go to `RefundLogs`, in a file next to it. I don't give a number, because none has a reason behind it. The rules stay the same: each function still has one caller, and only `Refund` uses `RefundLogs`. The examples in this chapter use this form, because it shows where each call goes.
 
 A single `Logs` class for the whole component looks tidy, but every slice would have to change it, which is what a [vertical slice](../chapter7/02-vertical-slices.md) avoids. And a reader who wants to know what a refund logs would have to leave the refund to find out ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#why)).
 
@@ -488,7 +577,7 @@ recorded.handle(
     done  -> payments.refund(
                  order.payment(), approved.amount()),
     // For us
-    error -> RefundLog.logRefundNotRecorded(
+    error -> RefundLogs.logRefundNotRecorded(
                  logger, order.id(), error));
 ```
 
@@ -507,6 +596,16 @@ recorded.handle(
 OWASP recommends the same separation: audit trails and security logs are "usually collected for different purposes", which "often means they should be kept separate" [1].
 
 This is also the answer to "but this log line really matters, so I have to test it". If someone relies on it, it is not a log line. It is a feature, and it deserves its own API.
+
+---
+
+## Output for the user is not a log line
+
+A command-line tool also prints lines: its progress, a table of results, *3 files were skipped*. The person who runs the tool reads them now. The log is for whoever investigates later.
+
+**So this output gets its own API too,** such as `screen.ShowSkippedFiles(3)`, and never goes through the logger. A log level must not be able to hide a result. It is a feature, so it is tested like any other: *never test log lines* doesn't mean that nobody checks what the user sees.
+
+One event can need both. *3 files were skipped* is for the user; which files, and why, is for the log. Keep the log out of the way: a file, or standard error, so that standard output holds only the results.
 
 ---
 
