@@ -188,6 +188,118 @@ Each time: two records, one transition, and a class of runtime errors that can n
 
 ---
 
+## A connection from an injected service
+
+A common wrong order in shell code is using a connection before it is open. A service with `Connect`, `Publish` and `Disconnect` is injected, and every caller has to remember to connect first. The usual answer is a nullable connection field and a guard in every method.
+
+As a typestate, the injected service can only connect, and only the connection can publish:
+
+<table>
+<tr><th>C#</th><th>Java</th></tr>
+<tr>
+<td>
+
+```csharp
+// Injected. All it can do is connect.
+public sealed class EventPublisher(ConnectionFactory factory)
+{
+    public async Task<Result<PublisherConnection, string>>
+        ConnectAsync(CancellationToken ct)
+    {
+        try
+        {
+            var open =
+                await factory.CreateConnectionAsync(ct);
+            return new Success<PublisherConnection, string>(
+                new PublisherConnection(open));
+        }
+        catch (BrokerUnreachableException e)
+        {
+            return new Failure<PublisherConnection, string>(
+                e.Message);
+        }
+    }
+}
+
+// Only a connection can publish.
+public sealed class PublisherConnection : IAsyncDisposable
+{
+    private readonly IConnection open;
+
+    internal PublisherConnection(IConnection open) =>
+        this.open = open;
+
+    public async Task PublishAsync(
+        OrderPlaced placed, CancellationToken ct)
+    {
+        await using var channel =
+            await open.CreateChannelAsync(
+                    cancellationToken: ct);
+        await channel.BasicPublishAsync(
+            "orders", "placed", placed.ToBytes(), ct);
+    }
+
+    public ValueTask DisposeAsync() => open.DisposeAsync();
+}
+```
+
+</td>
+<td>
+
+```java
+// Injected. All it can do is connect.
+public final class EventPublisher {
+    private final ConnectionFactory factory;
+
+    public EventPublisher(ConnectionFactory factory) {
+        this.factory = factory;
+    }
+
+    public Result<PublisherConnection, String> connect() {
+        try {
+            var open = factory.newConnection();
+            return new Success<>(
+                new PublisherConnection(open));
+        } catch (IOException | TimeoutException e) {
+            return new Failure<>(e.getMessage());
+        }
+    }
+}
+
+// Only a connection can publish.
+public final class PublisherConnection implements AutoCloseable {
+    private final Connection open;
+
+    PublisherConnection(Connection open) {
+        this.open = open;
+    }
+
+    public void publish(OrderPlaced placed)
+            throws IOException, TimeoutException {
+        try (var channel = open.createChannel()) {
+            channel.basicPublish(
+                "orders", "placed", null, placed.toBytes());
+        }
+    }
+
+    @Override
+    public void close() throws IOException {
+        open.close();
+    }
+}
+```
+
+</td>
+</tr>
+</table>
+
+- **The container registers the connector, never the connection.** An `EventPublisher` is always valid to hold, so it can be injected anywhere. A `PublisherConnection` exists only after a connect that can fail, so the shell that connected holds it and passes it on as a parameter.
+- **Disconnecting is part of the type.** The shell opens the connection in an `await using` or a `try`-with-resources, and it is closed on every path. There is no `Disconnect` to forget.
+- **This state is not an immutable record.** It holds a resource, so it is a shell class ([Axiom 28](axiom-28-stateful-shell.md)). What it borrows from typestate is the order: no connection, no `Publish`.
+- **A dropped connection is outside what the type can say.** The network can close it at any moment, so publishing can still fail.
+
+---
+
 ## Typestates that carry types
 
 The examples above change the type at each step and nothing more. Two variants also carry *generic type parameters* from one step to the next, so a later step can be checked against an earlier choice. You have likely used both in libraries without naming them. Their extra cost is in [*Trade-offs*](#trade-offs).
