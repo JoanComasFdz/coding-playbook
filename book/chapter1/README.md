@@ -310,13 +310,7 @@ Most of this comes from blog posts and a mailing list, and I found no study that
 
 By this chapter's test, *deep* is not actionable. Two reviewers can agree that modules should be deep, and still disagree about the one in front of them. Ousterhout himself calls depth "an objective" in that discussion. Like CUPID, it names the destination.
 
-It is still worth knowing, because it asks a question that is easy to forget: **what does this piece cost the people who call it?** Every split adds one more interface to learn. The route is in [Chapter 2](../chapter2/README.md):
-
-- Give the caller one function instead of steps to remember, and a type instead of a rule ([Axiom 2](../chapter2/axiom-02-hard-to-misuse.md)).
-- Show what the caller does have to know, such as a failure, instead of hiding it to look simpler ([Axiom 8](../chapter2/axiom-08-honest-total-signatures.md)).
-- Before keeping a small function, check that it saves its callers something ([Axiom 9](../chapter2/axiom-09-cohesion.md#when-not-to)).
-
-None of this turns depth into something you can measure. It gives you something specific to disagree about.
+It is still worth knowing, because it asks a question that is easy to forget: **what does this piece cost the people who call it?** Every split adds one more interface to learn. Deep modules give you the question. The steps toward an answer are in [Chapter 2](../chapter2/README.md).
 
 ## So what do I reason with instead?
 
