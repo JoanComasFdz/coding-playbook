@@ -119,7 +119,7 @@ DDD's tactical patterns were designed for objects that protect their own state. 
 |---|---|
 | Value object | The same idea and the same name: [Axiom 20](../chapter2/axiom-20-value-objects.md). |
 | Entity | An immutable record with a [typed ID](../chapter2/axiom-20-value-objects.md#identity-and-typed-ids). To change it, a pure function returns a new value with the same ID: the same entity, seen at another moment. Its lifecycle is a [state machine](../chapter2/axiom-26-state-machines.md). |
-| Aggregate | One immutable value for the whole group, and the pure functions that hold its rules: [*Rules across several objects*](../chapter7/02-rules-across-several-objects.md). |
+| Aggregate | One immutable value for the whole group, whose only way in checks the group's rules: [*Rules across several objects*](../chapter7/02-rules-across-several-objects.md). |
 | Domain event | A case of a [union](../chapter2/axiom-23-discriminated-unions.md) that a pure function returns ([Axiom 26](../chapter2/axiom-26-state-machines.md)). DDD adds the naming habit: a fact in the past tense, `OrderPlaced`. |
 | Domain service | A pure function. DDD needs a service for behavior that belongs to no single object. Here no behavior belongs to an object, and a function takes as many values as it needs. |
 | Application service | The entry point, or a use case when several entry points repeat the same work ([Axiom 14](../chapter2/axiom-14-impureim.md#definitions)). |
