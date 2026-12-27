@@ -1,5 +1,9 @@
 # Vertical Slices
 
+> *Where do my controllers, services and repositories go?*
+
+**The short answer:** next to the feature they serve, not in a folder or a project per kind. Most of the services and repositories are not needed at all: by default the entry point does their work ([Axiom 14](../chapter2/axiom-14-impureim.md#definitions)).
+
 A vertical slice takes full control of one responsibility: its entry points, its decisions, its data and its effects. The alternative is to spread that responsibility across technical layers: controllers, services, repositories, DTOs.
 
 The idea is the same at every level. A project is a slice of the product, and a folder inside it can be a slice of the project. Only the size of the responsibility changes.
@@ -32,7 +36,7 @@ Two questions, at every level:
 - **Do they change for the same reason?** Then they belong in the same slice ([Axiom 9](../chapter2/axiom-09-cohesion.md)).
 - **Do they write the same data?** Then they belong in the same slice, or one of them asks the other. Each piece of data is written by one slice.
 
-The second one also settles how a slice and an [aggregate](01-DDD-tactical-patterns.md#aggregate) fit together. The slice organizes code, the aggregate protects consistency, and each aggregate is written by one slice.
+The second one also settles how a slice and an [aggregate](02-rules-across-several-objects.md) fit together. The slice organizes code, the aggregate protects consistency, and each aggregate is written by one slice.
 
 Who may call whom, between slices and inside them, is in [*Anatomy of a component*](04-anatomy-of-a-component.md#who-calls-whom).
 

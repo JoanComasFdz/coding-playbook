@@ -111,7 +111,7 @@ The version check is one of the four ways Kleppmann and Riccomini list [5]:
 - **Automatic detection**: some isolation levels detect the lost update themselves and abort one transaction, which the application then retries. The retry is the same whole-sandwich retry as above.
 - **A conditional write**: the version check shown here.
 
-Between the version check and the explicit lock, the choice is contextual: retries cost little when conflicts are rare, waits cost little when they're common and the lock is short. A pure `Decide` keeps the lock short either way. How EF and jOOQ express both is for the persistence Play in [Chapter 7](../chapter7/README.md), and the choice is an ADR.
+Between the version check and the explicit lock, the choice is contextual: retries cost little when conflicts are rare, waits cost little when they're common and the lock is short. A pure `Decide` keeps the lock short either way. How EF and jOOQ express both is for the [*Immutable data persistence*](../chapter7/01-immutable-data-persistence.md) Play, and the choice is an ADR.
 
 ---
 

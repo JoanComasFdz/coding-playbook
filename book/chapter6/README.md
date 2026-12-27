@@ -548,7 +548,7 @@ An [audit trail](#an-audit-trail-is-not-a-log-line) is never async. The work may
 
 **If you feel that a class has too many log functions, you can move them to a class of their own,** with the same name and the suffix `Logs`: the log functions of `Refund` go to `RefundLogs`, in a file next to it. I don't give a number, because none has a reason behind it. The rules stay the same: each function still has one caller, and only `Refund` uses `RefundLogs`. The examples in this chapter use this form, because it shows where each call goes.
 
-A single `Logs` class for the whole component looks tidy, but every slice would have to change it, which is what a [vertical slice](../chapter7/02-vertical-slices.md) avoids. And a reader who wants to know what a refund logs would have to leave the refund to find out ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#why)).
+A single `Logs` class for the whole component looks tidy, but every slice would have to change it, which is what a [vertical slice](../chapter7/03-vertical-slices.md) avoids. And a reader who wants to know what a refund logs would have to leave the refund to find out ([Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#why)).
 
 How to name them is in [Chapter 3](../chapter3/01-naming.md#functions-every-one-gets-a-verb): `Log`, then the event.
 

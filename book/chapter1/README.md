@@ -174,7 +174,7 @@ SOLID as practiced enforces the first kind. This book enforces the second.
 
 Its intent, "open for extension, closed for modification", lives on in Vertical Slice Architecture. In Bogard's words: "New features only add code, you're not changing shared code and worrying about side effects" ([Bogard](https://www.jimmybogard.com/vertical-slice-architecture/)).
 
-The unit that stays closed moved from the *class* to the *slice*, and there it becomes actionable. "Does this change touch one slice or several?" is a question two reviewers answer the same way. The [Vertical slices](../chapter7/02-vertical-slices.md) Play ([Chapter 7](../chapter7/README.md)) builds it from Cohesion and Connascence.
+The unit that stays closed moved from the *class* to the *slice*, and there it becomes actionable. "Does this change touch one slice or several?" is a question two reviewers answer the same way. The [Vertical slices](../chapter7/03-vertical-slices.md) Play ([Chapter 7](../chapter7/README.md)) builds it from Cohesion and Connascence.
 
 ### Refactoring to extract a shared concept is OCP working, not failing
 
@@ -263,8 +263,8 @@ Every property maps to something I already reason with, or to a level above this
 | **Predictable:** deterministic | [Pure functions](../chapter2/axiom-07-pure-functions.md) | A pure function is deterministic by definition |
 | **Predictable:** observable | Mostly above this book | Operational: telemetry, monitoring. Writing the log lines is code, and has a place: [Chapter 6](../chapter6/README.md) |
 | **Idiomatic:** language and team idioms | ADRs, as contextual choices (see the note below) | What feels natural depends on the reader, not on the code |
-| **Domain-based:** language | [Value objects](../chapter2/axiom-20-value-objects.md) and the [DDD tactical patterns](../chapter7/01-DDD-tactical-patterns.md) Play | `Surname`, not `string`: close the gap between code and conversation |
-| **Domain-based:** structure | The [Vertical slices](../chapter7/02-vertical-slices.md) Play | Projects and folders mirror the domain, not technical layers. Also where [OCP moved to](#ocp-did-not-die-it-moved-up-the-stack) |
+| **Domain-based:** language | [Ubiquitous language](../chapter2/axiom-00-ubiquitous-language.md) and [value objects](../chapter2/axiom-20-value-objects.md) | `Surname`, not `string`: close the gap between code and conversation |
+| **Domain-based:** structure | The [Vertical slices](../chapter7/03-vertical-slices.md) Play | Projects and folders mirror the domain, not technical layers. Also where [OCP moved to](#ocp-did-not-die-it-moved-up-the-stack) |
 | **Domain-based:** boundaries | Above this book | Module = deployment unit is architecture |
 
 Two properties need more than a table cell:

@@ -300,7 +300,7 @@ This is not a fifth level next to function, component, product and solution. It 
 
 ### Where a query lives
 
-A query is declared at the deepest scope its users share, like anything else ([Axiom 10](../chapter2/axiom-10-connascence.md#definitions): high locality makes strong connascence tolerable). In a [vertical slice](../chapter7/02-vertical-slices.md), that is inside the function that uses it, or a class next to it in the same slice. Never a central package of one repository per table. Fragments that several queries really share, such as a condition, go in one place of their own, and only when they share knowledge, not just shape ([Axiom 9](../chapter2/axiom-09-cohesion.md#what-dry-is-for)).
+A query is declared at the deepest scope its users share, like anything else ([Axiom 10](../chapter2/axiom-10-connascence.md#definitions): high locality makes strong connascence tolerable). In a [vertical slice](../chapter7/03-vertical-slices.md), that is inside the function that uses it, or a class next to it in the same slice. Never a central package of one repository per table. Fragments that several queries really share, such as a condition, go in one place of their own, and only when they share knowledge, not just shape ([Axiom 9](../chapter2/axiom-09-cohesion.md#what-dry-is-for)).
 
 Which of the two a query lands in depends on how well its DSL reads:
 
