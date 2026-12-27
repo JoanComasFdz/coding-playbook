@@ -81,7 +81,7 @@ This book focuses on simplicity, on making entire types of bugs impossible, and 
 4. [Testing](chapter4/README.md): what to test, at which level, and how to write tests that explain the code.
 5. [Concurrency](chapter5/README.md): which steps may overlap, and what can go wrong when they do.
 6. [Logging](chapter6/README.md): writing the line that is complete on the day someone needs it.
-7. [Plays](chapter7/README.md): how the axioms combine into a designed, persisted domain.
+7. [Plays](chapter7/README.md): answers to the questions you still have by then: how to use a database without entities, where the services go, how to talk to other systems.
 8. [Next to Hexagonal Architecture and DDD](chapter8/README.md): how the result compares, and when to use which.
 
 Some chapters are still drafts, and they say so at the top. The [concept registry](concept-registry.md) lists every idea I have considered, and where it landed.

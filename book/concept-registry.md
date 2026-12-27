@@ -221,7 +221,6 @@ Redesign so the error case cannot arise, instead of reporting it (`substring` cl
 - [Axiom 18 — Result](chapter2/axiom-18-result.md) — the ordering: the explicit ladder *eliminate, then return, then fail fast* positions Result as rung 2, not rung 1, completing the north star (*simple → honest → robust*) for error handling.
 - Structural eliminators — the same move at larger grain, each making the bad case unconstructable rather than handled: a value ([Axiom 20](chapter2/axiom-20-value-objects.md)), a record's shape ([Axiom 24](chapter2/axiom-24-illegal-states.md)), a call sequence ([Axiom 29](chapter2/axiom-29-typestate.md)).
 - Honest-return rung — [Axiom 15](chapter2/axiom-15-maybe.md) / [Axiom 16](chapter2/axiom-16-either.md): when the case is a real outcome that cannot be erased, it becomes a value.
-- **Surfaces in [Chapter 7](chapter7/README.md)** as the Play *"Designing errors out of existence"* — the same move at design grain (aggregate boundaries, value-object invariants-at-construction); see the [Chapter 7 README](chapter7/README.md). Its home stays the folded axioms above; the Play composes them, adding no new principle.
 
 **Not carried:** Ousterhout's other ch. 10 techniques — *exception masking* and *exception aggregation* are handler-placement / topology concerns (out of scope); *just crash* is already the fail-fast rung folded into [Axiom 18](chapter2/axiom-18-result.md).
 
@@ -353,7 +352,7 @@ Often taught as "make everything private". Read precisely, it bundles three jobs
 - [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md) — invariants, kept: protected where the value is built, not by hiding fields.
 - [Axiom 28 — Stateful Shell](chapter2/axiom-28-stateful-shell.md) — secrets, kept: the shell holds the socket; decisions stay visible.
 - [Axiom 3 — Data is not Behavior](chapter2/axiom-03-data-is-not-behavior.md) — state hidden behind behavior, dropped: an immutable value has nothing to hide.
-- [*Information hiding*](chapter7/03-information-hiding.md), the [Chapter 7](chapter7/README.md) Play — secrets at module grain.
+- [*Third-party systems*](chapter7/05-third-party-systems.md) — a [Chapter 7](chapter7/README.md) Play: the secret of another system, kept in one adapter.
 
 **Source:** Mark Seemann, *Poka-yoke Design* (2011) and *Code That Fits in Your Head* (2021); D.L. Parnas (1972).
 
@@ -566,7 +565,7 @@ Allow none, exactly one, or unbounded-many of a thing — never an arbitrary fix
 - [Axiom 24 — Make illegal states unrepresentable](chapter2/axiom-24-illegal-states.md) — the home: the state-count run backwards. A type representing *fewer* states than the domain allows (a list capped at three for convenience) makes a **legal** state unrepresentable — the mirror of this axiom; the fix is to loosen until representable meets legal.
 - [Axiom 20 — Value objects](chapter2/axiom-20-value-objects.md) — where a cap *is* a real invariant: the value object's factory enforces it and returns a `Failure` past the limit, encoding the bound honestly — the cure for a justified limit, not a banned number.
 
-**Deferred:** the other half — *deciding whether a given bound is real* — is not a chapter-1 tool but a modelling discipline; it belongs with later domain-design material (DDD tactical patterns), not the foundations. The registry sits outside the chapters precisely to carry that kind of forward pointer.
+**Deferred:** the other half — *deciding whether a given bound is real* — is not a chapter-1 tool but a modelling discipline; it belongs with domain design, not the foundations. The registry sits outside the chapters precisely to carry that kind of forward pointer.
 
 **Source:** van der Poel / MacLennan.
 
@@ -593,18 +592,23 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ---
 
-## DDD Tactical Patterns
+## DDD Tactical Patterns — [🔁 FOLDED]
 
-🔍 **Open** — the chapter's headline area: a **[Chapter 7](chapter7/README.md) Play**, *DDD Tactical Patterns* ([draft](chapter7/01-DDD-tactical-patterns.md), its Repository section under review).
+**What:** the building blocks of Domain-Driven Design: entity, value object, aggregate, repository, domain event, service, factory.
 
-- Anemic models real definition, not "put methods in domain objects" — the rebuttal the FP-style domain owes, since pure-functions-over-immutable-data looks anemic only by the naive reading.
-- Aggregate as a [Decider](chapter2/axiom-26-state-machines.md#definitions); domain event as a [discriminated union](chapter2/axiom-23-discriminated-unions.md); entity lifecycle as a [state machine](chapter2/axiom-26-state-machines.md); value object as [Axiom 20](chapter2/axiom-20-value-objects.md).
+**Verdict:** folded. Most of them are an axiom under another name. Only the aggregate answers a question the axioms leave open, so only it is a Play.
+
+- [Chapter 8](chapter8/README.md#where-ddds-patterns-went) — the list, pattern by pattern.
+- [*Rules across several objects*](chapter7/02-rules-across-several-objects.md) — the aggregate, as a [Chapter 7](chapter7/README.md) Play (draft: loading and saving are to do).
+- [Chapter 8](chapter8/README.md#objective-by-objective), row 7 — why pure functions over immutable data are not Fowler's anemic model.
+
+**Source:** Evans, *Domain-Driven Design* (2003).
 
 ---
 
 ## Vertical Slice Architecture
 
-🔍 **Open** — a **[Chapter 7](chapter7/README.md) Play**, [*Vertical slices*](chapter7/02-vertical-slices.md) (drafted).
+🔍 **Open** — a **[Chapter 7](chapter7/README.md) Play**, [*Vertical slices*](chapter7/03-vertical-slices.md) (drafted).
 
 **What:** a slice takes full control of one responsibility, instead of spreading it across technical layers. A project is a slice, and a folder inside it can be one too; all inside one deployable.
 
@@ -635,17 +639,15 @@ Echoes the [SOLID critique](#solid-critique)'s note that the **O**/**L** letters
 
 ---
 
-## Information Hiding (Parnas)
+## Information Hiding (Parnas) — [🔁 FOLDED]
 
-🔍 **Open** — its code-shaping end is a **[Chapter 7](chapter7/README.md) Play**, [*Information hiding*](chapter7/03-information-hiding.md) (drafted; the database is not treated as a secret).
+**What:** a module hides a *secret*, a design decision likely to change. The root of encapsulation and of Ousterhout's [deep modules](#deep-vs-shallow-modules-ousterhout---folded).
 
-A module hides a *secret* — a design decision likely to change. The root of encapsulation and of Ousterhout's [deep modules](#deep-vs-shallow-modules-ousterhout---folded).
-
-The *strategic* half — decomposition at architectural altitude — stays out of scope. In scope:
+**Verdict:** folded. The principle lives in the axioms, and one use of it is a Play. The *strategic* half, decomposition at architectural altitude, is out of scope.
 
 - [Axiom 1 — Explicit over implicit](chapter2/axiom-01-explicit-over-implicit.md#encapsulation-read-precisely) — secrets are the one thing worth hiding; intent never is.
 - [Axiom 28 — Stateful Shell](chapter2/axiom-28-stateful-shell.md) — the shell holds the stateful secret.
-- [*Information hiding*](chapter7/03-information-hiding.md) — the Play: name the secret, give it a small surface in domain words, keep the core explicit.
+- [*Third-party systems*](chapter7/05-third-party-systems.md) — the Play: one adapter hides which system is used and how it talks. The component's own database is not a secret.
 
 **Source:** D.L. Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules" (CACM, 1972).
 
@@ -657,13 +659,13 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 **What:** how the code inside one component is laid out: the public API at the root, everything else `internal`, in folders named after their concept.
 
-**Verdict:** a Play, not a principle: information hiding applied to the folder layout. Still to develop into the full anatomy (API, entry points and use cases, core modules, adapters, service vs. library).
+**Verdict:** a Play, not a principle: "hide only secrets" applied to the folder layout. Still to develop into the full anatomy (API, entry points and use cases, core modules, adapters, service vs. library).
 
 - [Axiom 1](chapter2/axiom-01-explicit-over-implicit.md#encapsulation-read-precisely) — the root shows what a caller needs; the `internal` keyword closes the rest.
 - [Axiom 9](chapter2/axiom-09-cohesion.md) — a folder per concept keeps what changes together in one place.
 - [Axiom 14](chapter2/axiom-14-impureim.md#definitions) — the API is a concrete class or a static method; `ServiceCollectionExtensions` is the registration the composition root calls; visibility and purity are separate splits.
 - [Axiom 20](chapter2/axiom-20-value-objects.md) — value objects in the API's signatures are public, in `ValueObjects/`.
-- [*Information hiding*](chapter7/03-information-hiding.md) and [*Vertical slices*](chapter7/02-vertical-slices.md) — adapters in a folder of their own; each project is a slice.
+- [*Third-party systems*](chapter7/05-third-party-systems.md) and [*Vertical slices*](chapter7/03-vertical-slices.md) — adapters in a folder of their own; each project is a slice.
 
 **Sources:** Go's `internal` directories (Go 1.4); Eclipse's `internal` packages; ASP.NET Core's "pubternal" types (.NET Core 3.0).
 
@@ -693,7 +695,7 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 - [Axiom 7](chapter2/axiom-07-pure-functions.md) and [Axiom 14](chapter2/axiom-14-impureim.md) — the domain depends on nothing, by purity instead of by dependency inversion.
 - [Chapter 4](chapter4/README.md) — rules tested as functions; the boundary tested whole, not through mocked ports.
-- [*Information hiding*](chapter7/03-information-hiding.md) — ports only for systems owned by others; the database is not hidden.
+- [*Third-party systems*](chapter7/05-third-party-systems.md) — ports only for systems owned by others; the database is not hidden.
 - [Chapter 8](chapter8/README.md) — the objective-by-objective comparison, and when to use hex DDD instead.
 
 **Sources:** Cockburn, *Hexagonal architecture* (2005); Palermo, *The Onion Architecture* (2008); Martin, *The Clean Architecture* (2012); Evans, *Domain-Driven Design* (2003).
@@ -704,7 +706,7 @@ The *strategic* half — decomposition at architectural altitude — stays out o
 
 An abstraction whose underlying detail shows through — the caller must know what it claims to hide (Spolsky: "all non-trivial abstractions are, to some degree, leaky"). The *failure mode* of information hiding, with a function-grain echo.
 
-- [*Information hiding*](chapter7/03-information-hiding.md) — a leak is the secret escaping: a small interface that doesn't truly cover its implementation.
+- [*Third-party systems*](chapter7/05-third-party-systems.md) — a leak is the secret escaping: a small interface that doesn't truly cover its implementation.
 - [Axiom 8 — Honest, total signatures](chapter2/axiom-08-honest-total-signatures.md) — at function grain a leaky signature is a *dishonest* one: it hides a failure or precondition the caller still has to know.
 
 **Source:** Joel Spolsky, *The Law of Leaky Abstractions* (2002).

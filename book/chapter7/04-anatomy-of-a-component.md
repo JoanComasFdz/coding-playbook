@@ -1,10 +1,14 @@
 # Anatomy of a Component
 
+> *What is public, what is private, and who may call whom?*
+
 > **Work in progress.** This draft covers two parts of the Play: how the code inside a component is laid out by visibility, and who may call whom. The rest is still to do (see *Still to write*).
+
+**The short answer:** the root of the project is its public API, and everything else is `internal`, in folders named after what they are about. An entry point calls the core, the core calls only the core, and other components are reached only through their API.
 
 A [component](../chapter2/README.md#components) is a deployable unit or a library. Its callers see its API and nothing else. This Play is about the inside view: where the public code goes, where the private code goes, and how a reader tells them apart without opening every file.
 
-Like every Play, it adds no new principle. It is [Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#encapsulation-read-precisely)'s "hide only secrets" and the [*Information hiding*](03-information-hiding.md) Play, applied to the folder layout of one component.
+Like every Play, it adds no new principle. It is [Axiom 1](../chapter2/axiom-01-explicit-over-implicit.md#encapsulation-read-precisely)'s "hide only secrets", applied to the folder layout of one component.
 
 ## Problem / forces
 
@@ -21,7 +25,7 @@ Like every Play, it adds no new principle. It is [Axiom 1](../chapter2/axiom-01-
 - **The API is concrete:** a class when it holds state or many dependencies, a static method otherwise ([Axiom 14](../chapter2/axiom-14-impureim.md#definitions)). An interface only when there are several implementations.
 - **Value objects go in `ValueObjects/`,** the one folder named after a role, because the API and several concepts share them. The ones in the API's signatures are public; inside, they are already-validated data ([Axiom 20](../chapter2/axiom-20-value-objects.md)).
 - **Visibility and purity are two different splits.** A concept folder can hold both pure code (static modules) and shell code (an adapter). The layout says who may use a type and what it is about, not whether it has effects. [Axiom 14](../chapter2/axiom-14-impureim.md) still decides that.
-- **A project is a slice, and a folder inside it can be one too** ([*Vertical slices*](02-vertical-slices.md#slice-at-every-level)). Each project has this same layout, and the compiler closes everything but its API.
+- **A project is a slice, and a folder inside it can be one too** ([*Vertical slices*](03-vertical-slices.md#slice-at-every-level)). Each project has this same layout, and the compiler closes everything but its API.
 
 ### Who calls whom
 
@@ -29,13 +33,13 @@ Inside a component:
 
 - **An entry point runs the sandwich.** It gathers, calls the core, and acts, through its own data access and adapters ([Axiom 14](../chapter2/axiom-14-impureim.md#definitions)). Where several entry points repeat the same unit of work, or the unit of work is the whole application, they call one use case instead, which does the same. A use case never calls another. Either may call other shell code as one gather or act step.
 - **The core calls only the core.**
-- **Effects go down, never sideways.** Slices can nest: `Sampling/` may hold `Cpu/` and `Memory/`. A slice may cause effects in itself and in the slices nested inside it. It reads a sister slice only through that slice's read-only API, and never writes to it. This is a rule Jeremy Meyer uses, and I adopt it. A write that needs two sister slices is a sign that the boundary is in the wrong place, or that the data belongs together, which is the question an aggregate answers ([*DDD tactical patterns*](01-DDD-tactical-patterns.md#aggregate)).
+- **Effects go down, never sideways.** Slices can nest: `Sampling/` may hold `Cpu/` and `Memory/`. A slice may cause effects in itself and in the slices nested inside it. It reads a sister slice only through that slice's read-only API, and never writes to it. This is a rule Jeremy Meyer uses, and I adopt it. A write that needs two sister slices is a sign that the boundary is in the wrong place, or that the data belongs together, which is the question an aggregate answers ([*Rules across several objects*](02-rules-across-several-objects.md)).
 - **A feature that spans slices lives in the closest slice that contains them all,** as one sandwich. It gathers through each nested slice's reads, composes their pure decisions, and acts through their writes, in one transaction where they share a database. The logic stays in the nested slices; only the calls move up. It doesn't run their sandwiches: chaining them interleaves effects ([Axiom 14](../chapter2/axiom-14-impureim.md#why)).
 
 To other components:
 
 - **Only through their API.** A component never reads another component's database, the same black box its component tests respect ([Chapter 4](../chapter4/README.md)).
-- **Systems owned by others sit behind an adapter** in a folder of its own (`RabbitMq/`), with a small surface in domain words ([*Information hiding*](03-information-hiding.md)).
+- **Systems owned by others sit behind an adapter** in a folder of its own (`RabbitMq/`), with a small surface in domain words ([*Third-party systems*](05-third-party-systems.md)).
 
 ## Why
 
@@ -98,11 +102,8 @@ Java has no assembly boundary. Package-private access stops at the package, and 
 
 ## Still to write
 
-From the scope in the [Chapter 7 README](README.md):
-
 - **How to design the API first,** as [Chapter 4](../chapter4/README.md) requires of component tests.
 - **The entry points** (and use cases, where one is needed) as ordinary classes, and **the core's static modules.**
-- **The adapters** to systems owned by others.
 - **A service vs. a library:** the composition root and the service's own dependencies.
 
 ## References
