@@ -163,6 +163,15 @@ Prose density runs in three tiers: a **how-to** file is near-zero prose (mechani
 
 ## When adding content
 
+- **A new idea has to earn its place.** Before outlining a new axiom, Play or section:
+  1. **Investigate.** Find where the idea comes from, who criticizes it, and who tried to refine it. Read the originals.
+  2. **Test it like [Chapter 1](book/chapter1/README.md) tests SOLID and CUPID.** Is it actionable: do two reviewers reach the same verdict? Then take it away: what does the reader lose that this book doesn't already say?
+  3. **Decide, and propose the verdict before the text.**
+     - It adds something new that the reader can act on, even if it takes some judgment, as [Cohesion](book/chapter2/axiom-09-cohesion.md) does: it gets its own place.
+     - Most of it is already here: fold in only the part that is missing.
+     - The reader can't act on it, but it asks a good question: mention it briefly, with its origin and the criticism that is right.
+     - None of these: leave it out.
+  4. **Record the verdict in the [concept registry](book/concept-registry.md),** also when the idea is left out.
 - Prefer extending or splitting existing Markdown files over new top-level files. Once a directory structure emerges, follow it; until then, **ask before introducing one** (ADRs conventionally collect in one place — confirm the location before creating it).
 - Mind the structure: **Chapter 1 is the SOLID critique** (the motivating preface), **Chapter 2 is the Fundamentals** (the axioms), **Chapter 3 is Readability** (how code looks and reads), **Chapter 4 is Testing** (how code built on the axioms is tested), **Chapter 5 is Concurrency** (how that code runs in time), **Chapter 6 is Logging** (what that code reports in production), **Chapter 7 is the Plays** (axioms composed into a designed, persisted domain), **Chapter 8 is the comparison with hexagonal architecture and DDD** (the closing comparison). A Play must link back to every Chapter 2 axiom it rests on and must not restate the axiom's argument; guard the tactical/strategic line in Chapter 7 the way Chapter 2 guards the code/architecture line. Chapter 1 is the exception that links freely *forward* into Chapters 2–8 — pointing ahead to the axioms is its job.
 - **(Chapter 2.) Situate new construct axioms against the two evaluative lenses.** Whenever it reads naturally, an axiom should note what it does through [Cohesion](book/chapter2/axiom-09-cohesion.md) (Axiom 9) and [Connascence](book/chapter2/axiom-10-connascence.md) (Axiom 10) — typically a short *"Through Axiom 10's lens, this weakens a Connascence of X into Y"* aside in the intro. Keep it an aside, not the argument, and skip it where there is genuinely no angle (some carrier/composition axioms rate only a one-liner, or none).
