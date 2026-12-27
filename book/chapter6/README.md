@@ -146,7 +146,7 @@ A second caller tells me one of two things:
 - **Something different happened there.** Then it is another event, with its own function. A customer's refund is rejected; a nightly check finds an order that can't be refunded. Both may call the same pure rule, but the lines mean different things.
 - **The same work is written twice.** Then the work moves into a [use case](../chapter2/axiom-14-impureim.md#definitions), and one call is left. Whether a web request or a command line started it goes in the [context](#what-goes-in-the-context), not in another function. If only a part of the work is repeated, that part moves into one gather or act step, which both call and which writes the line. A use case still never calls another.
 
-**A helper that many callers share doesn't log.** A `Retry` that writes *attempt 2 failed* has one log call, but the line doesn't say what was being retried. Only the caller knows, so the caller passes in what to do after a failed attempt ([Axiom 12](../chapter2/axiom-12-higher-order-functions.md)):
+**A helper that many callers share doesn't log.** A `Retry` that writes *attempt 2 failed* has one log call, but the line doesn't say what was being retried. Only the caller knows, so the caller passes in what to do before each retry ([Axiom 12](../chapter2/axiom-12-higher-order-functions.md)):
 
 <table>
 <tr><th>C#</th><th>Java</th></tr>
@@ -156,8 +156,8 @@ A second caller tells me one of two things:
 ```csharp
 var refunded = await RetryAsync(
     () => payments.RefundAsync(order.Payment, amount),
-    onFailedAttempt: (attempt, error) =>
-        logger.LogRefundAttemptFailed(
+    onRetry: (attempt, error) =>
+        logger.LogRefundRetried(
             order.Id, attempt, error));
 ```
 
@@ -168,13 +168,15 @@ var refunded = await RetryAsync(
 var refunded = retry(
     () -> payments.refund(order.payment(), amount),
     (attempt, error) ->
-        RefundLogs.logRefundAttemptFailed(
+        RefundLogs.logRefundRetried(
             logger, order.id(), attempt, error));
 ```
 
 </td>
 </tr>
 </table>
+
+The last failed attempt is not retried, so it writes no line here. It is the failure that `Retry` returns, and it is logged [where it is handled](#failures).
 
 The advice is not new. Microsoft's early guidelines wanted an event id to identify the one place that logs it [23], and Henrik Warne makes every text "unique and easy to grep for" [30]. A study of over 4,000 log statements that share their text found where copies go wrong: in one pattern, the code was copied and the message still described the old place. It also found copies that the developers considered fine [31].
 
@@ -233,10 +235,12 @@ switch (decision) {
 
 [Axiom 18](../chapter2/axiom-18-result.md#the-ladder-eliminate-then-return-then-fail-fast) splits failures in two, and each kind has its own place:
 
-- **A failure that is returned** (`Result`) gets its line where the shell handles it. The functions it passes through on the way say nothing. That includes the wrapper that caught an exception and turned it into a `Result`: it returns the failure, so it doesn't log it. The error carries what the line will need: the exception's message, or the exception itself when the reader will need its stack trace.
+- **A failure that is returned** (`Result`) gets its line where the shell handles it. **A failure you return, you don't log.** That holds for every function it passes through, including the wrapper that caught an exception and turned it into a `Result`. Otherwise one failure gets a line at every level.
 - **A failure that is thrown** gets one line, at the top, where it is caught for good. Logging it and throwing it again gives one error several lines, and the reader has to work out that they are the same.
 
-The exception gets a parameter of its own and stays out of the text [19]. The library then writes its type, message and stack trace as fields:
+**A returned failure carries a message, not a stack trace.** The message names the step that failed and what went wrong outside: *couldn't count the orders*, then the database's error code and text. A stack trace says where in the code it happened, and you need that for a bug. A bug isn't turned into a `Result`; it is thrown, and keeps its stack trace.
+
+A thrown exception gets a parameter of its own and stays out of the text [19]. The library then writes its type, message and stack trace as fields:
 
 <table>
 <tr><th>C#</th><th>Java</th></tr>
@@ -317,17 +321,26 @@ try {
 
 ### Levels
 
-The level says what the reader has to do about it:
+The level says what the reader has to do about it. Two questions decide it: did something misbehave, and does the code return a failure because of it?
 
 | Level | When |
 |---|---|
 | **Debug** | Detail for one investigation. It is off in production, so nothing the reader will need goes here. |
-| **Information** | A decision, including an expected *no*: a rejected refund, a wrong password. |
-| **Warning** | Something outside misbehaved, and the code recovered: a retry, a fallback. |
-| **Error** | The work couldn't be done, and someone has to look. |
+| **Information** | Nothing misbehaved. A decision, including an expected *no*: a rejected refund, a wrong password. |
+| **Warning** | Something misbehaved, and the result is still a success: a retry, a fallback. Nobody has to act, but it can explain a strange result later. |
+| **Error** | Something misbehaved, and the work, or a part of it, is reported as failed. Someone has to look. |
 | **Critical** | The whole program can't go on, and someone has to act now. SLF4J has no such level, so in Java it is an error. |
 
-*Recovered* means that whoever asked still gets everything they asked for. If a part is missing, that part is an error, even when the rest of the work goes on.
+**The level follows the result.** Take a report that lists the machine it ran on:
+
+- **One reading out of sixty fails and is skipped.** The report is still a success, so it is a warning.
+- **The type of the disk can't be read,** and the report says *unknown*. Also a warning: the result is honest about it, and nobody has to act.
+- **The memory is read from another source,** which may give another value. A warning, and the report has to say where the value came from. A log line doesn't make up for a result that hides it.
+- **Half of the measurements are lost,** and the report is marked as incomplete. That part is reported as failed, so it is an error, even though the rest of the work went on.
+
+If a warning feels too weak, look at the result first: perhaps the code should return a failure, and doesn't.
+
+**A result you don't like is not a problem of the code.** A tool checks a service, and the service doesn't pass. The tool did its job, so the line is Information, and so is a result that is less precise than usual. The user learns about both from the [output](#output-for-the-user-is-not-a-log-line), not from the log level.
 
 An expected *no* is not a warning. The code did its job. If every wrong password is a warning, nobody looks at warnings anymore.
 
@@ -521,7 +534,7 @@ Sync is often described as "the line is on the disk". It isn't, unless the libra
 
 - **Writing is the library's job,** so check that yours does it.
 - **Closing is yours.** It happens in one place, at the end of the program. Catch its error there, or a program that did all its work ends as a failure.
-- **Say once that the log is incomplete,** and not through the log that failed: one line to standard error is enough. Otherwise nobody finds out until they need it. The libraries know: Serilog reports it to its `SelfLog`, Logback to its list of status messages.
+- **Say once that the log is incomplete,** and not through the log that failed: one line to standard error is enough. Otherwise nobody finds out until they need it. In a command-line tool that line is [output for the user](#output-for-the-user-is-not-a-log-line), so it is tested. The libraries know: Serilog reports it to its `SelfLog`, Logback to its list of status messages.
 
 An [audit trail](#an-audit-trail-is-not-a-log-line) is never async. The work may only go on once the record is kept.
 
@@ -605,7 +618,7 @@ A command-line tool also prints lines: its progress, a table of results, *3 file
 
 **So this output gets its own API too,** such as `screen.ShowSkippedFiles(3)`, and never goes through the logger. A log level must not be able to hide a result. It is a feature, so it is tested like any other: *never test log lines* doesn't mean that nobody checks what the user sees.
 
-One event can need both. *3 files were skipped* is for the user; which files, and why, is for the log. Keep the log out of the way: a file, or standard error, so that standard output holds only the results.
+One event can need both. *3 files were skipped* is for the user; which files, and why, is for the log. Keep the log out of the way: a file, or standard error, so that standard output holds only the results. If the tool shows a progress line that redraws itself, use the file: a terminal shows both streams, and log lines on standard error would break it.
 
 ---
 

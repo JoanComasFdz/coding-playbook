@@ -69,6 +69,7 @@ One file. The position: nobody checks a log line before it is needed, so the fun
 - **The full login example stays,** although [Axiom 2](book/chapter2/axiom-02-hard-to-misuse.md#steps-the-caller-must-remember) has it too. The repetition is deliberate; change both together.
 - **Log lines are never tested,** without exceptions. Something that must be tested is not a log line but a feature, such as an audit trail.
 - **A log function has one caller, and no two share a text.** A second caller is a different event or duplicated work; say which, never "usually". A shared helper doesn't log.
+- **The level follows the result:** did something misbehave, and does the code report a failure because of it? Never a level that needs a guess about importance.
 - **Output for the user is not a log line either.** It has its own API and is tested.
 - **An audit trail is always kept apart from logging,** in its API, its storage and its name (`Record…`, not `Log…`).
 - **Sync is the default, async is for a measured hot path.** It is a setting of the library, never a change to a log function or its callers. Never write that sync means "on the disk". A slow destination is never written to directly.
